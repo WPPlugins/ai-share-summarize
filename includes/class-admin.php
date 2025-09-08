@@ -1,0 +1,512 @@
+<?php
+/**
+ * Admin functionality for AI Share & Summarize plugin
+ *
+ * @package AiShareSummarize
+ * @since 1.0.8
+ */
+
+// Prevent direct access
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Class to handle admin functionality
+ */
+class AyudaWP_AISS_Admin {
+    
+    /**
+     * Constructor
+     */
+    public function __construct() {
+        add_action('admin_enqueue_scripts', array($this, 'ayudawp_admin_enqueue_scripts'));
+        add_action('admin_menu', array($this, 'ayudawp_add_admin_menu'));
+        add_action('admin_init', array($this, 'ayudawp_admin_init'));
+        add_action('admin_notices', array($this, 'ayudawp_activation_notice'));
+        add_action('wp_ajax_ayudawp_dismiss_activation_notice', array($this, 'ayudawp_dismiss_activation_notice'));
+        add_filter('plugin_action_links_' . AYUDAWP_AISS_PLUGIN_BASENAME, array($this, 'ayudawp_add_settings_link'));
+    }
+    
+    /**
+     * Enqueue admin scripts and styles
+     *
+     * @param string $hook Current admin page hook
+     */
+    public function ayudawp_admin_enqueue_scripts($hook) {
+        if ($hook !== 'settings_page_ai-share-summarize') {
+            return;
+        }
+        
+        wp_add_inline_style('wp-admin', '
+            .ayudawp-info-box {
+                background: #f1f1f1;
+                padding: 15px;
+                margin-top: 20px;
+                border-left: 4px solid #0073aa;
+                border-radius: 4px;
+            }
+            .ayudawp-info-box h3 {
+                margin-top: 0;
+                color: #0073aa;
+            }
+            .form-table th {
+                width: 200px;
+            }
+            .ayudawp-icon-preview {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                margin: 10px 0;
+                padding: 8px 12px;
+                background: #f8f9fa;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+            .ayudawp-icon-preview svg {
+                width: 16px;
+                height: 16px;
+            }
+            .ayudawp-danger-zone {
+                padding: 15px;
+                margin-top: 10px;
+                border: 2px solid #dc3232;
+                background: #fff2f2;
+                border-radius: 4px;
+            }
+            .ayudawp-danger-zone label {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-weight: 600;
+                color: #dc3232;
+            }
+            .ayudawp-warning {
+                color: #dc3232 !important;
+                font-weight: 500;
+                margin-top: 8px;
+            }
+        ');
+        
+        // Add inline script for activation notice dismissal
+        wp_add_inline_script('jquery', '
+            jQuery(document).ready(function($) {
+                $(document).on("click", ".notice[data-notice=\"ayudawp-aiss-activation\"] .notice-dismiss", function() {
+                    $.post(ajaxurl, {
+                        action: "ayudawp_dismiss_activation_notice",
+                        nonce: "' . esc_attr(wp_create_nonce('ayudawp_dismiss_notice')) . '"
+                    });
+                });
+            });
+        ');
+    }
+    
+    /**
+     * Add settings link to plugins page
+     *
+     * @param array $links Plugin action links
+     * @return array Modified links
+     */
+    public function ayudawp_add_settings_link($links) {
+        $settings_link = '<a href="' . esc_url(admin_url('options-general.php?page=ai-share-summarize')) . '">' . esc_html__('Settings', 'ai-share-summarize') . '</a>';
+        array_unshift($links, $settings_link);
+        return $links;
+    }
+    
+    /**
+     * Show activation notice
+     */
+    public function ayudawp_activation_notice() {
+        if (get_current_screen()->id !== 'plugins' || get_option('ayudawp_aiss_activation_notice_dismissed')) {
+            return;
+        }
+        
+        if (get_transient('ayudawp_aiss_just_activated')) {
+            ?>
+            <div class="notice notice-success is-dismissible" data-notice="ayudawp-aiss-activation">
+                <p>
+                    <strong><?php esc_html_e('AI Share & Summarize is active!', 'ai-share-summarize'); ?></strong>
+                    <?php esc_html_e('You can now start getting traffic from the main social networks and artificial intelligences!', 'ai-share-summarize'); ?>
+                    <a href="<?php echo esc_url(admin_url('options-general.php?page=ai-share-summarize')); ?>" class="button button-primary" style="margin-left: 10px;">
+                        <?php esc_html_e('Go to settings page', 'ai-share-summarize'); ?>
+                    </a>
+                </p>
+            </div>
+            <?php
+            
+            delete_transient('ayudawp_aiss_just_activated');
+        }
+    }
+    
+    /**
+     * Handle activation notice dismissal
+     */
+    public function ayudawp_dismiss_activation_notice() {
+        if (!isset($_POST['nonce'])) {
+            wp_die('Security check failed');
+        }
+        
+        if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'ayudawp_dismiss_notice')) {
+            wp_die('Security check failed');
+        }
+        
+        update_option('ayudawp_aiss_activation_notice_dismissed', true);
+        wp_die();
+    }
+    
+    /**
+     * Add admin menu
+     */
+    public function ayudawp_add_admin_menu() {
+        add_options_page(
+            esc_html__('AI Share & Summarize Settings', 'ai-share-summarize'),
+            esc_html__('AI Share & Summarize', 'ai-share-summarize'),
+            'manage_options',
+            'ai-share-summarize',
+            array($this, 'ayudawp_admin_page')
+        );
+    }
+    
+    /**
+     * Initialize admin settings
+     */
+    public function ayudawp_admin_init() {
+        register_setting('ayudawp_aiss_settings', 'ayudawp_aiss_options', 'ayudawp_aiss_validate_options');
+        
+        add_settings_section(
+            'ayudawp_aiss_main',
+            esc_html__('General Settings', 'ai-share-summarize'),
+            array($this, 'ayudawp_section_callback'),
+            'ayudawp_aiss_settings'
+        );
+        
+        // Register all settings fields
+        $this->ayudawp_register_settings_fields();
+    }
+    
+    /**
+     * Register settings fields
+     */
+    private function ayudawp_register_settings_fields() {
+        $fields = array(
+            'default_prompt' => esc_html__('AIs Default Prompt', 'ai-share-summarize'),
+            'enabled_buttons' => esc_html__('Enabled buttons', 'ai-share-summarize'),
+            'display_locations' => esc_html__('Where to display the buttons', 'ai-share-summarize'),
+            'auto_insert_position' => esc_html__('Automatic insertion position', 'ai-share-summarize'),
+            'auto_insert_content_types' => esc_html__('Automatic insertion by content type', 'ai-share-summarize'),
+            'twitter_handle' => esc_html__('X handle to mention', 'ai-share-summarize'),
+            'custom_text' => esc_html__('Custom text in prompts', 'ai-share-summarize'),
+            'title_text' => esc_html__('Title text before buttons', 'ai-share-summarize'),
+            'title_style' => esc_html__('Title style', 'ai-share-summarize'),
+            'button_order' => esc_html__('Buttons order', 'ai-share-summarize'),
+            'button_colors' => esc_html__('Button style', 'ai-share-summarize'),
+            'show_icons' => esc_html__('Show icons', 'ai-share-summarize'),
+            'icon_style' => esc_html__('Icons only style', 'ai-share-summarize'),
+            'delete_data_on_uninstall' => esc_html__('Data cleanup', 'ai-share-summarize')
+        );
+        
+        foreach ($fields as $field_id => $field_title) {
+            add_settings_field(
+                $field_id,
+                $field_title,
+                array($this, 'ayudawp_' . $field_id . '_callback'),
+                'ayudawp_aiss_settings',
+                'ayudawp_aiss_main'
+            );
+        }
+    }
+    
+    /**
+     * Admin page content
+     */
+    public function ayudawp_admin_page() {
+        ?>
+        <div class="wrap">
+            <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
+            <form action="options.php" method="post">
+                <?php
+                settings_fields('ayudawp_aiss_settings');
+                do_settings_sections('ayudawp_aiss_settings');
+                submit_button();
+                ?>
+            </form>
+            <div class="ayudawp-info-box">
+                <h3><?php esc_html_e('Plugin information', 'ai-share-summarize'); ?></h3>
+                <p><?php esc_html_e('This plugin allows you to share content on social media and generate summaries with citations in the main AI platforms.', 'ai-share-summarize'); ?></p>
+                <p><?php esc_html_e('The generated links automatically include nofollow attributes and open in a new tab.', 'ai-share-summarize'); ?></p>
+                <p><strong><?php esc_html_e('Basic shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons]</code></p>
+                <p><strong><?php esc_html_e('Shortcode with specific buttons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons buttons="twitter,claude,chatgpt"]</code></p>
+                <p><strong><?php esc_html_e('Shortcode with icons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons show_icons="true" style="brand"]</code></p>
+                <p><strong><?php esc_html_e('Icons only shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons style="icons-only"]</code></p>
+            </div>
+        </div>
+        <?php
+    }
+    
+    /**
+     * Main section callback
+     */
+    public function ayudawp_section_callback() {
+        echo '<p>' . esc_html__('Configure how and where to display share buttons and generate summaries with AI.', 'ai-share-summarize') . '</p>';
+    }
+    
+    // Field callbacks
+    
+    public function ayudawp_default_prompt_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $value = isset($options['default_prompt']) ? $options['default_prompt'] : ayudawp_aiss_get_default_prompt();
+        ?>
+        <textarea name="ayudawp_aiss_options[default_prompt]" rows="5" cols="70" class="large-text"><?php echo esc_textarea($value); ?></textarea>
+        <p class="description"><?php esc_html_e('Prompt to be sent to AIs to generate the summary with citation.', 'ai-share-summarize'); ?></p>
+        <?php
+    }
+    
+    public function ayudawp_enabled_buttons_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $enabled = isset($options['enabled_buttons']) ? $options['enabled_buttons'] : array();
+        
+        if (!is_array($enabled)) {
+            $enabled = array();
+        }
+        
+        $buttons = ayudawp_aiss_get_available_buttons();
+        
+        echo '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">';
+        
+        foreach ($buttons as $key => $label) {
+            $checked = in_array($key, $enabled) ? 'checked="checked"' : '';
+            
+            // Show icon preview
+            $icon_preview = AyudaWP_AISS_Icons::ayudawp_get_icon($key, 16);
+            
+            echo '<label style="display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" name="ayudawp_aiss_options[enabled_buttons][]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    <span class="ayudawp-icon-preview">' . $icon_preview . ' <span>' . esc_html($label) . '</span></span>
+                  </label>';
+        }
+        
+        echo '</div>';
+        echo '<p class="description">' . esc_html__('Select which buttons to display on the frontend.', 'ai-share-summarize') . '</p>';
+    }
+    
+    public function ayudawp_display_locations_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $locations = isset($options['display_locations']) ? $options['display_locations'] : array();
+        
+        if (!is_array($locations)) {
+            $locations = array();
+        }
+        
+        $available_locations = array(
+            'posts' => esc_html__('Posts', 'ai-share-summarize'),
+            'pages' => esc_html__('Pages', 'ai-share-summarize'),
+            'archives' => esc_html__('Archives', 'ai-share-summarize'),
+            'home' => esc_html__('Home', 'ai-share-summarize'),
+            'cpt' => esc_html__('Custom Post Types', 'ai-share-summarize')
+        );
+        
+        echo '<p class="description">' . esc_html__('Select in which types of content to display the buttons:', 'ai-share-summarize') . '</p>';
+        
+        foreach ($available_locations as $key => $label) {
+            $checked = in_array($key, $locations) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="checkbox" name="ayudawp_aiss_options[display_locations][]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+    }
+    
+    public function ayudawp_auto_insert_position_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $position = isset($options['auto_insert_position']) ? $options['auto_insert_position'] : 'after_content';
+        
+        $positions = array(
+            'disabled' => esc_html__('Disabled (shortcode only mode)', 'ai-share-summarize'),
+            'before_content' => esc_html__('Before the content', 'ai-share-summarize'),
+            'after_content' => esc_html__('After the content', 'ai-share-summarize'),
+            'both' => esc_html__('Before and after the content', 'ai-share-summarize')
+        );
+        
+        echo '<p class="description">' . esc_html__('Select where to automatically insert the buttons:', 'ai-share-summarize') . '</p>';
+        
+        foreach ($positions as $key => $label) {
+            $checked = ($position === $key) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="radio" name="ayudawp_aiss_options[auto_insert_position]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+        
+        echo '<p class="description" style="margin-top: 10px;"><strong>' . esc_html__('Note:', 'ai-share-summarize') . '</strong> ' . esc_html__('When disabled, it will only be displayed using the shortcode [ayudawp_share_buttons].', 'ai-share-summarize') . '</p>';
+    }
+    
+    public function ayudawp_auto_insert_content_types_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $content_types = isset($options['auto_insert_content_types']) ? $options['auto_insert_content_types'] : array();
+        
+        if (!is_array($content_types)) {
+            $content_types = array();
+        }
+        
+        $post_types = get_post_types(array('public' => true), 'objects');
+        
+        echo '<p class="description">' . esc_html__('Select the types of content in which to automatically insert the buttons:', 'ai-share-summarize') . '</p>';
+        echo '<div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-top: 5px;">';
+        
+        foreach ($post_types as $post_type) {
+            $checked = in_array($post_type->name, $content_types) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="checkbox" name="ayudawp_aiss_options[auto_insert_content_types][]" value="' . esc_attr($post_type->name) . '" ' . esc_attr($checked) . '> 
+                    <strong>' . esc_html($post_type->label) . '</strong> (' . esc_html($post_type->name) . ')
+                  </label>';
+        }
+        
+        echo '</div>';
+        echo '<p class="description" style="margin-top: 10px;">' . esc_html__('It will only be applied to singular content (not to lists or files).', 'ai-share-summarize') . '</p>';
+    }
+    
+    public function ayudawp_twitter_handle_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $value = isset($options['twitter_handle']) ? $options['twitter_handle'] : '';
+        ?>
+        <input type="text" name="ayudawp_aiss_options[twitter_handle]" value="<?php echo esc_attr($value); ?>" class="regular-text" placeholder="@yourname">
+        <p class="description"><?php esc_html_e('X/Twitter user to mention (include the @)', 'ai-share-summarize'); ?></p>
+        <?php
+    }
+    
+    public function ayudawp_custom_text_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $value = isset($options['custom_text']) ? $options['custom_text'] : '';
+        ?>
+        <textarea name="ayudawp_aiss_options[custom_text]" rows="3" cols="70" class="large-text"><?php echo esc_textarea($value); ?></textarea>
+        <p class="description"><?php esc_html_e('Additional text to be added at the end of AI prompts, before the link to the source.', 'ai-share-summarize'); ?></p>
+        <?php
+    }
+    
+    public function ayudawp_title_text_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $value = isset($options['title_text']) ? $options['title_text'] : 'Social Share or Summarize with AI';
+        ?>
+        <input type="text" name="ayudawp_aiss_options[title_text]" value="<?php echo esc_attr($value); ?>" class="large-text">
+        <p class="description"><?php esc_html_e('Text to display before the buttons. Leave empty to hide the title completely.', 'ai-share-summarize'); ?></p>
+        <?php
+    }
+    
+    public function ayudawp_title_style_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $style = isset($options['title_style']) ? $options['title_style'] : 'span';
+        
+        $styles = array(
+            'h3' => esc_html__('Heading 3 (h3)', 'ai-share-summarize'),
+            'h4' => esc_html__('Heading 4 (h4)', 'ai-share-summarize'),
+            'h5' => esc_html__('Heading 5 (h5)', 'ai-share-summarize'),
+            'h6' => esc_html__('Heading 6 (h6)', 'ai-share-summarize'),
+            'span' => esc_html__('Span (plain text)', 'ai-share-summarize')
+        );
+        
+        echo '<p class="description">' . esc_html__('Select the HTML element for the title:', 'ai-share-summarize') . '</p>';
+        
+        foreach ($styles as $key => $label) {
+            $checked = ($style === $key) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="radio" name="ayudawp_aiss_options[title_style]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+    }
+    
+    public function ayudawp_button_order_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $order = isset($options['button_order']) ? $options['button_order'] : 'ayudawp_ai_first';
+        
+        $orders = array(
+            'ayudawp_social_first' => esc_html__('Social media first', 'ai-share-summarize'),
+            'ayudawp_ai_first' => esc_html__('AIs first', 'ai-share-summarize'),
+            'ayudawp_mixed' => esc_html__('Mixed', 'ai-share-summarize')
+        );
+        
+        foreach ($orders as $key => $label) {
+            $checked = ($order === $key) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="radio" name="ayudawp_aiss_options[button_order]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+    }
+    
+    public function ayudawp_button_colors_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $style = isset($options['button_colors']) ? $options['button_colors'] : 'brand';
+        
+        $styles = array(
+            'default' => esc_html__('Default colors', 'ai-share-summarize'),
+            'brand' => esc_html__('Brand colors', 'ai-share-summarize'),
+            'minimal' => esc_html__('Minimal', 'ai-share-summarize'),
+            'dark' => esc_html__('For dark backgrounds', 'ai-share-summarize'),
+            'icons-only' => esc_html__('Icons only', 'ai-share-summarize')
+        );
+        
+        foreach ($styles as $key => $label) {
+            $checked = ($style === $key) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="radio" name="ayudawp_aiss_options[button_colors]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+        
+        echo '<p class="description">' . esc_html__('Select the visual style for the buttons. Icons only style shows only icons without text.', 'ai-share-summarize') . '</p>';
+    }
+    
+    public function ayudawp_show_icons_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $show_icons = isset($options['show_icons']) ? $options['show_icons'] : false;
+        
+        ?>
+        <label>
+            <input type="checkbox" name="ayudawp_aiss_options[show_icons]" value="1" <?php checked($show_icons, true); ?>>
+            <?php esc_html_e('Add icons to buttons', 'ai-share-summarize'); ?>
+        </label>
+        <p class="description"><?php esc_html_e('Show icons alongside text in buttons (does not apply to "Icons only" style).', 'ai-share-summarize'); ?></p>
+        <?php
+    }
+    
+    public function ayudawp_icon_style_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $icon_style = isset($options['icon_style']) ? $options['icon_style'] : 'circular';
+        
+        $styles = array(
+            'square' => esc_html__('Square corners', 'ai-share-summarize'),
+            'circular' => esc_html__('Circular', 'ai-share-summarize')
+        );
+        
+        echo '<p class="description">' . esc_html__('Select the corner style for icons-only buttons:', 'ai-share-summarize') . '</p>';
+        
+        foreach ($styles as $key => $label) {
+            $checked = ($icon_style === $key) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="radio" name="ayudawp_aiss_options[icon_style]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+        
+        echo '<p class="description" style="margin-top: 10px;">' . esc_html__('This setting only affects the "Icons only" button style.', 'ai-share-summarize') . '</p>';
+    }
+    
+    public function ayudawp_delete_data_on_uninstall_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $delete_data = isset($options['delete_data_on_uninstall']) ? $options['delete_data_on_uninstall'] : false;
+        
+        ?>
+        <div class="ayudawp-danger-zone">
+            <label>
+                <input type="checkbox" name="ayudawp_aiss_options[delete_data_on_uninstall]" value="1" <?php checked($delete_data, true); ?>>
+                <?php esc_html_e('Delete all plugin data when plugin is deleted (uninstalled)', 'ai-share-summarize'); ?>
+            </label>
+            <p class="description ayudawp-warning">
+                <strong><?php esc_html_e('Warning:', 'ai-share-summarize'); ?></strong> 
+                <?php esc_html_e('If enabled, all plugin settings will be permanently deleted when you delete (not just deactivate) this plugin from WordPress.', 'ai-share-summarize'); ?>
+            </p>
+        </div>
+        <?php
+    }
+}

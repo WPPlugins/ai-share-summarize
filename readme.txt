@@ -1,14 +1,14 @@
 === AI Share & Summarize ===
 Contributors: fernandot,ayudawp
-Tags: claude, chatgpt, ai, share, social
+Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Share on social media and generate summaries with citations from all the top AIs (Claude, ChatGPT, Google AI - Gemini, Grok, Perplexity).
+Share on social media and generate summaries with citations from all the top AIs (Claude, ChatGPT, Google AI - Gemini, Grok, Perplexity)
 
 == Description ==
 
@@ -18,27 +18,31 @@ Share on social media and generate summaries with citations from all the top AIs
 
 * **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop
 * **Artificial intelligences**: Claude, ChatGPT, Google AI (Gemini), Grok, Perplexity
+* **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
 * **Smart automatic insertion**: Configure exactly where and on which content types to display buttons
 * **Granular control by content type**: Choose specific post types (posts, pages, products, etc.)
 * **Customizable AI prompt**: Configure the message sent to AIs for better summaries
 * **Customizable title**: Change the text before buttons and choose heading style (h3-h6 or span)
 * **Multiple insertion modes**: Before content, after content, both positions, or shortcode only
-* **4 visual styles**: Default, brand colors, minimal, and dark backgrounds
+* **5 visual styles**: Default, brand colors, minimal, dark backgrounds, and icons-only
+* **Flexible icon options**: Add icons to any style or use pure icons-only mode with circular/square shapes
 * **Button ordering**: Social first, AI first, or mixed arrangement
-* **Fully responsive**: Adapts to any device and theme
+* **Data cleanup control**: Optional automatic data deletion when plugin is uninstalled
+* **Fully responsive**: Adapts to any device and theme with smart mobile layouts
 * **SEO optimized**: Nofollow links and target="_blank" by default
-* **Lightweight**: Optimized file structure for ultra-fast loading
-* **Accessible**: Complies with web accessibility standards
+* **Lightweight**: Optimized modular structure with ultra-fast loading SVG icons
+* **Accessible**: Complies with web accessibility standards with enhanced tooltips
 
 = Why use this plugin? =
 
-This plugin helps you to:
+This plugin helps you:
 
 1. **Generate natural backlinks**: When users summarize your content with AI, they cite your source
 2. **Increase your reach**: Combine traditional social sharing with AI power
 3. **Build authority**: Your content becomes a reference source for future queries
 4. **Boost engagement**: Users can interact with your content in multiple ways
 5. **Stay ahead**: Be among the first to leverage AI for content distribution
+6. **Modern appearance**: Icons-only mode provides a sleek, professional look
 
 = Advanced configuration =
 
@@ -49,9 +53,20 @@ This plugin helps you to:
 * **Title style control**: Choose between h3, h4, h5, h6 or span for the title element
 * **X/Twitter mentions**: Configure your profile for automatic mentions in shares
 * **Custom additional text**: Add personalized text to AI prompts
-* **Visual styles**: 4 predefined styles adaptable to any theme
+* **Visual styles**: 5 predefined styles adaptable to any theme
+* **Advanced icon system**: Show icons with text, icons-only mode, circular or square icons
 * **Button ordering**: Organize buttons as social first, AI first, or mixed
-* **Shortcode flexibility**: Use `[ayudawp_share_buttons]` anywhere with custom parameters
+* **Data management**: Control whether plugin data is deleted on uninstall
+* **Shortcode flexibility**: Use `[ayudawp_share_buttons]` anywhere with extensive parameters
+
+= Icon system features =
+
+* **Icons-only style**: Modern button design showing only platform icons
+* **Icons with text**: Add recognizable icons to the left of button text in any style
+* **Responsive design**: Icons automatically adapt size and layout for mobile devices
+* **Lightweight SVG**: Ultra-optimized Feather Icons for minimal performance impact
+* **Smart tooltips**: Platform names appear on hover in icons-only mode
+* **Flexible shapes**: Choose between circular or square corners for icons-only buttons
 
 = Special AI features =
 
@@ -96,33 +111,56 @@ This plugin helps you to:
 4. **Customize AI prompt**: Modify the default text if desired (excellent default included)
 5. **Configure title**: Change the text before buttons and choose heading style
 6. **Configure X mentions**: Add your Twitter/X handle for automatic mentions
-7. **Choose visual style**: Default, brand colors, minimal, or dark backgrounds
-8. **Set button order**: Social first, AI first, or mixed arrangement
-9. **Save changes**
+7. **Choose visual style**: Default, brand colors, minimal, dark backgrounds, or icons-only
+8. **Configure icons**: Enable icons for text styles or use pure icons-only mode
+9. **Set icon shape**: Choose circular or square corners for icons-only buttons
+10. **Set button order**: Social first, AI first, or mixed arrangement
+11. **Configure data cleanup**: Optionally delete all data when plugin is uninstalled
+12. **Save changes**
 
 **Manual insertion with shortcode:**
 - Basic: `[ayudawp_share_buttons]`
 - Specific buttons: `[ayudawp_share_buttons buttons="claude,twitter,linkedin"]`
 - Custom style: `[ayudawp_share_buttons style="minimal" show_title="false"]`
-- Custom title: `[ayudawp_share_buttons title_text="Custom title" title_style="h3"]`
+- With icons: `[ayudawp_share_buttons show_icons="true" style="brand"]`
+- Icons only: `[ayudawp_share_buttons style="icons-only"]`
+- Circular icons: `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
+- Custom title: `[ayudawp_share_buttons title_text="Share or Summarize" title_style="h3"]`
 
 == Frequently Asked Questions ==
 
 = Is this plugin completely free? =
 
-Yes, AI Share & Summarize is 100% free with all features included.
+Yes, AI Share & Summarize is 100% free with all features included, including the new icon system.
 
 = Will it slow down my website? =
 
-No. The plugin is ultra-optimized with only 4 files and loads resources only when needed.
+No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
 
 = Can I customize the visual appearance? =
 
-Yes, you can choose from 4 predefined styles:
+Yes, you can choose from 5 predefined styles:
 - **Default**: Clean design with white backgrounds
 - **Brand**: Each platform's characteristic colors
 - **Minimal**: Transparent with borders only
 - **Dark**: Optimized for dark backgrounds
+- **Icons-only**: Modern style showing only platform icons
+
+= How do the new icons work? =
+
+The new icon system offers flexible options:
+- **Icons with text**: Add beautiful icons to the left of button text in any style
+- **Icons-only**: Show only icons in circular or square buttons for a modern look
+- **Smart tooltips**: Platform names appear when hovering over icons-only buttons
+- **Responsive**: Icons automatically adapt to screen size and device
+
+= Can I control the icon appearance? =
+
+Yes, you have full control:
+- Enable/disable icons for text-based styles
+- Choose icons-only mode for a minimalist approach
+- Select circular or square corners for icons-only buttons
+- Icons automatically use appropriate sizes (20px for icons-only, 16px with text)
 
 = Can I change the title before the buttons? =
 
@@ -188,6 +226,10 @@ Yes, it's compatible with:
 
 Yes, set automatic insertion to "Disabled" in settings and use only the shortcode `[ayudawp_share_buttons]` where you want buttons to appear.
 
+= What happens to my settings when I uninstall the plugin? =
+
+By default, your settings are preserved even after uninstalling. However, you can enable the "Delete all plugin data when plugin is deleted" option in the Data cleanup section if you want automatic cleanup.
+
 == Screenshots ==
 
 1. Share and AI summarize buttons in action on a post
@@ -197,7 +239,21 @@ Yes, set automatic insertion to "Disabled" in settings and use only the shortcod
 
 == Changelog ==
 
-== Changelog ==
+= 1.0.8 =
+* Added: Icons-only button style for modern, minimalist design
+* Added: Option to show icons alongside text in any existing style
+* Added: Icon style selection (circular or square corners for icons-only mode)
+* Added: Enhanced tooltips for icons-only buttons showing platform names
+* Added: Responsive grid layout for icons-only mode on mobile devices
+* Added: Data cleanup control - optional automatic data deletion on plugin uninstall
+* Added: Improved icon system with lightweight SVG graphics using Feather Icons
+* Improved: Complete code restructuring with modular architecture for better performance
+* Improved: Separated functionality into individual class files in /includes folder
+* Improved: Enhanced mobile responsiveness for all button styles
+* Improved: Better default values (AIs first, brand colors, span titles, circular icons)
+* Improved: Enhanced admin interface with icon previews and danger zone styling
+* Fixed: Better CSS specificity to prevent theme conflicts
+* Updated: All icon graphics for better platform recognition
 
 = 1.0.7 =
 * Improved - Security: Better sanitizing variables escaping echoed ones. 
@@ -256,8 +312,8 @@ Yes, set automatic insertion to "Disabled" in settings and use only the shortcod
 
 == Upgrade Notice ==
 
-= 1.0.4 =
-New features: Customizable title text and style, Settings link in plugins list, and activation notice for better user experience. Update recommended for all users.
+= 1.0.8 =
+Major update with modern icon support! New icons-only style, icons with text option, data cleanup control, and complete code restructuring for better performance. Highly recommended update for enhanced visual options and improved maintainability.
 
 == Advanced Usage ==
 
@@ -270,8 +326,16 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, claude, chatgpt, google_ai, grok, perplexity
 
 **style**: Visual style to use
-- Example: `[ayudawp_share_buttons style="minimal"]`
-- Options: default, brand, minimal, dark
+- Example: `[ayudawp_share_buttons style="icons-only"]`
+- Options: default, brand, minimal, dark, icons-only
+
+**show_icons**: Show icons with text (for non-icons-only styles)
+- Example: `[ayudawp_share_buttons show_icons="true" style="brand"]`
+- Options: true, false
+
+**icon_style**: Icon corner style (for icons-only mode)
+- Example: `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
+- Options: circular, square
 
 **show_title**: Show or hide the section title
 - Example: `[ayudawp_share_buttons show_title="false"]`
@@ -284,8 +348,11 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Example: `[ayudawp_share_buttons title_style="h3"]`
 - Options: h3, h4, h5, h6, span
 
-**Combined example:**
-`[ayudawp_share_buttons buttons="claude,twitter" style="brand" show_title="true" title_text="Share or Summarize" title_style="h3"]`
+**Combined examples:**
+- `[ayudawp_share_buttons buttons="claude,twitter" style="brand" show_icons="true"]`
+- `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
+- `[ayudawp_share_buttons show_title="true" title_text="Share or Summarize" title_style="h3"]`
+- `[ayudawp_share_buttons buttons="chatgpt,claude" style="icons-only" icon_style="square" show_title="false"]`
 
 = Custom CSS =
 
@@ -294,7 +361,18 @@ You can customize the appearance using these CSS classes:
 - `.ayudawp-share-btn` - Individual buttons
 - `.ayudawp-buttons-container` - Buttons container
 - `.ayudawp-title` - Title element
-- Style modifiers: `.brand`, `.minimal`, `.dark`
+- `.ayudawp-icon-wrapper` - Icon container
+- `.ayudawp-button-text` - Button text (when used with icons)
+- Style modifiers: `.brand`, `.minimal`, `.dark`, `.icons-only`, `.with-icons`, `.circular`, `.square`
+
+= Icon customization =
+
+Icons are SVG-based and can be styled with CSS:
+- Icons inherit the current text color with `stroke: currentColor`
+- Icons-only buttons are 40px by default (36px on mobile)
+- Text+icon buttons use 16px icons
+- Circular icons use `border-radius: 50%`
+- Square icons use `border-radius: 4px`
 
 == Technical Details ==
 
@@ -304,25 +382,29 @@ You can customize the appearance using these CSS classes:
 * Theme compatible with wp_head() and wp_footer()
 
 = Performance features =
-* Only 4 files total for maximum speed
+* Modular file structure for maximum efficiency
 * Conditional loading of resources
 * No external dependencies
 * Optimized CSS and JavaScript
+* Lightweight SVG icons (under 1KB each)
 * Minimal database impact
+* Smart responsive layouts
 
 = Developer features =
 * Clean, documented code
 * WordPress coding standards compliant
 * Hook-based architecture
-* Extensible design
+* Modular class structure in /includes folder
+* Extensible icon system
 * Translation ready
+* Comprehensive shortcode API
 
-== Credits ==
-
-* Original concept based on CiteMet by Metehan Topal
-* Developed and maintained by the AyudaWP.com team
-* Optimized for performance, security, and accessibility
-* Community feedback and contributions welcome
+= New in 1.0.8 architecture =
+* Separated classes: Admin, Frontend, Shortcode, Buttons, Icons
+* Helper functions in dedicated file
+* Improved maintainability and debugging
+* Better performance with conditional loading
+* Enhanced security with proper sanitization
 
 == Support ==
 
@@ -333,4 +415,4 @@ Need help or have suggestions?
 * [YouTube channel](https://www.youtube.com/AyudaWordPressES)
 * [Documentation and tutorials](https://ayudawp.com/)
 
-**Love the plugin?** Please leave us a 5-star review and help spread the word about AI-powered content sharing!
+**Love the plugin?** Please leave us a 5-star review and help spread the word about AI-powered content sharing with modern icons!
