@@ -1,7 +1,7 @@
 /**
  * AI Share & Summarize Plugin - JavaScript
  * Functionality for share and AI summarize buttons
- * Version: 1.0.8
+ * Version: 1.0.9
  */
 
 jQuery(document).ready(function($) {
@@ -54,8 +54,9 @@ jQuery(document).ready(function($) {
             
             if (prompt) {
                 copyToClipboard(decodeURIComponent(prompt)).then(function() {
-                    // Show temporary notification
-                    showNotification("Prompt copied to clipboard!", "success");
+                    // Show temporary notification - use translated text from PHP
+                    var successMessage = ayudawpAissL10n.promptCopied || "Prompt copied to clipboard!";
+                    showNotification(successMessage, "success");
                     
                     // Open Google Gemini after small delay
                     setTimeout(function() {
@@ -105,7 +106,10 @@ jQuery(document).ready(function($) {
         function() {
             var $this = $(this);
             var isIconsOnly = $this.closest('.ayudawp-share-buttons').hasClass('icons-only');
-            var tooltipText = isIconsOnly ? "Google AI: Copy prompt & open" : "Copy prompt and open Google Gemini";
+            // Use translated texts from PHP
+            var tooltipText = isIconsOnly ? 
+                (ayudawpAissL10n.googleAiTooltipShort || "Google AI: Copy prompt & open") : 
+                (ayudawpAissL10n.googleAiTooltipLong || "Copy prompt and open Google Gemini");
             
             var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
             
@@ -177,7 +181,8 @@ jQuery(document).ready(function($) {
             }
             
             if (platformClass) {
-                var platformNames = {
+                // Use translated platform names from PHP
+                var platformNames = ayudawpAissL10n.platformNames || {
                     'twitter': 'X (Twitter)',
                     'linkedin': 'LinkedIn',
                     'facebook': 'Facebook',

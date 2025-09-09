@@ -3,7 +3,7 @@
  * Frontend functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.8
+ * @since 1.0.9
  */
 
 // Prevent direct access
@@ -43,6 +43,26 @@ class AyudaWP_AISS_Frontend {
                 AYUDAWP_AISS_VERSION,
                 true
             );
+            
+            // Localize script with translatable strings
+            wp_localize_script('ayudawp-aiss-script', 'ayudawpAissL10n', array(
+                'promptCopied' => __('Prompt copied to clipboard!', 'ai-share-summarize'),
+                'googleAiTooltipShort' => __('Google AI: Copy prompt & open', 'ai-share-summarize'),
+                'googleAiTooltipLong' => __('Copy prompt and open Google Gemini', 'ai-share-summarize'),
+                'platformNames' => array(
+                    'twitter' => 'X (Twitter)',
+                    'linkedin' => 'LinkedIn',
+                    'facebook' => 'Facebook',
+                    'telegram' => 'Telegram',
+                    'whatsapp' => 'WhatsApp',
+                    'email' => __('Email', 'ai-share-summarize'),
+                    'raindrop' => 'Raindrop',
+                    'claude' => 'Claude AI',
+                    'chatgpt' => 'ChatGPT',
+                    'grok' => 'Grok',
+                    'perplexity' => 'Perplexity'
+                )
+            ));
         }
     }
     

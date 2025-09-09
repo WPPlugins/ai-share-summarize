@@ -3,7 +3,7 @@
  * Buttons generation class for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.8
+ * @since 1.0.9
  */
 
 // Prevent direct access

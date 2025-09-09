@@ -3,7 +3,7 @@
  * Admin functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.8
+ * @since 1.0.9
  */
 
 // Prevent direct access
@@ -369,7 +369,7 @@ class AyudaWP_AISS_Admin {
         $options = get_option('ayudawp_aiss_options');
         $value = isset($options['twitter_handle']) ? $options['twitter_handle'] : '';
         ?>
-        <input type="text" name="ayudawp_aiss_options[twitter_handle]" value="<?php echo esc_attr($value); ?>" class="regular-text" placeholder="@yourname">
+        <input type="text" name="ayudawp_aiss_options[twitter_handle]" value="<?php echo esc_attr($value); ?>" class="regular-text" placeholder="<?php esc_attr_e('@yourname', 'ai-share-summarize'); ?>">
         <p class="description"><?php esc_html_e('X/Twitter user to mention (include the @)', 'ai-share-summarize'); ?></p>
         <?php
     }
@@ -385,7 +385,7 @@ class AyudaWP_AISS_Admin {
     
     public function ayudawp_title_text_callback() {
         $options = get_option('ayudawp_aiss_options');
-        $value = isset($options['title_text']) ? $options['title_text'] : 'Social Share or Summarize with AI';
+        $value = isset($options['title_text']) ? $options['title_text'] : __('Social Share or Summarize with AI', 'ai-share-summarize');
         ?>
         <input type="text" name="ayudawp_aiss_options[title_text]" value="<?php echo esc_attr($value); ?>" class="large-text">
         <p class="description"><?php esc_html_e('Text to display before the buttons. Leave empty to hide the title completely.', 'ai-share-summarize'); ?></p>

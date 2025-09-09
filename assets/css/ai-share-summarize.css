@@ -1,7 +1,7 @@
 /**
  * AI Share & Summarize Plugin - CSS Styles
  * Minimalist styles for share and AI summarize buttons
- * Version: 1.0.8
+ * Version: 1.0.9
  */
 
 /* Main container - FORCE COMPLETE REMOVAL OF BLACK BACKGROUNDS */
@@ -577,4 +577,19 @@
     color: #dc3232 !important;
     font-weight: 500;
     margin-top: 8px;
+}
+
+/* FORZAR estilos de iconos - Mayor especificidad */
+.ayudawp-share-buttons.icons-only.circular .ayudawp-share-btn {
+    border-radius: 50% !important;
+    min-width: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+}
+
+.ayudawp-share-buttons.icons-only.square .ayudawp-share-btn {
+    border-radius: 4px !important;
+    min-width: 40px !important;
+    width: 40px !important;
+    height: 40px !important;
 }

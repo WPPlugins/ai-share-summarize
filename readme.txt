@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -238,6 +238,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 4. Prompt opened in ChatGPT
 
 == Changelog ==
+
+= 1.0.9 =
+* Fixed: Added missed translations for tooltips
 
 = 1.0.8 =
 * Added: Icons-only button style for modern, minimalist design
