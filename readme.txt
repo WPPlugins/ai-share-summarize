@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -259,6 +259,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 4. Prompt opened in ChatGPT
 
 == Changelog ==
+
+= 1.1.1 =
+* Improved: Removed all unnecessary colours and icons in plugin settings page
 
 = 1.1.0 =
 * Added: SEO settings section with option to choose between `<a>` links or `<button>` elements

@@ -3,7 +3,7 @@
  * Admin functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.0
+ * @since 1.1.1
  */
 
 // Prevent direct access
