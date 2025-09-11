@@ -3,11 +3,10 @@
  * Plugin Name: AI Share & Summarize
  * Plugin URI: https://servicios.ayudawp.com/
  * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI - Gemini, Grok, Perplexity).
- * Version: 1.0.9
+ * Version: 1.1.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com/
  * Text Domain: ai-share-summarize
- * Domain Path: /languages
  * Requires at least: 5.0
  * Tested up to: 6.8
  * Requires PHP: 7.4
@@ -23,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AYUDAWP_AISS_VERSION', '1.0.9');
+define('AYUDAWP_AISS_VERSION', '1.1.0');
 define('AYUDAWP_AISS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -87,8 +86,36 @@ class AyudaWP_AI_Share_Summarize {
      * Plugin initialization
      */
     public function ayudawp_init() {
+        // Check for version update and migrate settings
+        $this->ayudawp_check_version_update();
+        
         // Automatic translations are loaded from WordPress.org
         // No need for load_plugin_textdomain() for official repository plugins
+    }
+    
+    /**
+     * Check for version update and migrate settings if needed
+     */
+    private function ayudawp_check_version_update() {
+        $current_version = get_option('ayudawp_aiss_version', '1.0.9');
+        
+        if (version_compare($current_version, AYUDAWP_AISS_VERSION, '<')) {
+            $this->ayudawp_migrate_to_v110();
+            update_option('ayudawp_aiss_version', AYUDAWP_AISS_VERSION);
+        }
+    }
+    
+    /**
+     * Migrate settings to version 1.1.0
+     */
+    private function ayudawp_migrate_to_v110() {
+        $options = get_option('ayudawp_aiss_options');
+        
+        if ($options && !isset($options['seo_button_type'])) {
+            // Add new SEO option with default value 'link' for existing installations
+            $options['seo_button_type'] = 'link';
+            update_option('ayudawp_aiss_options', $options);
+        }
     }
     
     /**
@@ -109,10 +136,12 @@ class AyudaWP_AI_Share_Summarize {
             'button_colors' => 'brand',
             'show_icons' => false,
             'icon_style' => 'circular',
-            'delete_data_on_uninstall' => false
+            'delete_data_on_uninstall' => false,
+            'seo_button_type' => 'link' // Default to links for new installations
         );
         
         add_option('ayudawp_aiss_options', $default_options);
+        update_option('ayudawp_aiss_version', AYUDAWP_AISS_VERSION);
         set_transient('ayudawp_aiss_just_activated', true, 60);
     }
     
@@ -125,6 +154,7 @@ class AyudaWP_AI_Share_Summarize {
         
         if ($delete_data) {
             delete_option('ayudawp_aiss_options');
+            delete_option('ayudawp_aiss_version');
             delete_option('ayudawp_aiss_activation_notice_dismissed');
             delete_transient('ayudawp_aiss_just_activated');
         }

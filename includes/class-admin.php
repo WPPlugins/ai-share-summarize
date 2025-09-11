@@ -3,7 +3,7 @@
  * Admin functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.9
+ * @since 1.1.0
  */
 
 // Prevent direct access
@@ -85,6 +85,32 @@ class AyudaWP_AISS_Admin {
                 color: #dc3232 !important;
                 font-weight: 500;
                 margin-top: 8px;
+            }
+            .ayudawp-seo-option {
+                background: #f9f9f9;
+                padding: 15px;
+                margin: 10px 0;
+                border-left: 4px solid #0073aa;
+                border-radius: 4px;
+            }
+            .ayudawp-seo-option.recommended {
+                border-left-color: #00a32a;
+                background: #f0f6fc;
+            }
+            .ayudawp-seo-pros {
+                color: #00a32a;
+                font-weight: 500;
+            }
+            .ayudawp-seo-cons {
+                color: #d63638;
+                font-weight: 500;
+            }
+            .ayudawp-seo-note {
+                background: #fff3cd;
+                border: 1px solid #ffc107;
+                padding: 12px;
+                border-radius: 4px;
+                margin-top: 15px;
             }
         ');
         
@@ -202,6 +228,7 @@ class AyudaWP_AISS_Admin {
             'button_colors' => esc_html__('Button style', 'ai-share-summarize'),
             'show_icons' => esc_html__('Show icons', 'ai-share-summarize'),
             'icon_style' => esc_html__('Icons only style', 'ai-share-summarize'),
+            'seo_button_type' => esc_html__('Button HTML Type', 'ai-share-summarize'),
             'delete_data_on_uninstall' => esc_html__('Data cleanup', 'ai-share-summarize')
         );
         
@@ -281,7 +308,7 @@ class AyudaWP_AISS_Admin {
             
             echo '<label style="display: flex; align-items: center; gap: 8px;">
                     <input type="checkbox" name="ayudawp_aiss_options[enabled_buttons][]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
-                    <span class="ayudawp-icon-preview">' . $icon_preview . ' <span>' . esc_html($label) . '</span></span>
+                    <span class="ayudawp-icon-preview">' . wp_kses($icon_preview, array('svg' => array('width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'stroke' => array(), 'stroke-width' => array(), 'stroke-linecap' => array(), 'stroke-linejoin' => array(), 'class' => array()), 'path' => array('d' => array()), 'circle' => array('cx' => array(), 'cy' => array(), 'r' => array()), 'rect' => array('x' => array(), 'y' => array(), 'width' => array(), 'height' => array()), 'polyline' => array('points' => array()), 'span' => array('class' => array()))) . ' <span>' . esc_html($label) . '</span></span>
                   </label>';
         }
         
@@ -490,6 +517,52 @@ class AyudaWP_AISS_Admin {
         }
         
         echo '<p class="description" style="margin-top: 10px;">' . esc_html__('This setting only affects the "Icons only" button style.', 'ai-share-summarize') . '</p>';
+    }
+    
+    public function ayudawp_seo_button_type_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $seo_type = isset($options['seo_button_type']) ? $options['seo_button_type'] : 'link';
+        
+        ?>
+        <div class="ayudawp-seo-option recommended">
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <input type="radio" name="ayudawp_aiss_options[seo_button_type]" value="link" <?php checked($seo_type, 'link'); ?>>
+                <strong><?php esc_html_e('Default <a> links with nofollow', 'ai-share-summarize'); ?></strong>
+            </label>
+            <div style="margin-left: 25px;">
+                <p class="ayudawp-seo-pros">
+                    ✅ <?php esc_html_e('Already includes "nofollow" attribute (does not pass PageRank)', 'ai-share-summarize'); ?><br>
+                    ✅ <?php esc_html_e('Better user experience (right-click, middle-click)', 'ai-share-summarize'); ?><br>
+                    ✅ <?php esc_html_e('Works without JavaScript in some cases', 'ai-share-summarize'); ?><br>
+                    ✅ <?php esc_html_e('Industry standard', 'ai-share-summarize'); ?>
+                    
+                </p>
+            </div>
+        </div>
+        
+        <div class="ayudawp-seo-option">
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <input type="radio" name="ayudawp_aiss_options[seo_button_type]" value="button" <?php checked($seo_type, 'button'); ?>>
+                <strong><?php esc_html_e('SEO optimized <button> elements', 'ai-share-summarize'); ?></strong>
+            </label>
+            <div style="margin-left: 25px;">
+                <p class="ayudawp-seo-pros">
+                    ✅ <?php esc_html_e('Not considered links by search engines', 'ai-share-summarize'); ?><br>
+                    ✅ <?php esc_html_e('Semantically more correct for actions', 'ai-share-summarize'); ?>
+                </p>
+                <p class="ayudawp-seo-cons">
+                    ❌ <?php esc_html_e('Users cannot copy link (right-click)', 'ai-share-summarize'); ?><br>
+                    ❌ <?php esc_html_e('Middle mouse button click does not work', 'ai-share-summarize'); ?><br>
+                    ❌ <?php esc_html_e('Requires JavaScript for all functionality', 'ai-share-summarize'); ?>
+                </p>
+            </div>
+        </div>
+        
+        <div class="ayudawp-seo-note">
+            <strong><?php esc_html_e('Important note:', 'ai-share-summarize'); ?></strong>
+            <?php esc_html_e('Default <a> links include the "nofollow" attribute, which means they do NOT pass PageRank to external sites. SEO impact of switching to buttons maybe minimal', 'ai-share-summarize'); ?>
+        </div>
+        <?php
     }
     
     public function ayudawp_delete_data_on_uninstall_callback() {

@@ -3,7 +3,7 @@
  * Buttons generation class for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.9
+ * @since 1.1.0
  */
 
 // Prevent direct access
@@ -52,6 +52,7 @@ class AyudaWP_AISS_Buttons {
         $color_style = isset($options['button_colors']) ? $options['button_colors'] : 'brand';
         $show_icons = isset($options['show_icons']) ? $options['show_icons'] : false;
         $icon_style = isset($options['icon_style']) ? $options['icon_style'] : 'circular';
+        $seo_button_type = isset($options['seo_button_type']) ? $options['seo_button_type'] : 'link';
         
         $enabled_buttons = self::ayudawp_order_buttons($enabled_buttons, $button_order);
         
@@ -82,7 +83,7 @@ class AyudaWP_AISS_Buttons {
         $html .= '<div class="ayudawp-buttons-container">';
         
         foreach ($enabled_buttons as $button) {
-            $button_html = self::ayudawp_get_button_html($button, $url, $title, $options, $show_icons, $color_style);
+            $button_html = self::ayudawp_get_button_html($button, $url, $title, $options, $show_icons, $color_style, $seo_button_type);
             $html .= $button_html;
         }
         
@@ -100,9 +101,10 @@ class AyudaWP_AISS_Buttons {
      * @param array $options Plugin options
      * @param bool $show_icons Whether to show icons
      * @param string $color_style Color style
+     * @param string $seo_button_type Button HTML type ('link' or 'button')
      * @return string Button HTML
      */
-    public static function ayudawp_get_button_html($button, $url, $title, $options, $show_icons = false, $color_style = 'default') {
+    public static function ayudawp_get_button_html($button, $url, $title, $options, $show_icons = false, $color_style = 'default', $seo_button_type = 'link') {
         $twitter_handle = isset($options['twitter_handle']) ? $options['twitter_handle'] : '';
         $custom_text = isset($options['custom_text']) ? $options['custom_text'] : '';
         $prompt = isset($options['default_prompt']) ? $options['default_prompt'] : ayudawp_aiss_get_default_prompt();
@@ -199,14 +201,28 @@ class AyudaWP_AISS_Buttons {
             }
         }
         
-        return sprintf(
-            '<a href="%s" class="ayudawp-share-btn %s" target="_blank" rel="nofollow noopener" aria-label="%s">%s</a>',
-            esc_url($config['url']),
-            esc_attr($config['class']),
-            // translators: %s is the button label
-            esc_attr(sprintf(__('Share in %s', 'ai-share-summarize'), $config['label'])),
-            $button_content
-        );
+        // Generate HTML based on seo_button_type
+        if ($seo_button_type === 'button') {
+            return sprintf(
+                '<button type="button" class="ayudawp-share-btn %s" data-url="%s" data-platform="%s" aria-label="%s">%s</button>',
+                esc_attr($config['class']),
+                esc_attr($config['url']),
+                esc_attr($button),
+                // translators: %s is the button label
+                esc_attr(sprintf(__('Share in %s', 'ai-share-summarize'), $config['label'])),
+                $button_content
+            );
+        } else {
+            // Default: generate <a> elements
+            return sprintf(
+                '<a href="%s" class="ayudawp-share-btn %s" target="_blank" rel="nofollow noopener" aria-label="%s">%s</a>',
+                esc_url($config['url']),
+                esc_attr($config['class']),
+                // translators: %s is the button label
+                esc_attr(sprintf(__('Share in %s', 'ai-share-summarize'), $config['label'])),
+                $button_content
+            );
+        }
     }
     
     /**

@@ -1,7 +1,7 @@
 /**
  * AI Share & Summarize Plugin - JavaScript
  * Functionality for share and AI summarize buttons
- * Version: 1.0.9
+ * Version: 1.1.0
  */
 
 jQuery(document).ready(function($) {
@@ -38,14 +38,50 @@ jQuery(document).ready(function($) {
     }
     
     /**
-     * Handle clicks on share buttons
+     * Get URL from element (works for both <a> and <button>)
      */
-    $(".ayudawp-share-btn").on("click", function(e) {
-        var $this = $(this);
-        var url = $this.attr("href");
+    function getElementUrl(element) {
+        if (element.tagName.toLowerCase() === 'a') {
+            return element.href;
+        } else if (element.tagName.toLowerCase() === 'button') {
+            return element.getAttribute('data-url');
+        }
+        return null;
+    }
+    
+    /**
+     * Get platform from element (works for both <a> and <button>)
+     */
+    function getElementPlatform(element) {
+        if (element.tagName.toLowerCase() === 'button') {
+            return element.getAttribute('data-platform');
+        }
+        // For <a> elements, extract from class
+        var classes = element.className.split(' ');
+        var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'claude', 'chatgpt', 'google-ai', 'grok', 'perplexity'];
+        for (var i = 0; i < platforms.length; i++) {
+            if (classes.indexOf(platforms[i]) !== -1) {
+                return platforms[i];
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Handle clicks on share buttons (unified for <a> and <button>)
+     */
+    function handleButtonClick(e) {
+        var element = this;
+        var $element = $(element);
+        var url = getElementUrl(element);
+        var platform = getElementPlatform(element);
+        
+        if (!url) {
+            return true; // Let default behavior continue
+        }
         
         // Special case for Google AI - copy prompt and open Gemini
-        if ($this.hasClass("google-ai")) {
+        if (platform === 'google-ai' || $element.hasClass('google-ai')) {
             e.preventDefault();
             
             // Extract prompt from URL
@@ -75,10 +111,8 @@ jQuery(document).ready(function($) {
         }
         
         // For social media, open in centered popup
-        if ($this.hasClass("twitter") || 
-            $this.hasClass("linkedin") || 
-            $this.hasClass("facebook") || 
-            $this.hasClass("telegram")) {
+        if (platform === 'twitter' || platform === 'linkedin' || platform === 'facebook' || platform === 'telegram' ||
+            $element.hasClass('twitter') || $element.hasClass('linkedin') || $element.hasClass('facebook') || $element.hasClass('telegram')) {
             
             e.preventDefault();
             
@@ -93,119 +127,48 @@ jQuery(document).ready(function($) {
                 "share", 
                 "width=" + width + ",height=" + height + ",left=" + left + ",top=" + top + ",scrollbars=yes,resizable=yes"
             );
+            return false;
         }
         
-        // For other AIs and services, let them open in new tab normally
+        // For buttons, we need to manually open the URL for other platforms
+        if (element.tagName.toLowerCase() === 'button') {
+            e.preventDefault();
+            window.open(url, "_blank", "noopener,noreferrer");
+            return false;
+        }
+        
+        // For other AIs and services in <a> tags, let them open normally
         // (WhatsApp, Email, Raindrop, Claude, ChatGPT, Grok, Perplexity)
-    });
+        return true;
+    }
+    
+    /**
+     * Attach click handlers to both <a> and <button> elements
+     */
+    $(document).on("click", ".ayudawp-share-btn", handleButtonClick);
     
     /**
      * Special tooltip for Google AI on hover
      */
-    $(".ayudawp-share-btn.google-ai").hover(
-        function() {
-            var $this = $(this);
-            var isIconsOnly = $this.closest('.ayudawp-share-buttons').hasClass('icons-only');
-            // Use translated texts from PHP
-            var tooltipText = isIconsOnly ? 
-                (ayudawpAissL10n.googleAiTooltipShort || "Google AI: Copy prompt & open") : 
-                (ayudawpAissL10n.googleAiTooltipLong || "Copy prompt and open Google Gemini");
-            
-            var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
-            
-            tooltip.css({
-                position: "absolute",
-                background: "#333",
-                color: "#fff",
-                padding: "6px 10px",
-                borderRadius: "4px",
-                fontSize: "12px",
-                zIndex: "9999",
-                whiteSpace: "nowrap",
-                pointerEvents: "none",
-                boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
-            });
-            
-            $("body").append(tooltip);
-            
-            var offset = $this.offset();
-            tooltip.css({
-                top: offset.top - tooltip.outerHeight() - 8,
-                left: offset.left + ($this.outerWidth() / 2) - (tooltip.outerWidth() / 2)
-            });
-            
-            $this.data("tooltip", tooltip);
-            
-            // Smooth button animation
-            $this.css("transform", "translateY(-2px)");
-        },
-        function() {
-            var $this = $(this);
-            var tooltip = $this.data("tooltip");
-            if (tooltip) {
-                tooltip.remove();
-                $this.removeData("tooltip");
-            }
-            $this.css("transform", "translateY(0)");
-        }
-    );
-    
-    /**
-     * Smooth hover animation for other buttons
-     */
-    $(".ayudawp-share-btn:not(.google-ai)").hover(
-        function() {
-            $(this).css("transform", "translateY(-2px)");
-        },
-        function() {
-            $(this).css("transform", "translateY(0)");
-        }
-    );
-    
-    /**
-     * Enhanced tooltips for icons-only mode
-     */
-    $(".ayudawp-share-buttons.icons-only .ayudawp-share-btn:not(.google-ai)").hover(
-        function() {
-            var $this = $(this);
-            var buttonClasses = $this.attr('class').split(/\s+/);
-            var platformClass = '';
-            
-            // Find the platform class
-            var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'claude', 'chatgpt', 'grok', 'perplexity'];
-            for (var i = 0; i < platforms.length; i++) {
-                if ($this.hasClass(platforms[i])) {
-                    platformClass = platforms[i];
-                    break;
-                }
-            }
-            
-            if (platformClass) {
-                // Use translated platform names from PHP
-                var platformNames = ayudawpAissL10n.platformNames || {
-                    'twitter': 'X (Twitter)',
-                    'linkedin': 'LinkedIn',
-                    'facebook': 'Facebook',
-                    'telegram': 'Telegram',
-                    'whatsapp': 'WhatsApp',
-                    'email': 'Email',
-                    'raindrop': 'Raindrop',
-                    'claude': 'Claude AI',
-                    'chatgpt': 'ChatGPT',
-                    'grok': 'Grok',
-                    'perplexity': 'Perplexity'
-                };
+    function attachGoogleAiTooltip() {
+        $(".ayudawp-share-btn.google-ai, .ayudawp-share-btn[data-platform='google-ai']").hover(
+            function() {
+                var $this = $(this);
+                var isIconsOnly = $this.closest('.ayudawp-share-buttons').hasClass('icons-only');
+                // Use translated texts from PHP
+                var tooltipText = isIconsOnly ? 
+                    (ayudawpAissL10n.googleAiTooltipShort || "Google AI: Copy prompt & open") : 
+                    (ayudawpAissL10n.googleAiTooltipLong || "Copy prompt and open Google Gemini");
                 
-                var tooltipText = platformNames[platformClass] || platformClass;
                 var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
                 
                 tooltip.css({
                     position: "absolute",
                     background: "#333",
                     color: "#fff",
-                    padding: "4px 8px",
+                    padding: "6px 10px",
                     borderRadius: "4px",
-                    fontSize: "11px",
+                    fontSize: "12px",
                     zIndex: "9999",
                     whiteSpace: "nowrap",
                     pointerEvents: "none",
@@ -216,22 +179,106 @@ jQuery(document).ready(function($) {
                 
                 var offset = $this.offset();
                 tooltip.css({
-                    top: offset.top - tooltip.outerHeight() - 6,
+                    top: offset.top - tooltip.outerHeight() - 8,
                     left: offset.left + ($this.outerWidth() / 2) - (tooltip.outerWidth() / 2)
                 });
                 
                 $this.data("tooltip", tooltip);
+                
+                // Smooth button animation
+                $this.css("transform", "translateY(-2px)");
+            },
+            function() {
+                var $this = $(this);
+                var tooltip = $this.data("tooltip");
+                if (tooltip) {
+                    tooltip.remove();
+                    $this.removeData("tooltip");
+                }
+                $this.css("transform", "translateY(0)");
             }
-        },
-        function() {
-            var $this = $(this);
-            var tooltip = $this.data("tooltip");
-            if (tooltip) {
-                tooltip.remove();
-                $this.removeData("tooltip");
+        );
+    }
+    
+    // Attach Google AI tooltips initially and on dynamic content
+    attachGoogleAiTooltip();
+    
+    /**
+     * Smooth hover animation for other buttons
+     */
+    $(document).on("mouseenter", ".ayudawp-share-btn:not(.google-ai):not([data-platform='google-ai'])", function() {
+        $(this).css("transform", "translateY(-2px)");
+    });
+    
+    $(document).on("mouseleave", ".ayudawp-share-btn:not(.google-ai):not([data-platform='google-ai'])", function() {
+        $(this).css("transform", "translateY(0)");
+    });
+    
+    /**
+     * Enhanced tooltips for icons-only mode
+     */
+    function attachIconsOnlyTooltips() {
+        $(".ayudawp-share-buttons.icons-only .ayudawp-share-btn:not(.google-ai):not([data-platform='google-ai'])").hover(
+            function() {
+                var $this = $(this);
+                var platform = getElementPlatform(this);
+                
+                if (platform) {
+                    // Use translated platform names from PHP
+                    var platformNames = ayudawpAissL10n.platformNames || {
+                        'twitter': 'X (Twitter)',
+                        'linkedin': 'LinkedIn',
+                        'facebook': 'Facebook',
+                        'telegram': 'Telegram',
+                        'whatsapp': 'WhatsApp',
+                        'email': 'Email',
+                        'raindrop': 'Raindrop',
+                        'claude': 'Claude AI',
+                        'chatgpt': 'ChatGPT',
+                        'grok': 'Grok',
+                        'perplexity': 'Perplexity'
+                    };
+                    
+                    var tooltipText = platformNames[platform] || platform;
+                    var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
+                    
+                    tooltip.css({
+                        position: "absolute",
+                        background: "#333",
+                        color: "#fff",
+                        padding: "4px 8px",
+                        borderRadius: "4px",
+                        fontSize: "11px",
+                        zIndex: "9999",
+                        whiteSpace: "nowrap",
+                        pointerEvents: "none",
+                        boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
+                    });
+                    
+                    $("body").append(tooltip);
+                    
+                    var offset = $this.offset();
+                    tooltip.css({
+                        top: offset.top - tooltip.outerHeight() - 6,
+                        left: offset.left + ($this.outerWidth() / 2) - (tooltip.outerWidth() / 2)
+                    });
+                    
+                    $this.data("tooltip", tooltip);
+                }
+            },
+            function() {
+                var $this = $(this);
+                var tooltip = $this.data("tooltip");
+                if (tooltip) {
+                    tooltip.remove();
+                    $this.removeData("tooltip");
+                }
             }
-        }
-    );
+        );
+    }
+    
+    // Attach icons-only tooltips initially and on dynamic content
+    attachIconsOnlyTooltips();
     
     /**
      * Function to show temporary notifications
@@ -287,7 +334,7 @@ jQuery(document).ready(function($) {
     /**
      * Improve accessibility with keyboard navigation
      */
-    $(".ayudawp-share-btn").on("keydown", function(e) {
+    $(document).on("keydown", ".ayudawp-share-btn", function(e) {
         // Activate with Enter or Space
         if (e.keyCode === 13 || e.keyCode === 32) {
             e.preventDefault();
@@ -298,7 +345,7 @@ jQuery(document).ready(function($) {
     /**
      * Add loading indicator for buttons that open external services
      */
-    $(".ayudawp-share-btn").on("click", function() {
+    $(document).on("click", ".ayudawp-share-btn", function() {
         var $this = $(this);
         
         // Add loading class temporarily
@@ -347,5 +394,14 @@ jQuery(document).ready(function($) {
     // Call on load and resize
     handleResponsiveIconsOnly();
     $(window).on('resize', handleResponsiveIconsOnly);
+    
+    // Re-attach event handlers for dynamically loaded content
+    $(document).on('DOMNodeInserted', function(e) {
+        if ($(e.target).hasClass('ayudawp-share-buttons') || $(e.target).find('.ayudawp-share-buttons').length > 0) {
+            attachGoogleAiTooltip();
+            attachIconsOnlyTooltips();
+            handleResponsiveIconsOnly();
+        }
+    });
     
 });

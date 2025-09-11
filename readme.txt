@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +18,7 @@ Share on social media and generate summaries with citations from all the top AIs
 
 * **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop
 * **Artificial intelligences**: Claude, ChatGPT, Google AI (Gemini), Grok, Perplexity
+* **SEO optimization options**: Choose between `<a>` links with nofollow or `<button>` elements to optimize your link profile
 * **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
 * **Smart automatic insertion**: Configure exactly where and on which content types to display buttons
 * **Granular control by content type**: Choose specific post types (posts, pages, products, etc.)
@@ -29,7 +30,7 @@ Share on social media and generate summaries with citations from all the top AIs
 * **Button ordering**: Social first, AI first, or mixed arrangement
 * **Data cleanup control**: Optional automatic data deletion when plugin is uninstalled
 * **Fully responsive**: Adapts to any device and theme with smart mobile layouts
-* **SEO optimized**: Nofollow links and target="_blank" by default
+* **SEO optimized**: Nofollow links and target="_blank" by default, or use button elements
 * **Lightweight**: Optimized modular structure with ultra-fast loading SVG icons
 * **Accessible**: Complies with web accessibility standards with enhanced tooltips
 
@@ -41,8 +42,9 @@ This plugin helps you:
 2. **Increase your reach**: Combine traditional social sharing with AI power
 3. **Build authority**: Your content becomes a reference source for future queries
 4. **Boost engagement**: Users can interact with your content in multiple ways
-5. **Stay ahead**: Be among the first to leverage AI for content distribution
-6. **Modern appearance**: Icons-only mode provides a sleek, professional look
+5. **Optimize SEO**: Choose the HTML element type that best fits your SEO strategy
+6. **Stay ahead**: Be among the first to leverage AI for content distribution
+7. **Modern appearance**: Icons-only mode provides a sleek, professional look
 
 = Advanced configuration =
 
@@ -51,6 +53,7 @@ This plugin helps you:
 * **Custom AI prompt**: Optimize the message sent to AIs for better summaries with citation
 * **Custom title text**: Configure the text shown before buttons or hide it completely
 * **Title style control**: Choose between h3, h4, h5, h6 or span for the title element
+* **SEO optimization**: Choose between traditional links or button elements for better link profile control
 * **X/Twitter mentions**: Configure your profile for automatic mentions in shares
 * **Custom additional text**: Add personalized text to AI prompts
 * **Visual styles**: 5 predefined styles adaptable to any theme
@@ -58,6 +61,15 @@ This plugin helps you:
 * **Button ordering**: Organize buttons as social first, AI first, or mixed
 * **Data management**: Control whether plugin data is deleted on uninstall
 * **Shortcode flexibility**: Use `[ayudawp_share_buttons]` anywhere with extensive parameters
+
+= SEO features =
+
+* **Link element control**: Choose between `<a>` links with nofollow or `<button>` elements
+* **No PageRank leakage**: All links include rel="nofollow noopener" by default
+* **Crawl budget optimization**: Button elements are not crawled by search engines
+* **Clean link profile**: Reduce the total number of outbound links on your pages
+* **Semantic markup**: Button elements are semantically correct for action triggers
+* **Flexible configuration**: Set different options for different pages using shortcodes
 
 = Icon system features =
 
@@ -115,8 +127,9 @@ This plugin helps you:
 8. **Configure icons**: Enable icons for text styles or use pure icons-only mode
 9. **Set icon shape**: Choose circular or square corners for icons-only buttons
 10. **Set button order**: Social first, AI first, or mixed arrangement
-11. **Configure data cleanup**: Optionally delete all data when plugin is uninstalled
-12. **Save changes**
+11. **Configure SEO settings**: Choose between links with nofollow or button elements
+12. **Configure data cleanup**: Optionally delete all data when plugin is uninstalled
+13. **Save changes**
 
 **Manual insertion with shortcode:**
 - Basic: `[ayudawp_share_buttons]`
@@ -131,11 +144,19 @@ This plugin helps you:
 
 = Is this plugin completely free? =
 
-Yes, AI Share & Summarize is 100% free with all features included, including the new icon system.
+Yes, AI Share & Summarize is 100% free with all features included, including the new SEO optimization options.
 
 = Will it slow down my website? =
 
 No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
+
+= Should I use links or buttons for SEO? =
+
+Both options are valid:
+- **Links with nofollow (default)**: Better user experience, allows right-click to copy link, works without JavaScript
+- **Button elements**: Not counted as links by search engines, cleaner link profile, reduces crawl budget usage
+
+The nofollow attribute already prevents PageRank transfer, so the SEO impact is minimal. Choose based on your specific needs.
 
 = Can I customize the visual appearance? =
 
@@ -239,6 +260,16 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Changelog ==
 
+= 1.1.0 =
+* Added: SEO settings section with option to choose between `<a>` links or `<button>` elements
+* Added: Full support for button elements as an alternative to links (props to @senormunoz for the great idea)
+* Added: Detailed explanations of SEO implications for each option
+* Improved: JavaScript to handle both link and button elements seamlessly
+* Improved: CSS to ensure consistent styling for both element types
+* Improved: Admin interface with new SEO section and better organization
+* Fixed: Better accessibility for button elements
+* Updated: Documentation to explain SEO benefits of each approach
+
 = 1.0.9 =
 * Fixed: Added missed translations for tooltips
 
@@ -315,6 +346,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Upgrade Notice ==
 
+= 1.1.0 =
+New SEO optimization features! Choose between traditional links or button elements to optimize your site's link profile. Full backward compatibility maintained with links as default option.
+
 = 1.0.8 =
 Major update with modern icon support! New icons-only style, icons with text option, data cleanup control, and complete code restructuring for better performance. Highly recommended update for enhanced visual options and improved maintainability.
 
@@ -352,30 +386,42 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Options: h3, h4, h5, h6, span
 
 **Combined examples:**
-- `[ayudawp_share_buttons buttons="claude,twitter" style="brand" show_icons="true"]`
-- `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
-- `[ayudawp_share_buttons show_title="true" title_text="Share or Summarize" title_style="h3"]`
-- `[ayudawp_share_buttons buttons="chatgpt,claude" style="icons-only" icon_style="square" show_title="false"]`
+
+`[ayudawp_share_buttons buttons="claude,twitter" style="brand" show_icons="true"]`
+
+`[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
+
+`[ayudawp_share_buttons show_title="true" title_text="Share or Summarize" title_style="h3"]`
+
+`[ayudawp_share_buttons buttons="chatgpt,claude" style="icons-only" icon_style="square" show_title="false"]`
 
 = Custom CSS =
 
-You can customize the appearance using these CSS classes:
-- `.ayudawp-share-buttons` - Main container
-- `.ayudawp-share-btn` - Individual buttons
-- `.ayudawp-buttons-container` - Buttons container
-- `.ayudawp-title` - Title element
-- `.ayudawp-icon-wrapper` - Icon container
-- `.ayudawp-button-text` - Button text (when used with icons)
+**You can customize the appearance using these CSS classes:**
+- Main container - `.ayudawp-share-buttons`
+- Individual buttons (works for both `<a>` and `<button>`): `.ayudawp-share-btn`
+- Buttons container: `.ayudawp-buttons-container`
+- Title element: `.ayudawp-title`
+- Icon container: `.ayudawp-icon-wrapper`
+- Button text (when used with icons): `.ayudawp-button-text`
 - Style modifiers: `.brand`, `.minimal`, `.dark`, `.icons-only`, `.with-icons`, `.circular`, `.square`
 
 = Icon customization =
 
-Icons are SVG-based and can be styled with CSS:
+**Icons are SVG-based and can be styled with CSS:**
 - Icons inherit the current text color with `stroke: currentColor`
 - Icons-only buttons are 40px by default (36px on mobile)
 - Text+icon buttons use 16px icons
 - Circular icons use `border-radius: 50%`
 - Square icons use `border-radius: 4px`
+
+= SEO customization =
+
+**Control how buttons affect your SEO:**
+- Use `<a>` elements for better user experience and traditional sharing
+- Use `<button>` elements to reduce link count and save crawl budget
+- Both options prevent PageRank transfer with proper attributes
+- Configure globally in settings or per-page with shortcodes
 
 == Technical Details ==
 
@@ -401,6 +447,14 @@ Icons are SVG-based and can be styled with CSS:
 * Extensible icon system
 * Translation ready
 * Comprehensive shortcode API
+* SEO-friendly markup options
+
+= New in 1.1.0 architecture =
+* Added SEO configuration options
+* Support for both `<a>` and `<button>` elements 
+* Enhanced JavaScript for dual element support
+* Improved CSS specificity for both element types
+* Better accessibility for button elements
 
 = New in 1.0.8 architecture =
 * Separated classes: Admin, Frontend, Shortcode, Buttons, Icons
@@ -411,11 +465,10 @@ Icons are SVG-based and can be styled with CSS:
 
 == Support ==
 
-Need help or have suggestions?
-
+= Need help or have suggestions? =
 * [Official website](https://servicios.ayudawp.com/)
 * [WordPress support forum](https://wordpress.org/support/plugin/ai-share-summarize/)
 * [YouTube channel](https://www.youtube.com/AyudaWordPressES)
 * [Documentation and tutorials](https://ayudawp.com/)
 
-**Love the plugin?** Please leave us a 5-star review and help spread the word about AI-powered content sharing with modern icons!
+**Love the plugin?** Please leave us a 5-star review and help spread the word about AI-powered content sharing with modern icons and SEO optimization!
