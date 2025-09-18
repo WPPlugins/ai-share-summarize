@@ -3,7 +3,7 @@
  * Admin functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.1
+ * @since 1.1.2
  */
 
 // Prevent direct access
@@ -40,7 +40,7 @@ class AyudaWP_AISS_Admin {
         
         wp_add_inline_style('wp-admin', '
             .ayudawp-info-box {
-                background: #f1f1f1;
+                background: #f9f9f9;
                 padding: 15px;
                 margin-top: 20px;
                 border-left: 4px solid #0073aa;
@@ -82,7 +82,6 @@ class AyudaWP_AISS_Admin {
                 color: #dc3232;
             }
             .ayudawp-warning {
-                color: #dc3232 !important;
                 font-weight: 500;
                 margin-top: 8px;
             }
@@ -95,19 +94,10 @@ class AyudaWP_AISS_Admin {
             }
             .ayudawp-seo-option.recommended {
                 border-left-color: #00a32a;
-                background: #f0f6fc;
             }
-            .ayudawp-seo-pros {
-                color: #00a32a;
-                font-weight: 500;
-            }
-            .ayudawp-seo-cons {
-                color: #d63638;
-                font-weight: 500;
-            }
+            
             .ayudawp-seo-note {
-                background: #fff3cd;
-                border: 1px solid #ffc107;
+                border: 1px solid #0073aa;
                 padding: 12px;
                 border-radius: 4px;
                 margin-top: 15px;
@@ -258,9 +248,9 @@ class AyudaWP_AISS_Admin {
                 ?>
             </form>
             <div class="ayudawp-info-box">
-                <h3><?php esc_html_e('Plugin information', 'ai-share-summarize'); ?></h3>
-                <p><?php esc_html_e('This plugin allows you to share content on social media and generate summaries with citations in the main AI platforms.', 'ai-share-summarize'); ?></p>
-                <p><?php esc_html_e('The generated links automatically include nofollow attributes and open in a new tab.', 'ai-share-summarize'); ?></p>
+                <h3><?php esc_html_e('Advanced options', 'ai-share-summarize'); ?></h3>
+                <p><?php esc_html_e('Here are some example shortcodes. Use shortcodes to customize how and where buttons will appear on specific pages.', 'ai-share-summarize'); ?></p>
+                <p><?php esc_html_e('Wherever you add a custom shortcode, it will override the general settings..', 'ai-share-summarize'); ?></p>
                 <p><strong><?php esc_html_e('Basic shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons]</code></p>
                 <p><strong><?php esc_html_e('Shortcode with specific buttons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons buttons="twitter,claude,chatgpt"]</code></p>
                 <p><strong><?php esc_html_e('Shortcode with icons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons show_icons="true" style="brand"]</code></p>
@@ -531,10 +521,11 @@ class AyudaWP_AISS_Admin {
             </label>
             <div style="margin-left: 25px;">
                 <p class="ayudawp-seo-pros">
-                    ✅ <?php esc_html_e('Already includes "nofollow" attribute (does not pass PageRank)', 'ai-share-summarize'); ?><br>
-                    ✅ <?php esc_html_e('Better user experience (right-click, middle-click)', 'ai-share-summarize'); ?><br>
-                    ✅ <?php esc_html_e('Works without JavaScript in some cases', 'ai-share-summarize'); ?><br>
-                    ✅ <?php esc_html_e('Industry standard', 'ai-share-summarize'); ?>
+                    + <?php esc_html_e('Already includes "nofollow" attribute (does not pass PageRank)', 'ai-share-summarize'); ?><br>
+                    + <?php esc_html_e('Better user experience (right-click, middle-click)', 'ai-share-summarize'); ?><br>
+                    + <?php esc_html_e('Works without JavaScript in some cases', 'ai-share-summarize'); ?><br>
+                    + <?php esc_html_e('Industry standard', 'ai-share-summarize'); ?><br>
+                    - <?php esc_html_e('Increase links count per page ', 'ai-share-summarize'); ?>
                     
                 </p>
             </div>
@@ -547,19 +538,19 @@ class AyudaWP_AISS_Admin {
             </label>
             <div style="margin-left: 25px;">
                 <p class="ayudawp-seo-pros">
-                    ✅ <?php esc_html_e('Not considered links by search engines', 'ai-share-summarize'); ?><br>
-                    ✅ <?php esc_html_e('Semantically more correct for actions', 'ai-share-summarize'); ?>
+                    + <?php esc_html_e('Not considered links by search engines', 'ai-share-summarize'); ?><br>
+                    + <?php esc_html_e('Semantically more correct for actions', 'ai-share-summarize'); ?>
                 </p>
                 <p class="ayudawp-seo-cons">
-                    ❌ <?php esc_html_e('Users cannot copy link (right-click)', 'ai-share-summarize'); ?><br>
-                    ❌ <?php esc_html_e('Middle mouse button click does not work', 'ai-share-summarize'); ?><br>
-                    ❌ <?php esc_html_e('Requires JavaScript for all functionality', 'ai-share-summarize'); ?>
+                    - <?php esc_html_e('Users cannot copy link (right-click)', 'ai-share-summarize'); ?><br>
+                    - <?php esc_html_e('Middle mouse button click does not work', 'ai-share-summarize'); ?><br>
+                    - <?php esc_html_e('Requires JavaScript for all functionality', 'ai-share-summarize'); ?>
                 </p>
             </div>
         </div>
         
         <div class="ayudawp-seo-note">
-            <strong><?php esc_html_e('Important note:', 'ai-share-summarize'); ?></strong>
+            <strong><?php esc_html_e('Note:', 'ai-share-summarize'); ?></strong>
             <?php esc_html_e('Default <a> links include the "nofollow" attribute, which means they do NOT pass PageRank to external sites. SEO impact of switching to buttons maybe minimal', 'ai-share-summarize'); ?>
         </div>
         <?php

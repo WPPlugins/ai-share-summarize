@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -260,6 +260,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Changelog ==
 
+= 1.1.2 =
+* Improved: Removed more unnecessary colours and icons in plugin settings page
+
 = 1.1.1 =
 * Improved: Removed all unnecessary colours and icons in plugin settings page
 
@@ -474,4 +477,8 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 * [YouTube channel](https://www.youtube.com/AyudaWordPressES)
 * [Documentation and tutorials](https://ayudawp.com/)
 
-**Love the plugin?** Please leave us a 5-star review and help spread the word about AI-powered content sharing with modern icons and SEO optimization!
+**Love the plugin?** Please leave us a 5-star review and help spread the word!
+
+== About AyudaWP ==
+
+We are specialists in WordPress security, SEO, and performance optimization plugins. We create tools that solve real problems for WordPress site owners while maintaining the highest coding standards and accessibility requirements.
