@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -260,6 +260,13 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Changelog ==
 
+= 1.1.3 =
+* Fixed: Resolved JavaScript event handler conflicts that prevented buttons from working on some sites when logged in
+* Improved: Better event handling with capture phase to prevent interference from other plugins
+* Improved: More elegant centered notification for Google AI prompt copying
+* Improved: Enhanced compatibility with themes and plugins that modify JavaScript execution
+* Fixed: Resolved button functionality issues in WordPress admin environment
+
 = 1.1.2 =
 * Improved: Removed more unnecessary colours and icons in plugin settings page
 
@@ -351,6 +358,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.1.3 =
+Important compatibility fix! Resolves JavaScript conflicts that prevented buttons from working when logged in on some sites. Recommended update for all users.
 
 = 1.1.0 =
 New SEO optimization features! Choose between traditional links or button elements to optimize your site's link profile. Full backward compatibility maintained with links as default option.
