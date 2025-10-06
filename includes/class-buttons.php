@@ -3,7 +3,7 @@
  * Buttons generation class for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.0
+ * @since 1.1.4
  */
 
 // Prevent direct access
@@ -47,6 +47,7 @@ class AyudaWP_AISS_Buttons {
         }
         
         $button_order = isset($options['button_order']) ? $options['button_order'] : 'ayudawp_ai_first';
+        $button_alignment = isset($options['button_alignment']) ? $options['button_alignment'] : 'left';
         $title_text = isset($options['title_text']) ? $options['title_text'] : 'Social Share or Summarize with AI';
         $title_style = isset($options['title_style']) ? $options['title_style'] : 'span';
         $color_style = isset($options['button_colors']) ? $options['button_colors'] : 'brand';
@@ -58,6 +59,11 @@ class AyudaWP_AISS_Buttons {
         
         // Determine CSS classes
         $container_classes = array('ayudawp-share-buttons');
+        
+        // Add alignment class
+        if ($button_alignment === 'center') {
+            $container_classes[] = 'ayudawp-aiss-centered';
+        }
         
         if ($color_style === 'icons-only') {
             $container_classes[] = 'icons-only';
@@ -162,7 +168,7 @@ class AyudaWP_AISS_Buttons {
                 'class' => 'chatgpt ai'
             ),
             'google_ai' => array(
-                'label' => 'Google AI',
+                'label' => 'Gemini',
                 'url' => 'https://gemini.google.com/app?prompt=' . urlencode($full_prompt),
                 'class' => 'google-ai ai'
             ),

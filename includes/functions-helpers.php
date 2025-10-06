@@ -3,7 +3,7 @@
  * Helper functions for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.0
+ * @since 1.1.4
  */
 
 // Prevent direct access
@@ -70,7 +70,7 @@ function ayudawp_aiss_validate_options($input) {
     $validated = array();
     
     // Text fields
-    $text_fields = array('auto_insert_position', 'twitter_handle', 'title_text', 'title_style', 'button_order', 'button_colors', 'icon_style', 'seo_button_type');
+    $text_fields = array('auto_insert_position', 'twitter_handle', 'title_text', 'title_style', 'button_order', 'button_alignment', 'button_colors', 'icon_style', 'seo_button_type');
     $textarea_fields = array('default_prompt', 'custom_text');
     $array_fields = array('enabled_buttons', 'display_locations', 'auto_insert_content_types');
     $boolean_fields = array('show_icons', 'delete_data_on_uninstall');
@@ -102,6 +102,11 @@ function ayudawp_aiss_validate_options($input) {
     // Validate seo_button_type specifically
     if (isset($validated['seo_button_type']) && !in_array($validated['seo_button_type'], array('link', 'button'))) {
         $validated['seo_button_type'] = 'link'; // Default fallback
+    }
+    
+    // Validate button_alignment specifically
+    if (isset($validated['button_alignment']) && !in_array($validated['button_alignment'], array('left', 'center'))) {
+        $validated['button_alignment'] = 'left'; // Default fallback
     }
     
     return $validated;

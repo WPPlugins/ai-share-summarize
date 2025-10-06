@@ -3,7 +3,7 @@
  * Admin functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.2
+ * @since 1.1.4
  */
 
 // Prevent direct access
@@ -215,6 +215,7 @@ class AyudaWP_AISS_Admin {
             'title_text' => esc_html__('Title text before buttons', 'ai-share-summarize'),
             'title_style' => esc_html__('Title style', 'ai-share-summarize'),
             'button_order' => esc_html__('Buttons order', 'ai-share-summarize'),
+            'button_alignment' => esc_html__('Button alignment', 'ai-share-summarize'),
             'button_colors' => esc_html__('Button style', 'ai-share-summarize'),
             'show_icons' => esc_html__('Show icons', 'ai-share-summarize'),
             'icon_style' => esc_html__('Icons only style', 'ai-share-summarize'),
@@ -449,6 +450,26 @@ class AyudaWP_AISS_Admin {
                     ' . esc_html($label) . '
                   </label>';
         }
+    }
+    
+    public function ayudawp_button_alignment_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $alignment = isset($options['button_alignment']) ? $options['button_alignment'] : 'left';
+        
+        $alignments = array(
+            'left' => esc_html__('Left (default)', 'ai-share-summarize'),
+            'center' => esc_html__('Centered', 'ai-share-summarize')
+        );
+        
+        foreach ($alignments as $key => $label) {
+            $checked = ($alignment === $key) ? 'checked="checked"' : '';
+            echo '<label style="display: block; margin-bottom: 5px;">
+                    <input type="radio" name="ayudawp_aiss_options[button_alignment]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
+                    ' . esc_html($label) . '
+                  </label>';
+        }
+        
+        echo '<p class="description" style="margin-top: 10px;">' . esc_html__('This setting does not affect mobile devices, where buttons adapt automatically for better usability.', 'ai-share-summarize') . '</p>';
     }
     
     public function ayudawp_button_colors_callback() {

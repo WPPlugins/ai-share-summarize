@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, gemini, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -28,6 +28,7 @@ Share on social media and generate summaries with citations from all the top AIs
 * **5 visual styles**: Default, brand colors, minimal, dark backgrounds, and icons-only
 * **Flexible icon options**: Add icons to any style or use pure icons-only mode with circular/square shapes
 * **Button ordering**: Social first, AI first, or mixed arrangement
+* **Button alignment**: Choose between left-aligned (default) or centered layout for title and buttons
 * **Data cleanup control**: Optional automatic data deletion when plugin is uninstalled
 * **Fully responsive**: Adapts to any device and theme with smart mobile layouts
 * **SEO optimized**: Nofollow links and target="_blank" by default, or use button elements
@@ -59,6 +60,7 @@ This plugin helps you:
 * **Visual styles**: 5 predefined styles adaptable to any theme
 * **Advanced icon system**: Show icons with text, icons-only mode, circular or square icons
 * **Button ordering**: Organize buttons as social first, AI first, or mixed
+* **Button alignment**: Choose left or centered alignment for a cleaner design
 * **Data management**: Control whether plugin data is deleted on uninstall
 * **Shortcode flexibility**: Use `[ayudawp_share_buttons]` anywhere with extensive parameters
 
@@ -260,6 +262,14 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Changelog ==
 
+= 1.1.4 =
+* Added: Button alignment option (left/centered) for better design control
+* Improved: All buttons now have uniform width (180px) for consistent appearance
+* Improved: Buttons stack vertically on mobile (480px and below) preventing text overflow
+* Improved: Icons-only mode properly centered when alignment is set to centered
+* Improved: Better responsive behavior with optimized button widths across all screen sizes
+* Fixed: Text wrapping issues in buttons with longer labels like "Twitter (X)"
+
 = 1.1.3 =
 * Fixed: Resolved JavaScript event handler conflicts that prevented buttons from working on some sites when logged in
 * Improved: Better event handling with capture phase to prevent interference from other plugins
@@ -359,6 +369,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Upgrade Notice ==
 
+= 1.1.4 =
+Visual improvements update! New button alignment option, uniform button widths, and enhanced mobile responsive behavior for a professional appearance across all devices.
+
 = 1.1.3 =
 Important compatibility fix! Resolves JavaScript conflicts that prevented buttons from working when logged in on some sites. Recommended update for all users.
 
@@ -390,6 +403,10 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Example: `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
 - Options: circular, square
 
+**alignment**: Button alignment
+- Example: `[ayudawp_share_buttons alignment="center"]`
+- Options: left, center
+
 **show_title**: Show or hide the section title
 - Example: `[ayudawp_share_buttons show_title="false"]`
 - Options: true, false
@@ -411,6 +428,10 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 `[ayudawp_share_buttons buttons="chatgpt,claude" style="icons-only" icon_style="square" show_title="false"]`
 
+`[ayudawp_share_buttons alignment="center" style="brand" show_icons="true"]`
+
+`[ayudawp_share_buttons alignment="center" style="icons-only" icon_style="circular"]`
+
 = Custom CSS =
 
 **You can customize the appearance using these CSS classes:**
@@ -419,6 +440,7 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Buttons container: `.ayudawp-buttons-container`
 - Title element: `.ayudawp-title`
 - Icon container: `.ayudawp-icon-wrapper`
+- Alignment modifier: `.ayudawp-aiss-centered`
 - Button text (when used with icons): `.ayudawp-button-text`
 - Style modifiers: `.brand`, `.minimal`, `.dark`, `.icons-only`, `.with-icons`, `.circular`, `.square`
 
