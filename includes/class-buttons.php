@@ -3,7 +3,7 @@
  * Buttons generation class for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.4
+ * @since 1.2.0
  */
 
 // Prevent direct access
@@ -168,9 +168,14 @@ class AyudaWP_AISS_Buttons {
                 'class' => 'chatgpt ai'
             ),
             'google_ai' => array(
+                'label' => 'Google AI',
+                'url' => 'https://www.google.com/search?udm=50&aep=11&q=' . urlencode($full_prompt),
+                'class' => 'google-ai ai'
+            ),
+            'gemini' => array(
                 'label' => 'Gemini',
                 'url' => 'https://gemini.google.com/app?prompt=' . urlencode($full_prompt),
-                'class' => 'google-ai ai'
+                'class' => 'gemini ai'
             ),
             'grok' => array(
                 'label' => 'Grok',
@@ -219,11 +224,13 @@ class AyudaWP_AISS_Buttons {
                 $button_content
             );
         } else {
-            // Default: generate <a> elements
+            // Default: generate <a> elements WITH data attributes for JavaScript handling
             return sprintf(
-                '<a href="%s" class="ayudawp-share-btn %s" target="_blank" rel="nofollow noopener" aria-label="%s">%s</a>',
+                '<a href="%s" class="ayudawp-share-btn %s" data-url="%s" data-platform="%s" target="_blank" rel="nofollow noopener" aria-label="%s">%s</a>',
                 esc_url($config['url']),
                 esc_attr($config['class']),
+                esc_attr($config['url']),
+                esc_attr($button),
                 // translators: %s is the button label
                 esc_attr(sprintf(__('Share in %s', 'ai-share-summarize'), $config['label'])),
                 $button_content

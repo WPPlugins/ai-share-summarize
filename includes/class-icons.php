@@ -3,7 +3,7 @@
  * Icons management class for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.9
+ * @since 1.2.0
  */
 
 // Prevent direct access
@@ -66,7 +66,11 @@ class AyudaWP_AISS_Icons {
             
             'chatgpt' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8m-8 4h6"></path>',
             
-            'google_ai' => '<path d="M12 2L16 12L12 22L8 12Z"></path><path d="M2 12L12 8L22 12L12 16Z"></path>',
+            // New Google AI icon - Search icon with sparkle
+            'google_ai' => '<circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path><path d="M15 8l-1 1-1-1 1-1z"></path>',
+            
+            // Gemini icon - Diamond shape
+            'gemini' => '<path d="M12 2L16 12L12 22L8 12Z"></path><path d="M2 12L12 8L22 12L12 16Z"></path>',
             
             'grok' => '<circle cx="12" cy="12" r="9" fill="none"></circle><path d="m6 6 12 12"></path>',
             

@@ -3,7 +3,7 @@
  * Helper functions for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.4
+ * @since 1.2.0
  */
 
 // Prevent direct access
@@ -36,7 +36,8 @@ function ayudawp_aiss_get_available_buttons() {
         'raindrop' => 'Raindrop',
         'claude' => 'Claude AI',
         'chatgpt' => 'ChatGPT',
-        'google_ai' => 'Google AI (Gemini)',
+        'google_ai' => 'Google AI',
+        'gemini' => 'Gemini',
         'grok' => 'Grok',
         'perplexity' => 'Perplexity'
     );
@@ -57,7 +58,7 @@ function ayudawp_aiss_get_social_buttons() {
  * @return array AI button keys
  */
 function ayudawp_aiss_get_ai_buttons() {
-    return array('claude', 'chatgpt', 'google_ai', 'grok', 'perplexity');
+    return array('claude', 'chatgpt', 'google_ai', 'gemini', 'grok', 'perplexity');
 }
 
 /**

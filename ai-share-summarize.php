@@ -2,8 +2,8 @@
 /**
  * Plugin Name: AI Share & Summarize
  * Plugin URI: https://servicios.ayudawp.com/
- * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI - Gemini, Grok, Perplexity).
- * Version: 1.1.4
+ * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity).
+ * Version: 1.2.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com/
  * Text Domain: ai-share-summarize
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AYUDAWP_AISS_VERSION', '1.1.4');
+define('AYUDAWP_AISS_VERSION', '1.2.0');
 define('AYUDAWP_AISS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -133,12 +133,12 @@ class AyudaWP_AI_Share_Summarize {
             'title_text' => __('Social Share or Summarize with AI', 'ai-share-summarize'),
             'title_style' => 'span',
             'button_order' => 'ayudawp_ai_first',
-            'button_alignment' => 'left', // Default to left for new installations
+            'button_alignment' => 'left',
             'button_colors' => 'brand',
             'show_icons' => false,
             'icon_style' => 'circular',
             'delete_data_on_uninstall' => false,
-            'seo_button_type' => 'link' // Default to links for new installations
+            'seo_button_type' => 'link'
         );
         
         add_option('ayudawp_aiss_options', $default_options);

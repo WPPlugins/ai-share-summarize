@@ -3,7 +3,7 @@
  * Admin functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.4
+ * @since 1.2.0
  */
 
 // Prevent direct access
@@ -253,7 +253,7 @@ class AyudaWP_AISS_Admin {
                 <p><?php esc_html_e('Here are some example shortcodes. Use shortcodes to customize how and where buttons will appear on specific pages.', 'ai-share-summarize'); ?></p>
                 <p><?php esc_html_e('Wherever you add a custom shortcode, it will override the general settings..', 'ai-share-summarize'); ?></p>
                 <p><strong><?php esc_html_e('Basic shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons]</code></p>
-                <p><strong><?php esc_html_e('Shortcode with specific buttons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons buttons="twitter,claude,chatgpt"]</code></p>
+                <p><strong><?php esc_html_e('Shortcode with specific buttons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons buttons="twitter,claude,chatgpt,google_ai"]</code></p>
                 <p><strong><?php esc_html_e('Shortcode with icons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons show_icons="true" style="brand"]</code></p>
                 <p><strong><?php esc_html_e('Icons only shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons style="icons-only"]</code></p>
             </div>
@@ -397,7 +397,12 @@ class AyudaWP_AISS_Admin {
         $value = isset($options['custom_text']) ? $options['custom_text'] : '';
         ?>
         <textarea name="ayudawp_aiss_options[custom_text]" rows="3" cols="70" class="large-text"><?php echo esc_textarea($value); ?></textarea>
-        <p class="description"><?php esc_html_e('Additional text to be added at the end of AI prompts, before the link to the source.', 'ai-share-summarize'); ?></p>
+        <p class="description">
+            <?php esc_html_e('Additional text to be added at the end of AI prompts, before the link to the source.', 'ai-share-summarize'); ?>
+            <br>
+            <strong><?php esc_html_e('Tip:', 'ai-share-summarize'); ?></strong> 
+            <?php esc_html_e('Google AI Mode responds in English by default. To get responses in your language, add: "Deliver the response in [your language]"', 'ai-share-summarize'); ?>
+        </p>
         <?php
     }
     

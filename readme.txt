@@ -1,14 +1,14 @@
 === AI Share & Summarize ===
 Contributors: fernandot,ayudawp
-Tags: claude, chatgpt, gemini, perplexity, grok
+Tags: claude, chatgpt, google ai, perplexity, grok
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Share on social media and generate summaries with citations from all the top AIs (Claude, ChatGPT, Google AI - Gemini, Grok, Perplexity)
+Share on social media and generate summaries with citations from all the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity)
 
 == Description ==
 
@@ -17,7 +17,7 @@ Share on social media and generate summaries with citations from all the top AIs
 = Main features =
 
 * **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop
-* **Artificial intelligences**: Claude, ChatGPT, Google AI (Gemini), Grok, Perplexity
+* **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity
 * **SEO optimization options**: Choose between `<a>` links with nofollow or `<button>` elements to optimize your link profile
 * **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
 * **Smart automatic insertion**: Configure exactly where and on which content types to display buttons
@@ -34,6 +34,10 @@ Share on social media and generate summaries with citations from all the top AIs
 * **SEO optimized**: Nofollow links and target="_blank" by default, or use button elements
 * **Lightweight**: Optimized modular structure with ultra-fast loading SVG icons
 * **Accessible**: Complies with web accessibility standards with enhanced tooltips
+
+= New in version 1.2.0 =
+
+* **Google AI Mode support**: Direct integration with Google's AI Mode (available in most countries)
 
 = Why use this plugin? =
 
@@ -78,13 +82,13 @@ This plugin helps you:
 * **Icons-only style**: Modern button design showing only platform icons
 * **Icons with text**: Add recognizable icons to the left of button text in any style
 * **Responsive design**: Icons automatically adapt size and layout for mobile devices
-* **Lightweight SVG**: Ultra-optimized Feather Icons for minimal performance impact
+* **Lightweight SVG**: Ultra-optimized icons for minimal performance impact
 * **Smart tooltips**: Platform names appear on hover in icons-only mode
 * **Flexible shapes**: Choose between circular or square corners for icons-only buttons
 
 = Special AI features =
 
-* **Google AI integration**: Automatically copies prompt to clipboard and opens Gemini
+* **Gemini integration**: Automatically copies prompt to clipboard and opens Gemini
 * **Optimized prompts**: Pre-configured messages for best summary results with citation
 * **Direct links**: Each AI opens with the complete prompt ready to process
 * **Source citation**: All prompts automatically include your content URL as source
@@ -152,6 +156,10 @@ Yes, AI Share & Summarize is 100% free with all features included, including the
 
 No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
 
+= What's the difference between Google AI and Gemini buttons? =
+
+**Google AI** uses the new AI Mode available in most countries, launching the AI response automatically with your prompt. **Gemini** uses the traditional method (copy prompt and open Gemini) which still works everywhere. Choose based on availability in your region or user preference.
+
 = Should I use links or buttons for SEO? =
 
 Both options are valid:
@@ -169,9 +177,9 @@ Yes, you can choose from 5 predefined styles:
 - **Dark**: Optimized for dark backgrounds
 - **Icons-only**: Modern style showing only platform icons
 
-= How do the new icons work? =
+= How do the icons work? =
 
-The new icon system offers flexible options:
+The icon system offers flexible options:
 - **Icons with text**: Add beautiful icons to the left of button text in any style
 - **Icons-only**: Show only icons in circular or square buttons for a modern look
 - **Smart tooltips**: Platform names appear when hovering over icons-only buttons
@@ -224,7 +232,7 @@ We continuously monitor and update all AI links to ensure they work correctly.
 = Can I use only specific buttons? =
 
 Yes, with the shortcode you can display only the buttons you want:
-`[ayudawp_share_buttons buttons="claude,chatgpt,twitter"]`
+`[ayudawp_share_buttons buttons="claude,chatgpt,google_ai,twitter"]`
 
 = Is it GDPR compliant? =
 
@@ -232,9 +240,25 @@ Yes, the plugin doesn't collect any personal user data, making it GDPR compliant
 
 = How does Google AI integration work? =
 
-Google AI has a special behavior:
+Google AI has direct integration:
+- Clicking the button opens Google's AI Mode with your prompt
+- The AI automatically processes the prompt and shows results
+- Works in most countries where AI Mode is available
+
+= Why does Google AI respond in English even though my site is in another language? =
+
+Google AI Mode has a default behavior of responding in English regardless of browser or site language. To get responses in your preferred language, add a custom instruction in the plugin settings.
+
+Go to Settings > AI Share & Summarize > "Custom text in prompts" and add:
+`Deliver the response in Spanish` (or your preferred language)
+
+This instruction will be added to all AI prompts, ensuring responses match your language preference.
+
+= How does Gemini integration work? =
+
+Gemini has a special behavior:
 - Clicking the button automatically copies the prompt to clipboard
-- Opens Google Gemini in a new tab
+- Opens Gemini in a new tab
 - User can paste the prompt directly and get the summary
 
 = Does it work with page builders? =
@@ -262,6 +286,18 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Changelog ==
 
+= 1.2.0 =
+* Added: Google AI button with direct integration to Google AI Mode
+* Added: Support for Google's new AI Mode (udm=50) for direct AI responses
+* Improved: Renamed "Google AI (Gemini)" to just "Gemini" for clarity
+* Improved: Users can now choose between Google AI (automatic) or Gemini (copy & paste)
+* Improved: Better support for regions where Google AI Mode is available
+* Fixed: Links mode (`<a>` elements) now work correctly with added data attributes for JavaScript handling
+* Updated: Frontend JavaScript to handle both Google AI and Gemini buttons
+* Updated: Icon system with new Google AI icon (search with sparkle)
+* Updated: CSS with styles for both Google AI and Gemini buttons
+* Updated: Documentation with information about both Google AI options
+
 = 1.1.4 =
 * Added: Button alignment option (left/centered) for better design control
 * Improved: All buttons now have uniform width (180px) for consistent appearance
@@ -285,7 +321,7 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 = 1.1.0 =
 * Added: SEO settings section with option to choose between `<a>` links or `<button>` elements
-* Added: Full support for button elements as an alternative to links (props to @senormunoz for the great idea)
+* Added: Full support for button elements as an alternative to links
 * Added: Detailed explanations of SEO implications for each option
 * Improved: JavaScript to handle both link and button elements seamlessly
 * Improved: CSS to ensure consistent styling for both element types
@@ -303,7 +339,7 @@ By default, your settings are preserved even after uninstalling. However, you ca
 * Added: Enhanced tooltips for icons-only buttons showing platform names
 * Added: Responsive grid layout for icons-only mode on mobile devices
 * Added: Data cleanup control - optional automatic data deletion on plugin uninstall
-* Added: Improved icon system with lightweight SVG graphics using Feather Icons
+* Added: Improved icon system with lightweight SVG graphics
 * Improved: Complete code restructuring with modular architecture for better performance
 * Improved: Separated functionality into individual class files in /includes folder
 * Improved: Enhanced mobile responsiveness for all button styles
@@ -312,62 +348,10 @@ By default, your settings are preserved even after uninstalling. However, you ca
 * Fixed: Better CSS specificity to prevent theme conflicts
 * Updated: All icon graphics for better platform recognition
 
-= 1.0.7 =
-* Improved - Security: Better sanitizing variables escaping echoed ones. 
-
-= 1.0.6 =
-* Fixed: Removed inline JavaScript and moved to wp_add_inline_script()
-* Fixed: Changed shortcode from ai_share_buttons to ayudawp_share_buttons for WordPress.org compliance
-* Improved: All functions now use consistent ayudawp_ prefix
-
-= 1.0.5 =
-* Major code restructuring for better maintainability
-* Separated CSS and JavaScript into individual files in assets folder
-* Simplified PHP main file for easier management
-* Enhanced JavaScript with better error handling and notifications
-* Improved tooltip functionality for Google AI button
-* Better accessibility with keyboard navigation support
-* Optimized file structure for better performance
-* Code cleanup and documentation improvements
-
-= 1.0.4 =
-* Added customizable title text and style options
-* New title style selector: h3, h4, h5, h6, or span
-* Added Settings link in plugins list for easy access
-* Implemented activation notice with quick access to settings
-* Enhanced shortcode with title customization parameters
-* Improved CSS for all title styles
-* Better user experience with direct settings access
-* Code optimization and performance improvements
-
-= 1.0.3 =
-* Code optimization following WordPress.org standards
-* Fixed all PCP (Plugin Check) validation issues
-* Improved security with proper output escaping
-* Enhanced internationalization compliance
-* Removed deprecated load_plugin_textdomain() function
-* Code cleanup and performance improvements
-
-= 1.0.2 =
-* Added special Google AI integration with clipboard copy
-* Smart tooltip for Google AI button explaining functionality
-* Improved JavaScript for better user experience
-* Bug fixes and stability improvements
-
-= 1.0.1 =
-* Complete rewrite focused on core features
-* Advanced automatic insertion settings by content type
-* Shortcode `[ayudawp_share_buttons]` with parameters
-* Button ordering system (social first, AI first, mixed)
-* 4 visual styles: default, brand, minimal, dark
-* Corrected all AI platform URLs
-* Lightweight design with only 4 files
-* Support for 7 social networks and 5 major AIs
-
-= 1.0.0 =
-* Initial release
-
 == Upgrade Notice ==
+
+= 1.2.0 =
+New Google AI Mode support! Choose between direct Google AI integration or traditional Gemini method. Both options available for maximum flexibility and regional compatibility.
 
 = 1.1.4 =
 Visual improvements update! New button alignment option, uniform button widths, and enhanced mobile responsive behavior for a professional appearance across all devices.
@@ -388,8 +372,8 @@ Major update with modern icon support! New icons-only style, icons with text opt
 The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **buttons**: Comma-separated list of buttons to display
-- Example: `[ayudawp_share_buttons buttons="claude,chatgpt,twitter,linkedin"]`
-- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, claude, chatgpt, google_ai, grok, perplexity
+- Example: `[ayudawp_share_buttons buttons="claude,chatgpt,google_ai,twitter,linkedin"]`
+- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, claude, chatgpt, google_ai, gemini, grok, perplexity
 
 **style**: Visual style to use
 - Example: `[ayudawp_share_buttons style="icons-only"]`
@@ -420,13 +404,13 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **Combined examples:**
 
-`[ayudawp_share_buttons buttons="claude,twitter" style="brand" show_icons="true"]`
+`[ayudawp_share_buttons buttons="claude,google_ai,twitter" style="brand" show_icons="true"]`
 
 `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
 
 `[ayudawp_share_buttons show_title="true" title_text="Share or Summarize" title_style="h3"]`
 
-`[ayudawp_share_buttons buttons="chatgpt,claude" style="icons-only" icon_style="square" show_title="false"]`
+`[ayudawp_share_buttons buttons="chatgpt,google_ai,gemini" style="icons-only" icon_style="square" show_title="false"]`
 
 `[ayudawp_share_buttons alignment="center" style="brand" show_icons="true"]`
 
@@ -443,6 +427,7 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Alignment modifier: `.ayudawp-aiss-centered`
 - Button text (when used with icons): `.ayudawp-button-text`
 - Style modifiers: `.brand`, `.minimal`, `.dark`, `.icons-only`, `.with-icons`, `.circular`, `.square`
+- Platform-specific: `.google-ai`, `.gemini`
 
 = Icon customization =
 
@@ -487,19 +472,12 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 * Comprehensive shortcode API
 * SEO-friendly markup options
 
-= New in 1.1.0 architecture =
-* Added SEO configuration options
-* Support for both `<a>` and `<button>` elements 
-* Enhanced JavaScript for dual element support
-* Improved CSS specificity for both element types
-* Better accessibility for button elements
-
-= New in 1.0.8 architecture =
-* Separated classes: Admin, Frontend, Shortcode, Buttons, Icons
-* Helper functions in dedicated file
-* Improved maintainability and debugging
-* Better performance with conditional loading
-* Enhanced security with proper sanitization
+= New in 1.2.0 architecture =
+* Added Google AI button configuration
+* Enhanced button generation system for dual Google options
+* Updated icon system with new Google AI icon
+* Improved platform detection in frontend JavaScript
+* Better tooltip handling for multiple Google platforms
 
 == Support ==
 

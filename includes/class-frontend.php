@@ -3,7 +3,7 @@
  * Frontend functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.1.3
+ * @since 1.2.0
  */
 
 // Prevent direct access
@@ -38,8 +38,8 @@ class AyudaWP_AISS_Frontend {
             
             $l10n_data = array(
                 'promptCopied' => __('Prompt copied to clipboard!', 'ai-share-summarize'),
-                'googleAiTooltipShort' => __('Google AI: Copy prompt & open', 'ai-share-summarize'),
-                'googleAiTooltipLong' => __('Copy prompt and open Google Gemini', 'ai-share-summarize'),
+                'geminiTooltipShort' => __('Gemini: Copy prompt & open', 'ai-share-summarize'),
+                'geminiTooltipLong' => __('Copy prompt and open Gemini', 'ai-share-summarize'),
                 'platformNames' => array(
                     'twitter' => 'X (Twitter)',
                     'linkedin' => 'LinkedIn',
@@ -50,6 +50,8 @@ class AyudaWP_AISS_Frontend {
                     'raindrop' => 'Raindrop',
                     'claude' => 'Claude AI',
                     'chatgpt' => 'ChatGPT',
+                    'google_ai' => 'Google AI',
+                    'gemini' => 'Gemini',
                     'grok' => 'Grok',
                     'perplexity' => 'Perplexity'
                 )
@@ -121,7 +123,7 @@ class AyudaWP_AISS_Frontend {
                 
                 if (!platform) {
                     var classes = button.className.split(" ");
-                    var platforms = ["twitter", "linkedin", "facebook", "telegram", "whatsapp", "email", "raindrop", "claude", "chatgpt", "google-ai", "grok", "perplexity"];
+                    var platforms = ["twitter", "linkedin", "facebook", "telegram", "whatsapp", "email", "raindrop", "claude", "chatgpt", "google-ai", "gemini", "grok", "perplexity"];
                     for (var i = 0; i < platforms.length; i++) {
                         if (classes.indexOf(platforms[i]) !== -1) {
                             platform = platforms[i];
@@ -134,7 +136,8 @@ class AyudaWP_AISS_Frontend {
                     return false;
                 }
                 
-                if (platform === "google-ai" || button.classList.contains("google-ai")) {
+                // Special handling for Gemini (copy prompt behavior)
+                if (platform === "gemini" || button.classList.contains("gemini")) {
                     try {
                         var urlParts = url.split("?");
                         var queryString = urlParts.length > 1 ? urlParts[1] : "";
@@ -159,6 +162,7 @@ class AyudaWP_AISS_Frontend {
                     return false;
                 }
                 
+                // Social media popups
                 if (platform === "twitter" || platform === "linkedin" || platform === "facebook" || platform === "telegram" ||
                     button.classList.contains("twitter") || button.classList.contains("linkedin") || 
                     button.classList.contains("facebook") || button.classList.contains("telegram")) {
@@ -171,6 +175,7 @@ class AyudaWP_AISS_Frontend {
                     return false;
                 }
                 
+                // Default behavior for all other buttons including Google AI
                 window.open(url, "_blank", "noopener,noreferrer");
                 return false;
                 

@@ -1,23 +1,23 @@
 /**
  * AI Share & Summarize Plugin - JavaScript
  * Advanced functionality for tooltips, hover effects and responsive behavior
- * Version: 1.1.3
+ * Version: 1.2.0
  * Note: Basic click functionality handled by inline script in class-frontend.php
  */
 
 jQuery(document).ready(function($) {
     
     /**
-     * Special tooltip for Google AI on hover
+     * Special tooltip for Gemini on hover (copy & paste behavior)
      */
-    function attachGoogleAiTooltip() {
-        $(".ayudawp-share-btn.google-ai, .ayudawp-share-btn[data-platform='google-ai']").hover(
+    function attachGeminiTooltip() {
+        $(".ayudawp-share-btn.gemini, .ayudawp-share-btn[data-platform='gemini']").hover(
             function() {
                 var $this = $(this);
                 var isIconsOnly = $this.closest('.ayudawp-share-buttons').hasClass('icons-only');
                 var tooltipText = isIconsOnly ? 
-                    (ayudawpAissL10n.googleAiTooltipShort || "Google AI: Copy prompt & open") : 
-                    (ayudawpAissL10n.googleAiTooltipLong || "Copy prompt and open Google Gemini");
+                    (ayudawpAissL10n.geminiTooltipShort || "Gemini: Copy prompt & open") : 
+                    (ayudawpAissL10n.geminiTooltipLong || "Copy prompt and open Gemini");
                 
                 var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
                 
@@ -61,7 +61,7 @@ jQuery(document).ready(function($) {
      * Enhanced tooltips for icons-only mode
      */
     function attachIconsOnlyTooltips() {
-        $(".ayudawp-share-buttons.icons-only .ayudawp-share-btn:not(.google-ai):not([data-platform='google-ai'])").hover(
+        $(".ayudawp-share-buttons.icons-only .ayudawp-share-btn:not(.gemini):not([data-platform='gemini'])").hover(
             function() {
                 var $this = $(this);
                 var platform = this.getAttribute('data-platform');
@@ -69,7 +69,7 @@ jQuery(document).ready(function($) {
                 // Fallback platform detection from classes if no data-platform
                 if (!platform) {
                     var classes = this.className.split(' ');
-                    var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'claude', 'chatgpt', 'grok', 'perplexity'];
+                    var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'claude', 'chatgpt', 'google-ai', 'grok', 'perplexity'];
                     for (var i = 0; i < platforms.length; i++) {
                         if (classes.indexOf(platforms[i]) !== -1) {
                             platform = platforms[i];
@@ -89,6 +89,8 @@ jQuery(document).ready(function($) {
                         'raindrop': 'Raindrop',
                         'claude': 'Claude AI',
                         'chatgpt': 'ChatGPT',
+                        'google_ai': 'Google AI',
+                        'gemini': 'Gemini',
                         'grok': 'Grok',
                         'perplexity': 'Perplexity'
                     };
@@ -132,13 +134,13 @@ jQuery(document).ready(function($) {
     }
     
     /**
-     * Smooth hover animation for buttons (excluding Google AI which has its own handler)
+     * Smooth hover animation for buttons (excluding Gemini which has its own handler)
      */
-    $(document).on("mouseenter", ".ayudawp-share-btn:not(.google-ai):not([data-platform='google-ai'])", function() {
+    $(document).on("mouseenter", ".ayudawp-share-btn:not(.gemini):not([data-platform='gemini'])", function() {
         $(this).css("transform", "translateY(-2px)");
     });
     
-    $(document).on("mouseleave", ".ayudawp-share-btn:not(.google-ai):not([data-platform='google-ai'])", function() {
+    $(document).on("mouseleave", ".ayudawp-share-btn:not(.gemini):not([data-platform='gemini'])", function() {
         $(this).css("transform", "translateY(0)");
     });
     
@@ -189,7 +191,7 @@ jQuery(document).ready(function($) {
      * Initialize all advanced functionality
      */
     function initializeAdvancedFeatures() {
-        attachGoogleAiTooltip();
+        attachGeminiTooltip();
         attachIconsOnlyTooltips();
         handleResponsiveIconsOnly();
     }

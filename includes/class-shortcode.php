@@ -3,7 +3,7 @@
  * Shortcode functionality for AI Share & Summarize plugin
  *
  * @package AiShareSummarize
- * @since 1.0.9
+ * @since 1.2.0
  */
 
 // Prevent direct access
@@ -25,7 +25,7 @@ class AyudaWP_AISS_Shortcode {
     
     /**
      * Shortcode to display buttons manually
-     * Usage: [ayudawp_share_buttons] or [ayudawp_share_buttons buttons="twitter,claude"]
+     * Usage: [ayudawp_share_buttons] or [ayudawp_share_buttons buttons="twitter,claude,google_ai"]
      *
      * @param array $atts Shortcode attributes
      * @return string Shortcode output
