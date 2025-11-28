@@ -3,12 +3,12 @@
  * Plugin Name: AI Share & Summarize
  * Plugin URI: https://servicios.ayudawp.com/
  * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity).
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com/
  * Text Domain: ai-share-summarize
  * Requires at least: 5.0
- * Tested up to: 6.8
+ * Tested up to: 6.9
  * Requires PHP: 7.4
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AYUDAWP_AISS_VERSION', '1.2.0');
+define('AYUDAWP_AISS_VERSION', '1.2.1');
 define('AYUDAWP_AISS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_BASENAME', plugin_basename(__FILE__));

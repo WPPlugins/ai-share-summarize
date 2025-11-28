@@ -2,8 +2,8 @@
 Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, google ai, perplexity, grok
 Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 1.2.0
+Tested up to: 6.9
+Stable tag: 1.2.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -286,6 +286,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Changelog ==
 
+= 1.2.1 =
+* Tested up to WordPress 6.9
+
 = 1.2.0 =
 * Added: Google AI button with direct integration to Google AI Mode
 * Added: Support for Google's new AI Mode (udm=50) for direct AI responses
@@ -349,6 +352,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Plugin tested with WordPress 6.9 (and it works)
 
 = 1.2.0 =
 New Google AI Mode support! Choose between direct Google AI integration or traditional Gemini method. Both options available for maximum flexibility and regional compatibility.
