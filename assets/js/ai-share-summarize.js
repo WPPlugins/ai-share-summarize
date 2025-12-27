@@ -1,10 +1,25 @@
 /**
  * AI Share & Summarize Plugin - JavaScript
  * Advanced functionality for tooltips, hover effects and responsive behavior
- * Version: 1.3.0
+ * Version: 1.3.1
  */
 
 jQuery(document).ready(function($) {
+    
+    /**
+     * Platforms that require copy-to-clipboard behavior
+     * These platforms don't support direct URL parameters for prompts
+     */
+    var copyPromptPlatforms = ['gemini', 'deepseek', 'copilot'];
+    
+    /**
+     * Platform base URLs for copy-to-clipboard platforms
+     */
+    var platformBaseUrls = {
+        'gemini': 'https://gemini.google.com/app',
+        'deepseek': 'https://chat.deepseek.com/',
+        'copilot': 'https://copilot.microsoft.com/'
+    };
     
     /**
      * Universal tooltip system for all buttons
@@ -33,12 +48,29 @@ jQuery(document).ready(function($) {
                 }
             }
             
-            // Special handling for Gemini
-            if (platform === 'gemini') {
+            // Special handling for platforms that require copy-to-clipboard
+            if (copyPromptPlatforms.indexOf(platform) !== -1) {
                 var isIconsOnly = $button.closest('.ayudawp-share-buttons').hasClass('icons-only');
-                tooltipText = isIconsOnly ? 
-                    (window.ayudawpAissL10n && window.ayudawpAissL10n.geminiTooltipShort) || 'Copy prompt & open' :
-                    (window.ayudawpAissL10n && window.ayudawpAissL10n.geminiTooltipLong) || 'Copy prompt and open Gemini';
+                var platformName = '';
+                
+                if (platform === 'gemini') {
+                    platformName = 'Gemini';
+                } else if (platform === 'deepseek') {
+                    platformName = 'DeepSeek';
+                } else if (platform === 'copilot') {
+                    platformName = 'Copilot';
+                }
+                
+                // Use localized strings if available, fallback to generic
+                if (isIconsOnly) {
+                    tooltipText = (window.ayudawpAissL10n && window.ayudawpAissL10n[platform + 'TooltipShort']) || 
+                                  (window.ayudawpAissL10n && window.ayudawpAissL10n.copyPromptShort) || 
+                                  'Copy prompt & open';
+                } else {
+                    tooltipText = (window.ayudawpAissL10n && window.ayudawpAissL10n[platform + 'TooltipLong']) || 
+                                  (window.ayudawpAissL10n && window.ayudawpAissL10n.copyPromptLong) || 
+                                  ('Copy prompt and open ' + platformName);
+                }
             } else if (platform && window.ayudawpAissL10n && window.ayudawpAissL10n.platformNames) {
                 tooltipText = window.ayudawpAissL10n.platformNames[platform] || platform;
             }
@@ -102,9 +134,9 @@ jQuery(document).ready(function($) {
                 return false;
             }
             
-            // Special handling for Gemini (copy prompt behavior)
-            if (platform === 'gemini') {
-                handleGeminiClick(url);
+            // Special handling for platforms that require copy-to-clipboard
+            if (copyPromptPlatforms.indexOf(platform) !== -1) {
+                handleCopyPromptClick(url, platform);
                 return false;
             }
             
@@ -129,29 +161,37 @@ jQuery(document).ready(function($) {
     }
     
     /**
-     * Handle Gemini special click behavior
+     * Handle click for platforms that require copy-to-clipboard behavior
+     * Works for Gemini, DeepSeek, and Copilot
+     * 
+     * @param {string} url - The URL containing the prompt parameter
+     * @param {string} platform - The platform identifier
      */
-    function handleGeminiClick(url) {
+    function handleCopyPromptClick(url, platform) {
         try {
             var urlParts = url.split('?');
             var queryString = urlParts.length > 1 ? urlParts[1] : '';
             var urlParams = new URLSearchParams(queryString);
-            var prompt = urlParams.get('prompt') || '';
+            var prompt = urlParams.get('prompt') || urlParams.get('q') || '';
+            var baseUrl = platformBaseUrls[platform] || urlParts[0];
             
             if (prompt) {
                 copyToClipboard(decodeURIComponent(prompt)).then(function() {
                     showNotification(window.ayudawpAissL10n.promptCopied || 'Prompt copied!', 'success');
                     setTimeout(function() {
-                        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+                        window.open(baseUrl, '_blank', 'noopener,noreferrer');
                     }, 500);
                 }).catch(function() {
-                    window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+                    // If copy fails, still open the platform
+                    window.open(baseUrl, '_blank', 'noopener,noreferrer');
                 });
             } else {
-                window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+                window.open(baseUrl, '_blank', 'noopener,noreferrer');
             }
         } catch (error) {
-            window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+            // Fallback: just open the platform
+            var fallbackUrl = platformBaseUrls[platform] || url.split('?')[0];
+            window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
         }
     }
     
@@ -262,7 +302,9 @@ jQuery(document).ready(function($) {
     function attachHoverEffects() {
         $(document).on('mouseenter', '.ayudawp-share-btn', function() {
             var $this = $(this);
-            if (!$this.hasClass('gemini')) {
+            var platform = $this.attr('data-platform');
+            // Skip hover effect for copy-prompt platforms to indicate different behavior
+            if (copyPromptPlatforms.indexOf(platform) === -1) {
                 $this.css('transform', 'translateY(-2px)');
             }
         });

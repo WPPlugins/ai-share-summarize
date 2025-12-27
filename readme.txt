@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -37,13 +37,6 @@ Share on social media and generate summaries with citations from leading AIs (Cl
 * **Accessible**: Complies with web accessibility standards with enhanced tooltips
 * **Consistent design**: Same size and behavior for both link and button elements
 
-= New in version 1.3.0 =
-
-* **New social networks**: Reddit, Bluesky, and LINE support
-* **New AI platforms**: DeepSeek, Mistral AI, and Microsoft Copilot integration
-* **Enhanced tooltips**: Universal tooltip system for all buttons
-* **Improved consistency**: Fixed size differences between link and button elements
-* **Better hover effects**: Smooth animations and consistent behavior across all platforms
 
 = Why use this plugin? =
 
@@ -98,6 +91,8 @@ This plugin helps you:
 
 * **Multiple AI platforms**: Support for 9 different AI services
 * **Gemini integration**: Automatically copies prompt to clipboard and opens Gemini
+* **DeepSeek integration**: Automatically copies prompt to clipboard and opens DeepSeek
+* **Copilot integration**: Automatically copies prompt to clipboard and opens Copilot
 * **Optimized prompts**: Pre-configured messages for best summary results with citation
 * **Direct links**: Each AI opens with the complete prompt ready to process
 * **Source citation**: All prompts automatically include your content URL as source
@@ -165,10 +160,6 @@ Yes, AI Share & Summarize is 100% free with all features included, including sup
 = Will it slow down my website? =
 
 No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
-
-= What's new in version 1.3.0? =
-
-Version 1.3.0 adds support for Reddit, Bluesky, and LINE social networks, plus DeepSeek, Mistral AI, and Microsoft Copilot AI platforms. It also includes an enhanced universal tooltip system and fixes consistency issues between link and button elements.
 
 = What's the difference between Google AI and Gemini buttons? =
 
@@ -283,6 +274,16 @@ Gemini has a special behavior:
 - Opens Gemini in a new tab
 - User can paste the prompt directly and get the summary
 
+= How do DeepSeek and Copilot work? =
+
+DeepSeek and Copilot work the same way as Gemini:
+- Clicking the button automatically copies the prompt to clipboard
+- A notification appears confirming the copy
+- The platform opens in a new tab
+- User can paste the prompt with Ctrl+V and get the summary
+
+This approach is used because these platforms don't support URL parameters for prompts.
+
 = Does it work with page builders? =
 
 Yes, it's compatible with:
@@ -309,6 +310,13 @@ By default, your settings are preserved even after uninstalling. However, you ca
 6. Mobile responsive view
 
 == Changelog ==
+
+= 1.3.1 =
+* Fixed: DeepSeek button now works correctly using copy-to-clipboard method (web interface doesn't support URL parameters)
+* Fixed: Microsoft Copilot button now works correctly using copy-to-clipboard method (?q= parameter no longer supported)
+* Improved: DeepSeek and Copilot now use the same reliable approach as Gemini
+* Improved: Added specific tooltips for DeepSeek and Copilot indicating copy-to-clipboard behavior
+* Improved: Unified handling for all platforms that require copy-to-clipboard (Gemini, DeepSeek, Copilot)
 
 = 1.3.0 =
 * Added: Support for Reddit, Bluesky, and LINE social networks
@@ -387,6 +395,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Bugfix release! Fixes DeepSeek and Microsoft Copilot buttons that weren't delivering prompts. Both now use copy-to-clipboard method like Gemini. Recommended update for all users.
 
 = 1.3.0 =
 Major update! Added support for Reddit, Bluesky, LINE, DeepSeek, Mistral AI, and Microsoft Copilot. Enhanced tooltip system now works on all buttons. Fixed sizing consistency issues between link and button elements.
@@ -513,12 +524,6 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 * Comprehensive shortcode API
 * SEO-friendly markup options
 
-= New in 1.3.0 architecture =
-* Enhanced button generation system for 19 platforms total
-* Universal tooltip system with smart positioning
-* Improved consistency between link and button elements
-* Better event handling for increased compatibility
-* Expanded icon library with optimized SVG paths
 
 == Support ==
 

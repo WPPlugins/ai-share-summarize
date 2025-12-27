@@ -48,8 +48,19 @@ class AyudaWP_AISS_Frontend {
             // Localize script with translations
             wp_localize_script('ayudawp-aiss-scripts', 'ayudawpAissL10n', array(
                 'promptCopied' => __('Prompt copied to clipboard!', 'ai-share-summarize'),
+                // Generic copy-prompt tooltips
+                'copyPromptShort' => __('Copy prompt & open', 'ai-share-summarize'),
+                'copyPromptLong' => __('Copy prompt and open', 'ai-share-summarize'),
+                // Gemini specific tooltips
                 'geminiTooltipShort' => __('Copy prompt & open', 'ai-share-summarize'),
                 'geminiTooltipLong' => __('Copy prompt and open Gemini', 'ai-share-summarize'),
+                // DeepSeek specific tooltips
+                'deepseekTooltipShort' => __('Copy prompt & open', 'ai-share-summarize'),
+                'deepseekTooltipLong' => __('Copy prompt and open DeepSeek', 'ai-share-summarize'),
+                // Copilot specific tooltips
+                'copilotTooltipShort' => __('Copy prompt & open', 'ai-share-summarize'),
+                'copilotTooltipLong' => __('Copy prompt and open Copilot', 'ai-share-summarize'),
+                // Platform names for tooltips
                 'platformNames' => array(
                     'twitter' => 'X (Twitter)',
                     'linkedin' => 'LinkedIn',

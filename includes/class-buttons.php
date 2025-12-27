@@ -202,9 +202,10 @@ class AyudaWP_AISS_Buttons {
                 'url' => 'https://www.perplexity.ai/?q=' . urlencode($full_prompt),
                 'class' => 'perplexity ai'
             ),
+            // DeepSeek: Uses prompt parameter for copy-to-clipboard behavior (no direct URL support)
             'deepseek' => array(
                 'label' => 'DeepSeek',
-                'url' => 'https://chat.deepseek.com/?q=' . urlencode($full_prompt),
+                'url' => 'https://chat.deepseek.com/?prompt=' . urlencode($full_prompt),
                 'class' => 'deepseek ai'
             ),
             'mistral' => array(
@@ -212,9 +213,10 @@ class AyudaWP_AISS_Buttons {
                 'url' => 'https://chat.mistral.ai/chat?q=' . urlencode($full_prompt),
                 'class' => 'mistral ai'
             ),
+            // Copilot: Uses prompt parameter for copy-to-clipboard behavior (q= parameter no longer works)
             'copilot' => array(
                 'label' => 'Copilot',
-                'url' => 'https://www.bing.com/chat?q=' . urlencode($full_prompt),
+                'url' => 'https://copilot.microsoft.com/?prompt=' . urlencode($full_prompt),
                 'class' => 'copilot ai'
             )
         );
