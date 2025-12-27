@@ -1,10 +1,10 @@
 /**
  * AI Share & Summarize Plugin - CSS Styles
  * Minimalist styles for share and AI summarize buttons
- * Version: 1.2.0
+ * Version: 1.3.0
  */
 
-/* Main container - FORCE COMPLETE REMOVAL OF BLACK BACKGROUNDS */
+/* Main container */
 .ayudawp-share-buttons,
 .ayudawp-share-buttons h3,
 .ayudawp-share-buttons h4,
@@ -73,7 +73,7 @@
     align-items: center;
 }
 
-/* Base button styles - Works for both <a> and <button> */
+/* Base button styles - Works for both <a> and <button> with consistent sizing */
 .ayudawp-share-btn {
     display: inline-flex;
     align-items: center;
@@ -84,9 +84,10 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 1.4;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     border: 1px solid #ddd;
     width: 180px;
+    min-height: 40px; /* Consistent height for both link and button */
     text-align: center;
     background: #fff;
     color: #555;
@@ -94,6 +95,8 @@
     text-transform: capitalize;
     gap: 6px;
     cursor: pointer;
+    position: relative;
+    overflow: hidden;
 }
 
 /* Reset button defaults when used as <button> */
@@ -105,14 +108,19 @@ button.ayudawp-share-btn {
     font-size: 14px;
     font-weight: 500;
     outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
 }
 
+/* Hover effects */
 .ayudawp-share-btn:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     text-decoration: none !important;
     color: #333;
     background: #f8f9fa;
     border-color: #999;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .ayudawp-share-btn:focus {
@@ -127,6 +135,7 @@ button.ayudawp-share-btn {
 
 .ayudawp-share-btn:active {
     text-decoration: none !important;
+    transform: translateY(0);
 }
 
 /* Ensure button elements inherit proper colors */
@@ -158,12 +167,12 @@ button.ayudawp-share-btn:focus {
     display: inline;
 }
 
-/* ICONS ONLY STYLE */
+/* ICONS ONLY STYLE - Consistent sizing for both link and button */
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn {
-    min-width: 40px;
-    width: 40px;
-    height: 40px;
-    padding: 8px;
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border-radius: 6px;
     justify-content: center;
 }
@@ -172,8 +181,8 @@ button.ayudawp-share-btn:focus {
     border-radius: 4px;
 }
 
-.ayudawp-share-buttons.icons-only.rounded .ayudawp-share-btn {
-    border-radius: 8px;
+.ayudawp-share-buttons.icons-only.circular .ayudawp-share-btn {
+    border-radius: 50%;
 }
 
 /* DEFAULT STYLE - Minimalist with white background */
@@ -199,7 +208,7 @@ button.ayudawp-share-btn:focus {
 }
 
 .ayudawp-share-buttons.minimal .ayudawp-share-btn:hover {
-    background: transparent !important;
+    background: rgba(0,0,0,0.05) !important;
     color: #000 !important;
     border-color: #999;
 }
@@ -324,6 +333,59 @@ button.ayudawp-share-btn:focus {
     color: white !important;
 }
 
+/* New social networks brand colors */
+.ayudawp-share-buttons.brand .ayudawp-share-btn.reddit,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.reddit,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.reddit {
+    background: #ff4500 !important;
+    background-color: #ff4500 !important;
+    border-color: #ff4500 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.reddit:hover,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.reddit:hover,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.reddit:hover {
+    background: #e03e00 !important;
+    background-color: #e03e00 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.bluesky,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.bluesky,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.bluesky {
+    background: #00a8e8 !important;
+    background-color: #00a8e8 !important;
+    border-color: #00a8e8 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.bluesky:hover,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.bluesky:hover,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.bluesky:hover {
+    background: #0095ce !important;
+    background-color: #0095ce !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.line,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.line,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.line {
+    background: #00c300 !important;
+    background-color: #00c300 !important;
+    border-color: #00c300 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.line:hover,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.line:hover,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.line:hover {
+    background: #00a600 !important;
+    background-color: #00a600 !important;
+    color: white !important;
+}
+
+/* AI buttons brand colors */
 .ayudawp-share-buttons.brand .ayudawp-share-btn.claude,
 .ayudawp-share-buttons.brand a.ayudawp-share-btn.claude,
 .ayudawp-share-buttons.brand button.ayudawp-share-btn.claude {
@@ -358,7 +420,6 @@ button.ayudawp-share-btn:focus {
     color: white !important;
 }
 
-/* New Google AI button styles */
 .ayudawp-share-buttons.brand .ayudawp-share-btn.google-ai,
 .ayudawp-share-buttons.brand a.ayudawp-share-btn.google-ai,
 .ayudawp-share-buttons.brand button.ayudawp-share-btn.google-ai {
@@ -371,12 +432,11 @@ button.ayudawp-share-btn:focus {
 .ayudawp-share-buttons.brand .ayudawp-share-btn.google-ai:hover,
 .ayudawp-share-buttons.brand a.ayudawp-share-btn.google-ai:hover,
 .ayudawp-share-buttons.brand button.ayudawp-share-btn.google-ai:hover {
-    background: #E84430 !important;
-    background-color: #E84430 !important;
+    background: #d13d2a !important;
+    background-color: #d13d2a !important;
     color: white !important;
 }
 
-/* Gemini button styles */
 .ayudawp-share-buttons.brand .ayudawp-share-btn.gemini,
 .ayudawp-share-buttons.brand a.ayudawp-share-btn.gemini,
 .ayudawp-share-buttons.brand button.ayudawp-share-btn.gemini {
@@ -428,7 +488,64 @@ button.ayudawp-share-btn:focus {
     color: white !important;
 }
 
-/* ICONS-ONLY STYLE with brand colors - Works for both <a> and <button> */
+/* New AI platforms brand colors */
+.ayudawp-share-buttons.brand .ayudawp-share-btn.deepseek,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.deepseek,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.deepseek {
+    background: #4a90e2 !important;
+    background-color: #4a90e2 !important;
+    border-color: #4a90e2 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.deepseek:hover,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.deepseek:hover,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.deepseek:hover {
+    background: #3d7ec9 !important;
+    background-color: #3d7ec9 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.mistral,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.mistral,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.mistral {
+    background: #ff7000 !important;
+    background-color: #ff7000 !important;
+    border-color: #ff7000 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.mistral:hover,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.mistral:hover,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.mistral:hover {
+    background: #e66300 !important;
+    background-color: #e66300 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.copilot,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.copilot,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.copilot {
+    background: #5e5e5e !important;
+    background-color: #5e5e5e !important;
+    border-color: #5e5e5e !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.brand .ayudawp-share-btn.copilot:hover,
+.ayudawp-share-buttons.brand a.ayudawp-share-btn.copilot:hover,
+.ayudawp-share-buttons.brand button.ayudawp-share-btn.copilot:hover {
+    background: #4a4a4a !important;
+    background-color: #4a4a4a !important;
+    color: white !important;
+}
+
+/* ICONS-ONLY STYLE with brand colors - Consistent sizing for both <a> and <button> */
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn {
+    transition: all 0.3s ease;
+}
+
+/* Social networks icons-only */
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.twitter,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.twitter {
     background: #1da1f2 !important;
@@ -520,6 +637,47 @@ button.ayudawp-share-btn:focus {
     color: white !important;
 }
 
+/* New social networks icons-only */
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.reddit,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.reddit {
+    background: #ff4500 !important;
+    border-color: #ff4500 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.reddit:hover,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.reddit:hover {
+    background: #e03e00 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.bluesky,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.bluesky {
+    background: #00a8e8 !important;
+    border-color: #00a8e8 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.bluesky:hover,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.bluesky:hover {
+    background: #0095ce !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.line,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.line {
+    background: #00c300 !important;
+    border-color: #00c300 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.line:hover,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.line:hover {
+    background: #00a600 !important;
+    color: white !important;
+}
+
+/* AI platforms icons-only */
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.claude,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.claude {
     background: #D07252 !important;
@@ -529,7 +687,7 @@ button.ayudawp-share-btn:focus {
 
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.claude:hover,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.claude:hover {
-    background: #D07252 !important;
+    background: #c45f3f !important;
     color: white !important;
 }
 
@@ -542,11 +700,10 @@ button.ayudawp-share-btn:focus {
 
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.chatgpt:hover,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.chatgpt:hover {
-    background: #70A597 !important;
+    background: #5f9285 !important;
     color: white !important;
 }
 
-/* Icons-only Google AI */
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.google-ai,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.google-ai {
     background: #4285f4 !important;
@@ -560,7 +717,6 @@ button.ayudawp-share-btn:focus {
     color: white !important;
 }
 
-/* Icons-only Gemini */
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.gemini,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.gemini {
     background: #8e44ad !important;
@@ -596,7 +752,47 @@ button.ayudawp-share-btn:focus {
 
 .ayudawp-share-buttons.icons-only .ayudawp-share-btn.perplexity:hover,
 .ayudawp-share-buttons.icons-only button.ayudawp-share-btn.perplexity:hover {
-    background: #257C85 !important;
+    background: #206a72 !important;
+    color: white !important;
+}
+
+/* New AI platforms icons-only */
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.deepseek,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.deepseek {
+    background: #4a90e2 !important;
+    border-color: #4a90e2 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.deepseek:hover,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.deepseek:hover {
+    background: #3d7ec9 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.mistral,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.mistral {
+    background: #ff7000 !important;
+    border-color: #ff7000 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.mistral:hover,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.mistral:hover {
+    background: #e66300 !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.copilot,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.copilot {
+    background: #5e5e5e !important;
+    border-color: #5e5e5e !important;
+    color: white !important;
+}
+
+.ayudawp-share-buttons.icons-only .ayudawp-share-btn.copilot:hover,
+.ayudawp-share-buttons.icons-only button.ayudawp-share-btn.copilot:hover {
+    background: #4a4a4a !important;
     color: white !important;
 }
 
@@ -613,13 +809,46 @@ button.ayudawp-share-btn:focus {
 }
 
 .ayudawp-share-buttons.dark .ayudawp-share-btn:hover {
-    background: transparent !important;
+    background: rgba(255,255,255,0.1) !important;
     color: #fff !important;
     border-color: #999;
 }
 
 .ayudawp-share-buttons.dark .ayudawp-title {
     color: #e0e0e0;
+}
+
+/* Tooltip styles */
+.ayudawp-tooltip {
+    position: absolute;
+    background: #333;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 9999;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.ayudawp-tooltip:after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #333;
+}
+
+.ayudawp-tooltip.active {
+    opacity: 1;
 }
 
 /* Responsive */
@@ -632,13 +861,13 @@ button.ayudawp-share-btn:focus {
         padding: 6px 12px;
         font-size: 13px;
         width: 150px;
+        min-height: 36px;
     }
     
     .ayudawp-share-buttons.icons-only .ayudawp-share-btn {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-        padding: 6px;
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
     }
     
     .ayudawp-share-buttons {
@@ -665,7 +894,7 @@ button.ayudawp-share-btn:focus {
     
     .ayudawp-share-buttons.icons-only .ayudawp-buttons-container {
         display: grid;
-        grid-template-columns: repeat(auto-fill, 36px);
+        grid-template-columns: repeat(auto-fill, 40px);
         gap: 8px;
         flex-direction: row;
     }
@@ -685,8 +914,8 @@ button.ayudawp-share-btn:focus {
     }
     
     .ayudawp-share-buttons.icons-only .ayudawp-share-btn {
-        width: 36px;
-        max-width: 36px;
+        width: 40px;
+        max-width: 40px;
     }
 }
 
@@ -713,17 +942,10 @@ button.ayudawp-share-btn:focus {
     margin-top: 8px;
 }
 
-/* Force icon-only circular styles */
-.ayudawp-share-buttons.icons-only.circular .ayudawp-share-btn {
-    border-radius: 50% !important;
-    min-width: 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-}
-
-.ayudawp-share-buttons.icons-only.square .ayudawp-share-btn {
-    border-radius: 4px !important;
-    min-width: 40px !important;
-    width: 40px !important;
-    height: 40px !important;
+/* Additional consistency improvements */
+a.ayudawp-share-btn,
+button.ayudawp-share-btn {
+    box-sizing: border-box;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
 }

@@ -62,19 +62,29 @@ class AyudaWP_AISS_Icons {
             
             'raindrop' => '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>',
             
+            'reddit' => '<circle cx="12" cy="8" r="1"></circle><circle cx="9" cy="12" r="1"></circle><circle cx="15" cy="12" r="1"></circle><path d="M22 12c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2s10 4.48 10 10z"></path><path d="M8 14s1 2 4 2 4-2 4-2"></path><path d="M18 8c0-1.1-.9-2-2-2-.5 0-1 .2-1.3.5"></path>',
+            
+            'bluesky' => '<path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm5 13l-5-3-5 3V7l5 3 5-3v8z"></path>',
+            
+            'line' => '<path d="M12 2C6.48 2 2 6.48 2 12c0 4.95 3.66 9.05 8.44 9.79.31.06.74.07 1.07.02v-7.06H9.2V12h2.31v-.87c0-2.28.58-2.82 2.82-2.82h.87v2.75h-.87v.87h1.74v2.75h-1.74v5.73c3.96-.88 6.94-4.41 6.94-8.68C22 6.48 17.52 2 12 2z"></path>',
+            
             'claude' => '<circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m15.5-6.5l-4.24 4.24m-6.36 0L1.5 6.5m16 11l-4.24-4.24m-6.36 0L1.5 17.5"></path>',
             
             'chatgpt' => '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8m-8 4h6"></path>',
             
-            // New Google AI icon - Search icon with sparkle
             'google_ai' => '<circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path><path d="M15 8l-1 1-1-1 1-1z"></path>',
             
-            // Gemini icon - Diamond shape
             'gemini' => '<path d="M12 2L16 12L12 22L8 12Z"></path><path d="M2 12L12 8L22 12L12 16Z"></path>',
             
             'grok' => '<circle cx="12" cy="12" r="9" fill="none"></circle><path d="m6 6 12 12"></path>',
             
-            'perplexity' => '<circle cx="7" cy="7" r="1.5"></circle><circle cx="12" cy="7" r="1.5"></circle><circle cx="17" cy="7" r="1.5"></circle><circle cx="7" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="17" cy="12" r="1.5"></circle><circle cx="7" cy="17" r="1.5"></circle><circle cx="12" cy="17" r="1.5"></circle><circle cx="17" cy="17" r="1.5"></circle>'
+            'perplexity' => '<circle cx="7" cy="7" r="1.5"></circle><circle cx="12" cy="7" r="1.5"></circle><circle cx="17" cy="7" r="1.5"></circle><circle cx="7" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="17" cy="12" r="1.5"></circle><circle cx="7" cy="17" r="1.5"></circle><circle cx="12" cy="17" r="1.5"></circle><circle cx="17" cy="17" r="1.5"></circle>',
+            
+            'deepseek' => '<path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>',
+            
+            'mistral' => '<path d="M3 3v18h18V3H3zm16 16H5V5h14v14zm-7-7L8 8v8l4-4zm0 0l4-4v8l-4-4z"></path>',
+            
+            'copilot' => '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M9 14l2 2 4-4"></path>'
         );
     }
     

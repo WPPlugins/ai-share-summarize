@@ -34,12 +34,18 @@ function ayudawp_aiss_get_available_buttons() {
         'whatsapp' => 'WhatsApp',
         'email' => 'Email',
         'raindrop' => 'Raindrop',
+        'reddit' => 'Reddit',
+        'bluesky' => 'Bluesky',
+        'line' => 'LINE',
         'claude' => 'Claude AI',
         'chatgpt' => 'ChatGPT',
         'google_ai' => 'Google AI',
         'gemini' => 'Gemini',
         'grok' => 'Grok',
-        'perplexity' => 'Perplexity'
+        'perplexity' => 'Perplexity',
+        'deepseek' => 'DeepSeek',
+        'mistral' => 'Mistral AI',
+        'copilot' => 'Microsoft Copilot'
     );
 }
 
@@ -49,7 +55,7 @@ function ayudawp_aiss_get_available_buttons() {
  * @return array Social media button keys
  */
 function ayudawp_aiss_get_social_buttons() {
-    return array('twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop');
+    return array('twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'reddit', 'bluesky', 'line');
 }
 
 /**
@@ -58,7 +64,7 @@ function ayudawp_aiss_get_social_buttons() {
  * @return array AI button keys
  */
 function ayudawp_aiss_get_ai_buttons() {
-    return array('claude', 'chatgpt', 'google_ai', 'gemini', 'grok', 'perplexity');
+    return array('claude', 'chatgpt', 'google_ai', 'gemini', 'grok', 'perplexity', 'deepseek', 'mistral', 'copilot');
 }
 
 /**

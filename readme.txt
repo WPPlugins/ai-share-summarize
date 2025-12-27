@@ -1,14 +1,14 @@
 === AI Share & Summarize ===
 Contributors: fernandot,ayudawp
-Tags: claude, chatgpt, google ai, perplexity, grok
+Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Share on social media and generate summaries with citations from all the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity)
+Share on social media and generate summaries with citations from leading AIs (Claude, ChatGPT, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot)
 
 == Description ==
 
@@ -16,10 +16,11 @@ Share on social media and generate summaries with citations from all the top AIs
 
 = Main features =
 
-* **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop
-* **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity
+* **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop, Reddit, Bluesky, LINE
+* **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral AI, Microsoft Copilot
 * **SEO optimization options**: Choose between `<a>` links with nofollow or `<button>` elements to optimize your link profile
 * **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
+* **Universal tooltips**: Helpful tooltips on ALL buttons for better user experience
 * **Smart automatic insertion**: Configure exactly where and on which content types to display buttons
 * **Granular control by content type**: Choose specific post types (posts, pages, products, etc.)
 * **Customizable AI prompt**: Configure the message sent to AIs for better summaries
@@ -34,10 +35,15 @@ Share on social media and generate summaries with citations from all the top AIs
 * **SEO optimized**: Nofollow links and target="_blank" by default, or use button elements
 * **Lightweight**: Optimized modular structure with ultra-fast loading SVG icons
 * **Accessible**: Complies with web accessibility standards with enhanced tooltips
+* **Consistent design**: Same size and behavior for both link and button elements
 
-= New in version 1.2.0 =
+= New in version 1.3.0 =
 
-* **Google AI Mode support**: Direct integration with Google's AI Mode (available in most countries)
+* **New social networks**: Reddit, Bluesky, and LINE support
+* **New AI platforms**: DeepSeek, Mistral AI, and Microsoft Copilot integration
+* **Enhanced tooltips**: Universal tooltip system for all buttons
+* **Improved consistency**: Fixed size differences between link and button elements
+* **Better hover effects**: Smooth animations and consistent behavior across all platforms
 
 = Why use this plugin? =
 
@@ -50,6 +56,7 @@ This plugin helps you:
 5. **Optimize SEO**: Choose the HTML element type that best fits your SEO strategy
 6. **Stay ahead**: Be among the first to leverage AI for content distribution
 7. **Modern appearance**: Icons-only mode provides a sleek, professional look
+8. **Global reach**: Support for LINE brings access to Asian markets
 
 = Advanced configuration =
 
@@ -83,15 +90,18 @@ This plugin helps you:
 * **Icons with text**: Add recognizable icons to the left of button text in any style
 * **Responsive design**: Icons automatically adapt size and layout for mobile devices
 * **Lightweight SVG**: Ultra-optimized icons for minimal performance impact
-* **Smart tooltips**: Platform names appear on hover in icons-only mode
+* **Smart tooltips**: Platform names appear on hover for ALL buttons
 * **Flexible shapes**: Choose between circular or square corners for icons-only buttons
+* **Consistent sizing**: Same dimensions for both link and button elements
 
 = Special AI features =
 
+* **Multiple AI platforms**: Support for 9 different AI services
 * **Gemini integration**: Automatically copies prompt to clipboard and opens Gemini
 * **Optimized prompts**: Pre-configured messages for best summary results with citation
 * **Direct links**: Each AI opens with the complete prompt ready to process
 * **Source citation**: All prompts automatically include your content URL as source
+* **Language support**: Configure prompts to request responses in any language
 
 = Compatibility =
 
@@ -139,7 +149,7 @@ This plugin helps you:
 
 **Manual insertion with shortcode:**
 - Basic: `[ayudawp_share_buttons]`
-- Specific buttons: `[ayudawp_share_buttons buttons="claude,twitter,linkedin"]`
+- Specific buttons: `[ayudawp_share_buttons buttons="claude,twitter,linkedin,deepseek"]`
 - Custom style: `[ayudawp_share_buttons style="minimal" show_title="false"]`
 - With icons: `[ayudawp_share_buttons show_icons="true" style="brand"]`
 - Icons only: `[ayudawp_share_buttons style="icons-only"]`
@@ -150,11 +160,15 @@ This plugin helps you:
 
 = Is this plugin completely free? =
 
-Yes, AI Share & Summarize is 100% free with all features included, including the new SEO optimization options.
+Yes, AI Share & Summarize is 100% free with all features included, including support for all social networks and AI platforms.
 
 = Will it slow down my website? =
 
 No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
+
+= What's new in version 1.3.0? =
+
+Version 1.3.0 adds support for Reddit, Bluesky, and LINE social networks, plus DeepSeek, Mistral AI, and Microsoft Copilot AI platforms. It also includes an enhanced universal tooltip system and fixes consistency issues between link and button elements.
 
 = What's the difference between Google AI and Gemini buttons? =
 
@@ -177,12 +191,16 @@ Yes, you can choose from 5 predefined styles:
 - **Dark**: Optimized for dark backgrounds
 - **Icons-only**: Modern style showing only platform icons
 
+= How do the tooltips work? =
+
+All buttons now have tooltips that show on hover, displaying the platform name. This helps users identify buttons, especially in icons-only mode. Tooltips are lightweight and accessible, improving the overall user experience.
+
 = How do the icons work? =
 
 The icon system offers flexible options:
 - **Icons with text**: Add beautiful icons to the left of button text in any style
 - **Icons-only**: Show only icons in circular or square buttons for a modern look
-- **Smart tooltips**: Platform names appear when hovering over icons-only buttons
+- **Smart tooltips**: Platform names appear when hovering over any button
 - **Responsive**: Icons automatically adapt to screen size and device
 
 = Can I control the icon appearance? =
@@ -227,12 +245,12 @@ In Settings > AI Share & Summarize you'll find:
 
 = What happens if an AI changes its URL? =
 
-We continuously monitor and update all AI links to ensure they work correctly.
+We continuously monitor and update all AI links to ensure they work correctly. The plugin receives regular updates to maintain compatibility.
 
 = Can I use only specific buttons? =
 
 Yes, with the shortcode you can display only the buttons you want:
-`[ayudawp_share_buttons buttons="claude,chatgpt,google_ai,twitter"]`
+`[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,reddit"]`
 
 = Is it GDPR compliant? =
 
@@ -244,6 +262,10 @@ Google AI has direct integration:
 - Clicking the button opens Google's AI Mode with your prompt
 - The AI automatically processes the prompt and shows results
 - Works in most countries where AI Mode is available
+
+= How does LINE integration work? =
+
+LINE is extremely popular in Asian markets (Japan, Taiwan, Thailand). The plugin allows sharing your content directly to LINE, helping you reach millions of users in these regions.
 
 = Why does Google AI respond in English even though my site is in another language? =
 
@@ -280,14 +302,27 @@ By default, your settings are preserved even after uninstalling. However, you ca
 == Screenshots ==
 
 1. Share and AI summarize buttons in action on a post
-2. Responsive view on mobile devices
-3. Complete plugin settings page
-4. Prompt opened in ChatGPT
+2. Icons-only style with tooltips on hover
+3. Brand colors style with all platforms
+4. Complete plugin settings page
+5. Shortcode examples in use
+6. Mobile responsive view
 
 == Changelog ==
 
-= 1.2.1 =
-* Tested up to WordPress 6.9
+= 1.3.0 =
+* Added: Support for Reddit, Bluesky, and LINE social networks
+* Added: Integration with DeepSeek, Mistral AI, and Microsoft Copilot
+* Added: Universal tooltip system for ALL buttons (not just icons-only)
+* Fixed: Inconsistent sizing between link and button elements
+* Fixed: Hover effects now work uniformly across all button types
+* Improved: Better tooltip positioning and styling
+* Improved: Consistent 44px size for icons-only mode (both links and buttons)
+* Improved: JavaScript event handling for better compatibility
+* Improved: CSS transitions and animations for smoother interactions
+* Improved: Mobile responsiveness for new platforms
+* Updated: Icon set with new platform graphics
+* Updated: Documentation with new platform information
 
 = 1.2.0 =
 * Added: Google AI button with direct integration to Google AI Mode
@@ -353,8 +388,8 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-Plugin tested with WordPress 6.9 (and it works)
+= 1.3.0 =
+Major update! Added support for Reddit, Bluesky, LINE, DeepSeek, Mistral AI, and Microsoft Copilot. Enhanced tooltip system now works on all buttons. Fixed sizing consistency issues between link and button elements.
 
 = 1.2.0 =
 New Google AI Mode support! Choose between direct Google AI integration or traditional Gemini method. Both options available for maximum flexibility and regional compatibility.
@@ -378,8 +413,8 @@ Major update with modern icon support! New icons-only style, icons with text opt
 The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **buttons**: Comma-separated list of buttons to display
-- Example: `[ayudawp_share_buttons buttons="claude,chatgpt,google_ai,twitter,linkedin"]`
-- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, claude, chatgpt, google_ai, gemini, grok, perplexity
+- Example: `[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,reddit"]`
+- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, reddit, bluesky, line, claude, chatgpt, google_ai, gemini, grok, perplexity, deepseek, mistral, copilot
 
 **style**: Visual style to use
 - Example: `[ayudawp_share_buttons style="icons-only"]`
@@ -410,13 +445,13 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **Combined examples:**
 
-`[ayudawp_share_buttons buttons="claude,google_ai,twitter" style="brand" show_icons="true"]`
+`[ayudawp_share_buttons buttons="claude,deepseek,twitter" style="brand" show_icons="true"]`
 
 `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
 
 `[ayudawp_share_buttons show_title="true" title_text="Share or Summarize" title_style="h3"]`
 
-`[ayudawp_share_buttons buttons="chatgpt,google_ai,gemini" style="icons-only" icon_style="square" show_title="false"]`
+`[ayudawp_share_buttons buttons="chatgpt,mistral,copilot" style="icons-only" icon_style="square" show_title="false"]`
 
 `[ayudawp_share_buttons alignment="center" style="brand" show_icons="true"]`
 
@@ -433,13 +468,13 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Alignment modifier: `.ayudawp-aiss-centered`
 - Button text (when used with icons): `.ayudawp-button-text`
 - Style modifiers: `.brand`, `.minimal`, `.dark`, `.icons-only`, `.with-icons`, `.circular`, `.square`
-- Platform-specific: `.google-ai`, `.gemini`
+- Platform-specific: `.google-ai`, `.gemini`, `.deepseek`, `.mistral`, `.copilot`, `.reddit`, `.bluesky`, `.line`
 
 = Icon customization =
 
 **Icons are SVG-based and can be styled with CSS:**
 - Icons inherit the current text color with `stroke: currentColor`
-- Icons-only buttons are 40px by default (36px on mobile)
+- Icons-only buttons are 44px by default (40px on mobile)
 - Text+icon buttons use 16px icons
 - Circular icons use `border-radius: 50%`
 - Square icons use `border-radius: 4px`
@@ -478,12 +513,12 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 * Comprehensive shortcode API
 * SEO-friendly markup options
 
-= New in 1.2.0 architecture =
-* Added Google AI button configuration
-* Enhanced button generation system for dual Google options
-* Updated icon system with new Google AI icon
-* Improved platform detection in frontend JavaScript
-* Better tooltip handling for multiple Google platforms
+= New in 1.3.0 architecture =
+* Enhanced button generation system for 19 platforms total
+* Universal tooltip system with smart positioning
+* Improved consistency between link and button elements
+* Better event handling for increased compatibility
+* Expanded icon library with optimized SVG paths
 
 == Support ==
 

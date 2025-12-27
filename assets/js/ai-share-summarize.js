@@ -1,158 +1,227 @@
 /**
  * AI Share & Summarize Plugin - JavaScript
  * Advanced functionality for tooltips, hover effects and responsive behavior
- * Version: 1.2.0
- * Note: Basic click functionality handled by inline script in class-frontend.php
+ * Version: 1.3.0
  */
 
 jQuery(document).ready(function($) {
     
     /**
-     * Special tooltip for Gemini on hover (copy & paste behavior)
+     * Universal tooltip system for all buttons
      */
-    function attachGeminiTooltip() {
-        $(".ayudawp-share-btn.gemini, .ayudawp-share-btn[data-platform='gemini']").hover(
-            function() {
-                var $this = $(this);
-                var isIconsOnly = $this.closest('.ayudawp-share-buttons').hasClass('icons-only');
-                var tooltipText = isIconsOnly ? 
-                    (ayudawpAissL10n.geminiTooltipShort || "Gemini: Copy prompt & open") : 
-                    (ayudawpAissL10n.geminiTooltipLong || "Copy prompt and open Gemini");
-                
-                var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
-                
-                tooltip.css({
-                    position: "absolute",
-                    background: "#333",
-                    color: "#fff",
-                    padding: "6px 10px",
-                    borderRadius: "4px",
-                    fontSize: "12px",
-                    zIndex: "9999",
-                    whiteSpace: "nowrap",
-                    pointerEvents: "none",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
-                });
-                
-                $("body").append(tooltip);
-                
-                var offset = $this.offset();
-                tooltip.css({
-                    top: offset.top - tooltip.outerHeight() - 8,
-                    left: offset.left + ($this.outerWidth() / 2) - (tooltip.outerWidth() / 2)
-                });
-                
-                $this.data("tooltip", tooltip);
-                $this.css("transform", "translateY(-2px)");
-            },
-            function() {
-                var $this = $(this);
-                var tooltip = $this.data("tooltip");
-                if (tooltip) {
-                    tooltip.remove();
-                    $this.removeData("tooltip");
-                }
-                $this.css("transform", "translateY(0)");
-            }
-        );
-    }
-    
-    /**
-     * Enhanced tooltips for icons-only mode
-     */
-    function attachIconsOnlyTooltips() {
-        $(".ayudawp-share-buttons.icons-only .ayudawp-share-btn:not(.gemini):not([data-platform='gemini'])").hover(
-            function() {
-                var $this = $(this);
-                var platform = this.getAttribute('data-platform');
-                
-                // Fallback platform detection from classes if no data-platform
-                if (!platform) {
-                    var classes = this.className.split(' ');
-                    var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'claude', 'chatgpt', 'google-ai', 'grok', 'perplexity'];
-                    for (var i = 0; i < platforms.length; i++) {
-                        if (classes.indexOf(platforms[i]) !== -1) {
-                            platform = platforms[i];
-                            break;
-                        }
+    function attachUniversalTooltips() {
+        // Remove any existing tooltips first
+        $('.ayudawp-tooltip').remove();
+        
+        // Attach tooltips to ALL buttons, not just specific ones
+        $('.ayudawp-share-btn').each(function() {
+            var $button = $(this);
+            var platform = $button.attr('data-platform');
+            var tooltipText = '';
+            
+            // Get platform name from data or class
+            if (!platform) {
+                var classes = $button.attr('class').split(' ');
+                var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 
+                               'reddit', 'bluesky', 'line', 'claude', 'chatgpt', 'google-ai', 'gemini', 
+                               'grok', 'perplexity', 'deepseek', 'mistral', 'copilot'];
+                for (var i = 0; i < platforms.length; i++) {
+                    if (classes.indexOf(platforms[i]) !== -1) {
+                        platform = platforms[i];
+                        break;
                     }
                 }
-                
-                if (platform) {
-                    var platformNames = ayudawpAissL10n.platformNames || {
-                        'twitter': 'X (Twitter)',
-                        'linkedin': 'LinkedIn',
-                        'facebook': 'Facebook',
-                        'telegram': 'Telegram',
-                        'whatsapp': 'WhatsApp',
-                        'email': 'Email',
-                        'raindrop': 'Raindrop',
-                        'claude': 'Claude AI',
-                        'chatgpt': 'ChatGPT',
-                        'google_ai': 'Google AI',
-                        'gemini': 'Gemini',
-                        'grok': 'Grok',
-                        'perplexity': 'Perplexity'
-                    };
-                    
-                    var tooltipText = platformNames[platform] || platform;
-                    var tooltip = $('<div class="ayudawp-tooltip-hover">' + tooltipText + '</div>');
-                    
-                    tooltip.css({
-                        position: "absolute",
-                        background: "#333",
-                        color: "#fff",
-                        padding: "4px 8px",
-                        borderRadius: "4px",
-                        fontSize: "11px",
-                        zIndex: "9999",
-                        whiteSpace: "nowrap",
-                        pointerEvents: "none",
-                        boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
-                    });
-                    
-                    $("body").append(tooltip);
-                    
-                    var offset = $this.offset();
-                    tooltip.css({
-                        top: offset.top - tooltip.outerHeight() - 6,
-                        left: offset.left + ($this.outerWidth() / 2) - (tooltip.outerWidth() / 2)
-                    });
-                    
-                    $this.data("tooltip", tooltip);
-                }
-            },
-            function() {
-                var $this = $(this);
-                var tooltip = $this.data("tooltip");
-                if (tooltip) {
-                    tooltip.remove();
-                    $this.removeData("tooltip");
-                }
             }
-        );
+            
+            // Special handling for Gemini
+            if (platform === 'gemini') {
+                var isIconsOnly = $button.closest('.ayudawp-share-buttons').hasClass('icons-only');
+                tooltipText = isIconsOnly ? 
+                    (window.ayudawpAissL10n && window.ayudawpAissL10n.geminiTooltipShort) || 'Copy prompt & open' :
+                    (window.ayudawpAissL10n && window.ayudawpAissL10n.geminiTooltipLong) || 'Copy prompt and open Gemini';
+            } else if (platform && window.ayudawpAissL10n && window.ayudawpAissL10n.platformNames) {
+                tooltipText = window.ayudawpAissL10n.platformNames[platform] || platform;
+            }
+            
+            if (tooltipText) {
+                // Create tooltip element
+                var $tooltip = $('<div class="ayudawp-tooltip">' + tooltipText + '</div>');
+                $('body').append($tooltip);
+                
+                // Position and show tooltip on hover
+                $button.on('mouseenter', function(e) {
+                    var offset = $button.offset();
+                    var buttonWidth = $button.outerWidth();
+                    var buttonHeight = $button.outerHeight();
+                    var tooltipWidth = $tooltip.outerWidth();
+                    var tooltipHeight = $tooltip.outerHeight();
+                    
+                    $tooltip.css({
+                        top: offset.top - tooltipHeight - 8,
+                        left: offset.left + (buttonWidth / 2) - (tooltipWidth / 2)
+                    }).addClass('active');
+                });
+                
+                $button.on('mouseleave', function() {
+                    $tooltip.removeClass('active');
+                });
+                
+                // Store tooltip reference
+                $button.data('tooltip', $tooltip);
+            }
+        });
     }
     
     /**
-     * Smooth hover animation for buttons (excluding Gemini which has its own handler)
+     * Enhanced click handling with proper platform detection
      */
-    $(document).on("mouseenter", ".ayudawp-share-btn:not(.gemini):not([data-platform='gemini'])", function() {
-        $(this).css("transform", "translateY(-2px)");
-    });
+    function attachClickHandlers() {
+        $(document).off('click.ayudawp').on('click.ayudawp', '.ayudawp-share-btn', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            var $button = $(this);
+            var url = $button.attr('data-url') || $button.attr('href');
+            var platform = $button.attr('data-platform');
+            
+            if (!platform) {
+                // Fallback platform detection from classes
+                var classes = $button.attr('class').split(' ');
+                var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 
+                               'reddit', 'bluesky', 'line', 'claude', 'chatgpt', 'google-ai', 'gemini', 
+                               'grok', 'perplexity', 'deepseek', 'mistral', 'copilot'];
+                for (var i = 0; i < platforms.length; i++) {
+                    if (classes.indexOf(platforms[i]) !== -1) {
+                        platform = platforms[i];
+                        break;
+                    }
+                }
+            }
+            
+            if (!url) {
+                return false;
+            }
+            
+            // Special handling for Gemini (copy prompt behavior)
+            if (platform === 'gemini') {
+                handleGeminiClick(url);
+                return false;
+            }
+            
+            // Social media popups
+            if (['twitter', 'linkedin', 'facebook', 'telegram', 'reddit', 'bluesky'].indexOf(platform) !== -1) {
+                var width = 600, height = 400;
+                if (platform === 'reddit') {
+                    width = 900;
+                    height = 600;
+                }
+                var left = (screen.width / 2) - (width / 2);
+                var top = (screen.height / 2) - (height / 2);
+                
+                window.open(url, 'share', 'width=' + width + ',height=' + height + ',left=' + left + ',top=' + top + ',scrollbars=yes,resizable=yes');
+                return false;
+            }
+            
+            // Default behavior for all other buttons
+            window.open(url, '_blank', 'noopener,noreferrer');
+            return false;
+        });
+    }
     
-    $(document).on("mouseleave", ".ayudawp-share-btn:not(.gemini):not([data-platform='gemini'])", function() {
-        $(this).css("transform", "translateY(0)");
-    });
+    /**
+     * Handle Gemini special click behavior
+     */
+    function handleGeminiClick(url) {
+        try {
+            var urlParts = url.split('?');
+            var queryString = urlParts.length > 1 ? urlParts[1] : '';
+            var urlParams = new URLSearchParams(queryString);
+            var prompt = urlParams.get('prompt') || '';
+            
+            if (prompt) {
+                copyToClipboard(decodeURIComponent(prompt)).then(function() {
+                    showNotification(window.ayudawpAissL10n.promptCopied || 'Prompt copied!', 'success');
+                    setTimeout(function() {
+                        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+                    }, 500);
+                }).catch(function() {
+                    window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+                });
+            } else {
+                window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+            }
+        } catch (error) {
+            window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        }
+    }
+    
+    /**
+     * Copy to clipboard function
+     */
+    function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        } else {
+            var textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            return new Promise(function(resolve, reject) {
+                try {
+                    document.execCommand('copy') ? resolve() : reject();
+                } catch (err) {
+                    reject(err);
+                } finally {
+                    textArea.remove();
+                }
+            });
+        }
+    }
+    
+    /**
+     * Show notification
+     */
+    function showNotification(message, type) {
+        if (document.querySelector('.ayudawp-notification')) return;
+        
+        var notification = document.createElement('div');
+        notification.className = 'ayudawp-notification ayudawp-notification-' + type;
+        notification.textContent = message;
+        notification.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#333;color:white;padding:16px 24px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.3);opacity:0;transition:all 0.4s ease;border:1px solid #555;';
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(function() {
+            notification.style.opacity = '1';
+        }, 50);
+        
+        setTimeout(function() {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translate(-50%,-50%) scale(0.9)';
+            setTimeout(function() {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 400);
+        }, 2500);
+    }
     
     /**
      * Improve accessibility with keyboard navigation
      */
-    $(document).on("keydown", ".ayudawp-share-btn", function(e) {
-        if (e.keyCode === 13 || e.keyCode === 32) {
-            e.preventDefault();
-            $(this).click();
-        }
-    });
+    function enhanceKeyboardNavigation() {
+        $(document).on('keydown', '.ayudawp-share-btn', function(e) {
+            if (e.keyCode === 13 || e.keyCode === 32) {
+                e.preventDefault();
+                $(this).click();
+            }
+        });
+    }
     
     /**
      * Enhanced responsive behavior for icons-only mode
@@ -164,14 +233,14 @@ jQuery(document).ready(function($) {
             var $container = $(this);
             var $buttons = $container.find('.ayudawp-share-btn');
             var containerWidth = $container.width();
-            var buttonWidth = 40;
+            var buttonWidth = 44; // Updated width
             var gap = 10;
             var buttonsPerRow = Math.floor((containerWidth + gap) / (buttonWidth + gap));
             
             if ($(window).width() <= 480 && buttonsPerRow < $buttons.length) {
                 $container.css({
                     'display': 'grid',
-                    'grid-template-columns': 'repeat(auto-fit, minmax(36px, 1fr))',
+                    'grid-template-columns': 'repeat(auto-fit, 44px)',
                     'gap': '8px',
                     'max-width': '300px',
                     'margin': '0 auto'
@@ -188,24 +257,48 @@ jQuery(document).ready(function($) {
     }
     
     /**
-     * Initialize all advanced functionality
+     * Smooth hover animation for all buttons
      */
-    function initializeAdvancedFeatures() {
-        attachGeminiTooltip();
-        attachIconsOnlyTooltips();
+    function attachHoverEffects() {
+        $(document).on('mouseenter', '.ayudawp-share-btn', function() {
+            var $this = $(this);
+            if (!$this.hasClass('gemini')) {
+                $this.css('transform', 'translateY(-2px)');
+            }
+        });
+        
+        $(document).on('mouseleave', '.ayudawp-share-btn', function() {
+            var $this = $(this);
+            $this.css('transform', 'translateY(0)');
+        });
+    }
+    
+    /**
+     * Initialize all features
+     */
+    function initializeAllFeatures() {
+        attachUniversalTooltips();
+        attachClickHandlers();
+        enhanceKeyboardNavigation();
         handleResponsiveIconsOnly();
+        attachHoverEffects();
     }
     
     // Initialize on document ready
-    initializeAdvancedFeatures();
+    initializeAllFeatures();
     
     // Handle window resize for responsive behavior
-    $(window).on('resize', handleResponsiveIconsOnly);
+    $(window).on('resize', function() {
+        handleResponsiveIconsOnly();
+    });
     
     // Re-initialize when new content is added dynamically
     $(document).on('DOMNodeInserted', function(e) {
         if ($(e.target).hasClass('ayudawp-share-buttons') || $(e.target).find('.ayudawp-share-buttons').length > 0) {
-            setTimeout(initializeAdvancedFeatures, 100);
+            setTimeout(function() {
+                attachUniversalTooltips();
+                handleResponsiveIconsOnly();
+            }, 100);
         }
     });
     

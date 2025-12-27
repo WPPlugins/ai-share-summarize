@@ -95,12 +95,38 @@ class AyudaWP_AISS_Admin {
             .ayudawp-seo-option.recommended {
                 border-left-color: #00a32a;
             }
-            
             .ayudawp-seo-note {
                 border: 1px solid #0073aa;
                 padding: 12px;
                 border-radius: 4px;
                 margin-top: 15px;
+            }
+            .ayudawp-promo-box {
+                background: #f9f9f9;
+                border: 1px solid #ddd;
+                border-left: 4px solid #0073aa;
+                padding: 15px 20px;
+                margin-top: 30px;
+            }
+            .ayudawp-promo-box h3 {
+                margin: 0 0 10px 0;
+                color: #23282d;
+                font-size: 14px;
+            }
+            .ayudawp-promo-box p {
+                margin: 0 0 10px 0;
+            }
+            .ayudawp-promo-box ul {
+                list-style: disc;
+                padding-left: 20px;
+                margin: 10px 0;
+                columns: 2;
+            }
+            .ayudawp-promo-box li {
+                padding: 2px 0;
+            }
+            .ayudawp-promo-box .button-primary {
+                margin-top: 5px;
             }
         ');
         
@@ -248,6 +274,7 @@ class AyudaWP_AISS_Admin {
                 submit_button();
                 ?>
             </form>
+            
             <div class="ayudawp-info-box">
                 <h3><?php esc_html_e('Advanced options', 'ai-share-summarize'); ?></h3>
                 <p><?php esc_html_e('Here are some example shortcodes. Use shortcodes to customize how and where buttons will appear on specific pages.', 'ai-share-summarize'); ?></p>
@@ -256,6 +283,20 @@ class AyudaWP_AISS_Admin {
                 <p><strong><?php esc_html_e('Shortcode with specific buttons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons buttons="twitter,claude,chatgpt,google_ai"]</code></p>
                 <p><strong><?php esc_html_e('Shortcode with icons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons show_icons="true" style="brand"]</code></p>
                 <p><strong><?php esc_html_e('Icons only shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons style="icons-only"]</code></p>
+            </div>
+            
+            <div class="ayudawp-promo-box">
+                <h3><?php esc_html_e('WordPress Maintenance Services', 'ai-share-summarize'); ?></h3>
+                <p><?php esc_html_e('Keep your WordPress site secure, fast, and always up to date with our professional maintenance services.', 'ai-share-summarize'); ?></p>
+                <ul>
+                    <li><?php esc_html_e('Security monitoring and malware protection', 'ai-share-summarize'); ?></li>
+                    <li><?php esc_html_e('Regular backups and updates', 'ai-share-summarize'); ?></li>
+                    <li><?php esc_html_e('Performance optimization', 'ai-share-summarize'); ?></li>
+                    <li><?php esc_html_e('Priority technical support', 'ai-share-summarize'); ?></li>
+                </ul>
+                <a href="https://mantenimiento.ayudawp.com" target="_blank" rel="noopener" class="button button-primary">
+                    <?php esc_html_e('Learn more', 'ai-share-summarize'); ?>
+                </a>
             </div>
         </div>
         <?php
@@ -299,7 +340,7 @@ class AyudaWP_AISS_Admin {
             
             echo '<label style="display: flex; align-items: center; gap: 8px;">
                     <input type="checkbox" name="ayudawp_aiss_options[enabled_buttons][]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
-                    <span class="ayudawp-icon-preview">' . wp_kses($icon_preview, array('svg' => array('width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'stroke' => array(), 'stroke-width' => array(), 'stroke-linecap' => array(), 'stroke-linejoin' => array(), 'class' => array()), 'path' => array('d' => array()), 'circle' => array('cx' => array(), 'cy' => array(), 'r' => array()), 'rect' => array('x' => array(), 'y' => array(), 'width' => array(), 'height' => array()), 'polyline' => array('points' => array()), 'span' => array('class' => array()))) . ' <span>' . esc_html($label) . '</span></span>
+                    <span class="ayudawp-icon-preview">' . wp_kses($icon_preview, array('svg' => array('width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'stroke' => array(), 'stroke-width' => array(), 'stroke-linecap' => array(), 'stroke-linejoin' => array(), 'class' => array()), 'path' => array('d' => array()), 'circle' => array('cx' => array(), 'cy' => array(), 'r' => array()), 'rect' => array('x' => array(), 'y' => array(), 'width' => array(), 'height' => array(), 'rx' => array(), 'ry' => array()), 'polyline' => array('points' => array()), 'span' => array('class' => array()))) . ' <span>' . esc_html($label) . '</span></span>
                   </label>';
         }
         

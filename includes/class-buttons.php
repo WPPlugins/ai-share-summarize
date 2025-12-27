@@ -157,6 +157,21 @@ class AyudaWP_AISS_Buttons {
                 'url' => 'https://app.raindrop.io/add?link=' . urlencode($url) . '&title=' . urlencode($title),
                 'class' => 'raindrop'
             ),
+            'reddit' => array(
+                'label' => 'Reddit',
+                'url' => 'https://www.reddit.com/submit?url=' . urlencode($url) . '&title=' . urlencode($title),
+                'class' => 'reddit'
+            ),
+            'bluesky' => array(
+                'label' => 'Bluesky',
+                'url' => 'https://bsky.app/intent/compose?text=' . urlencode($title . ' ' . $url),
+                'class' => 'bluesky'
+            ),
+            'line' => array(
+                'label' => 'LINE',
+                'url' => 'https://social-plugins.line.me/lineit/share?url=' . urlencode($url),
+                'class' => 'line'
+            ),
             'claude' => array(
                 'label' => 'Claude',
                 'url' => 'https://claude.ai/new?q=' . urlencode($full_prompt),
@@ -186,6 +201,21 @@ class AyudaWP_AISS_Buttons {
                 'label' => 'Perplexity',
                 'url' => 'https://www.perplexity.ai/?q=' . urlencode($full_prompt),
                 'class' => 'perplexity ai'
+            ),
+            'deepseek' => array(
+                'label' => 'DeepSeek',
+                'url' => 'https://chat.deepseek.com/?q=' . urlencode($full_prompt),
+                'class' => 'deepseek ai'
+            ),
+            'mistral' => array(
+                'label' => 'Mistral',
+                'url' => 'https://chat.mistral.ai/chat?q=' . urlencode($full_prompt),
+                'class' => 'mistral ai'
+            ),
+            'copilot' => array(
+                'label' => 'Copilot',
+                'url' => 'https://www.bing.com/chat?q=' . urlencode($full_prompt),
+                'class' => 'copilot ai'
             )
         );
         
