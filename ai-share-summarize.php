@@ -3,7 +3,7 @@
  * Plugin Name: AI Share & Summarize
  * Plugin URI: https://servicios.ayudawp.com/
  * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot).
- * Version: 1.3.1
+ * Version: 1.4.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com/
  * Text Domain: ai-share-summarize
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AYUDAWP_AISS_VERSION', '1.3.1');
+define('AYUDAWP_AISS_VERSION', '1.4.0');
 define('AYUDAWP_AISS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('AYUDAWP_AISS_PLUGIN_BASENAME', plugin_basename(__FILE__));
@@ -65,6 +65,8 @@ class AyudaWP_AI_Share_Summarize {
         require_once AYUDAWP_AISS_PLUGIN_DIR . 'includes/class-frontend.php';
         require_once AYUDAWP_AISS_PLUGIN_DIR . 'includes/class-shortcode.php';
         require_once AYUDAWP_AISS_PLUGIN_DIR . 'includes/class-admin.php';
+        require_once AYUDAWP_AISS_PLUGIN_DIR . 'includes/class-seo-integration.php';
+        require_once AYUDAWP_AISS_PLUGIN_DIR . 'includes/class-meta-box.php';
     }
     
     /**
@@ -80,6 +82,7 @@ class AyudaWP_AI_Share_Summarize {
         new AyudaWP_AISS_Admin();
         new AyudaWP_AISS_Frontend();
         new AyudaWP_AISS_Shortcode();
+        new AyudaWP_AISS_Meta_Box();
     }
     
     /**
@@ -88,9 +91,6 @@ class AyudaWP_AI_Share_Summarize {
     public function ayudawp_init() {
         // Check for version update and migrate settings
         $this->ayudawp_check_version_update();
-        
-        // Automatic translations are loaded from WordPress.org
-        // No need for load_plugin_textdomain() for official repository plugins
     }
     
     /**
@@ -100,22 +100,38 @@ class AyudaWP_AI_Share_Summarize {
         $current_version = get_option('ayudawp_aiss_version', '1.0.9');
         
         if (version_compare($current_version, AYUDAWP_AISS_VERSION, '<')) {
-            $this->ayudawp_migrate_to_v110();
+            $this->ayudawp_migrate_settings($current_version);
             update_option('ayudawp_aiss_version', AYUDAWP_AISS_VERSION);
         }
     }
     
     /**
-     * Migrate settings to version 1.1.0
+     * Migrate settings from older versions
+     *
+     * @param string $from_version Version migrating from
      */
-    private function ayudawp_migrate_to_v110() {
+    private function ayudawp_migrate_settings($from_version) {
         $options = get_option('ayudawp_aiss_options');
         
-        if ($options && !isset($options['seo_button_type'])) {
-            // Add new SEO option with default value 'link' for existing installations
-            $options['seo_button_type'] = 'link';
-            update_option('ayudawp_aiss_options', $options);
+        if (!$options) {
+            return;
         }
+        
+        // Migration for v1.1.0: Add seo_button_type
+        if (version_compare($from_version, '1.1.0', '<')) {
+            if (!isset($options['seo_button_type'])) {
+                $options['seo_button_type'] = 'link';
+            }
+        }
+        
+        // Migration for v1.4.0: Add exclude_noindex option
+        if (version_compare($from_version, '1.4.0', '<')) {
+            if (!isset($options['exclude_noindex'])) {
+                $options['exclude_noindex'] = true; // Enabled by default
+            }
+        }
+        
+        update_option('ayudawp_aiss_options', $options);
     }
     
     /**
@@ -138,7 +154,8 @@ class AyudaWP_AI_Share_Summarize {
             'show_icons' => false,
             'icon_style' => 'circular',
             'delete_data_on_uninstall' => false,
-            'seo_button_type' => 'link'
+            'seo_button_type' => 'link',
+            'exclude_noindex' => true
         );
         
         add_option('ayudawp_aiss_options', $default_options);
@@ -158,6 +175,10 @@ class AyudaWP_AI_Share_Summarize {
             delete_option('ayudawp_aiss_version');
             delete_option('ayudawp_aiss_activation_notice_dismissed');
             delete_transient('ayudawp_aiss_just_activated');
+            
+            // Clean up post meta
+            global $wpdb;
+            $wpdb->delete($wpdb->postmeta, array('meta_key' => '_ayudawp_aiss_exclude'));
         }
     }
 }

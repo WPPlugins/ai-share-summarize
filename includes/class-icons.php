@@ -66,7 +66,8 @@ class AyudaWP_AISS_Icons {
             
             'bluesky' => '<path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm5 13l-5-3-5 3V7l5 3 5-3v8z"></path>',
             
-            'line' => '<path d="M12 2C6.48 2 2 6.48 2 12c0 4.95 3.66 9.05 8.44 9.79.31.06.74.07 1.07.02v-7.06H9.2V12h2.31v-.87c0-2.28.58-2.82 2.82-2.82h.87v2.75h-.87v.87h1.74v2.75h-1.74v5.73c3.96-.88 6.94-4.41 6.94-8.68C22 6.48 17.52 2 12 2z"></path>',
+            // LINE icon - Smiley face in speech bubble (distinctive from Facebook)
+            'line' => '<path d="M12 2C6.48 2 2 5.94 2 10.7c0 2.58 1.29 4.88 3.3 6.42-.1.35-.54 2.02-.62 2.35-.1.4.15.4.32.29.13-.09 2.03-1.34 2.86-1.89.73.11 1.48.17 2.14.17 5.52 0 10-3.94 10-8.7S17.52 2 12 2z"></path><circle cx="8" cy="10" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="10" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"></circle>',
             
             'claude' => '<circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m15.5-6.5l-4.24 4.24m-6.36 0L1.5 6.5m16 11l-4.24-4.24m-6.36 0L1.5 17.5"></path>',
             

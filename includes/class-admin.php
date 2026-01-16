@@ -38,17 +38,13 @@ class AyudaWP_AISS_Admin {
             return;
         }
         
+        // Load thickbox for plugin install modals
+        add_thickbox();
+        
         wp_add_inline_style('wp-admin', '
-            .ayudawp-info-box {
-                background: #f9f9f9;
-                padding: 15px;
-                margin-top: 20px;
-                border-left: 4px solid #0073aa;
-                border-radius: 4px;
-            }
-            .ayudawp-info-box h3 {
-                margin-top: 0;
-                color: #0073aa;
+            .ayudawp-info-link {
+                font-style: italic;
+                color: #646970;
             }
             .form-table th {
                 width: 200px;
@@ -92,41 +88,98 @@ class AyudaWP_AISS_Admin {
                 border-left: 4px solid #0073aa;
                 border-radius: 4px;
             }
-            .ayudawp-seo-option.recommended {
-                border-left-color: #00a32a;
-            }
+
             .ayudawp-seo-note {
                 border: 1px solid #0073aa;
                 padding: 12px;
                 border-radius: 4px;
                 margin-top: 15px;
             }
-            .ayudawp-promo-box {
+            /* SEO Integration section */
+            .ayudawp-seo-integration {
                 background: #f9f9f9;
-                border: 1px solid #ddd;
-                border-left: 4px solid #0073aa;
-                padding: 15px 20px;
+                padding: 15px;
+                margin: 10px 0;
+                border-radius: 4px;
+            }
+            .ayudawp-seo-detected {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                color: #00a32a;
+                font-weight: 500;
+                margin-left: 15px;
+            }
+            .ayudawp-seo-detected .dashicons {
+                color: #00a32a;
+            }
+            .ayudawp-seo-not-detected {
+                color: #646970;
+                font-style: italic;
+                margin-left: 15px;
+            }
+            /* Promotional notice - 3 columns layout */
+            .ayudawp-promo-notice {
+                background: #f6f7f7;
+                border: 1px solid #c3c4c7;
+                padding: 20px;
                 margin-top: 30px;
             }
-            .ayudawp-promo-box h3 {
-                margin: 0 0 10px 0;
-                color: #23282d;
-                font-size: 14px;
+            .ayudawp-promo-notice > h4 {
+                margin: 0 0 20px;
+                font-size: 15px;
+                font-weight: 600;
+                color: #1d2327;
             }
-            .ayudawp-promo-box p {
-                margin: 0 0 10px 0;
+            .ayudawp-promo-columns {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 25px;
             }
-            .ayudawp-promo-box ul {
-                list-style: disc;
-                padding-left: 20px;
-                margin: 10px 0;
-                columns: 2;
+            .ayudawp-promo-column {
+                background: #fff;
+                border: 1px solid #dcdcde;
+                padding: 20px;
+                display: flex;
+                flex-direction: column;
             }
-            .ayudawp-promo-box li {
-                padding: 2px 0;
+            .ayudawp-promo-column > .dashicons {
+                font-size: 28px;
+                width: 28px;
+                height: 28px;
+                color: #0073aa;
+                margin-bottom: 12px;
             }
-            .ayudawp-promo-box .button-primary {
-                margin-top: 5px;
+            .ayudawp-promo-column h5 {
+                margin: 0 0 10px;
+                font-size: 13px;
+                font-weight: 600;
+                color: #1d2327;
+                line-height: 1.4;
+            }
+            .ayudawp-promo-column p {
+                margin: 0 0 15px;
+                color: #50575e;
+                font-size: 13px;
+                line-height: 1.5;
+                flex-grow: 1;
+            }
+            .ayudawp-promo-column .button {
+                align-self: flex-start;
+                white-space: normal;
+                height: auto;
+                line-height: 1.4;
+                padding: 6px 12px;
+            }
+            @media screen and (max-width: 1200px) {
+                .ayudawp-promo-columns {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+            @media screen and (max-width: 782px) {
+                .ayudawp-promo-columns {
+                    grid-template-columns: 1fr;
+                }
             }
         ');
         
@@ -236,6 +289,7 @@ class AyudaWP_AISS_Admin {
             'display_locations' => esc_html__('Where to display the buttons', 'ai-share-summarize'),
             'auto_insert_position' => esc_html__('Automatic insertion position', 'ai-share-summarize'),
             'auto_insert_content_types' => esc_html__('Automatic insertion by content type', 'ai-share-summarize'),
+            'seo_integration' => esc_html__('SEO Integration', 'ai-share-summarize'),
             'twitter_handle' => esc_html__('X handle to mention', 'ai-share-summarize'),
             'custom_text' => esc_html__('Custom text in prompts', 'ai-share-summarize'),
             'title_text' => esc_html__('Title text before buttons', 'ai-share-summarize'),
@@ -275,38 +329,50 @@ class AyudaWP_AISS_Admin {
                 ?>
             </form>
             
-            <div class="ayudawp-info-box">
-                <h3><?php esc_html_e('Advanced options', 'ai-share-summarize'); ?></h3>
-                <p><?php esc_html_e('Here are some example shortcodes. Use shortcodes to customize how and where buttons will appear on specific pages.', 'ai-share-summarize'); ?></p>
-                <p><?php esc_html_e('Wherever you add a custom shortcode, it will override the general settings..', 'ai-share-summarize'); ?></p>
-                <p><strong><?php esc_html_e('Basic shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons]</code></p>
-                <p><strong><?php esc_html_e('Shortcode with specific buttons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons buttons="twitter,claude,chatgpt,google_ai"]</code></p>
-                <p><strong><?php esc_html_e('Shortcode with icons:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons show_icons="true" style="brand"]</code></p>
-                <p><strong><?php esc_html_e('Icons only shortcode:', 'ai-share-summarize'); ?></strong> <code>[ayudawp_share_buttons style="icons-only"]</code></p>
-            </div>
-            
-            <div class="ayudawp-promo-box">
-                <h3><?php esc_html_e('WordPress Maintenance Services', 'ai-share-summarize'); ?></h3>
-                <p><?php esc_html_e('Keep your WordPress site secure, fast, and always up to date with our professional maintenance services.', 'ai-share-summarize'); ?></p>
-                <ul>
-                    <li><?php esc_html_e('Security monitoring and malware protection', 'ai-share-summarize'); ?></li>
-                    <li><?php esc_html_e('Regular backups and updates', 'ai-share-summarize'); ?></li>
-                    <li><?php esc_html_e('Performance optimization', 'ai-share-summarize'); ?></li>
-                    <li><?php esc_html_e('Priority technical support', 'ai-share-summarize'); ?></li>
-                </ul>
-                <a href="https://mantenimiento.ayudawp.com" target="_blank" rel="noopener" class="button button-primary">
-                    <?php esc_html_e('Learn more', 'ai-share-summarize'); ?>
-                </a>
+            <!-- Promotional notice - 3 columns -->
+            <div class="ayudawp-promo-notice">
+                <h4><?php esc_html_e('Need help?', 'ai-share-summarize'); ?></h4>
+                <div class="ayudawp-promo-columns">
+                    <div class="ayudawp-promo-column">
+                        <span class="dashicons dashicons-chart-area"></span>
+                        <h5><?php esc_html_e('Want to monitor AI crawlers?', 'ai-share-summarize'); ?></h5>
+                        <p><?php esc_html_e('Track, analyze and control AI crawler visits to your site. Monitor GPTBot, ClaudeBot, PerplexityBot and 50+ AI crawlers with detailed analytics.', 'ai-share-summarize'); ?></p>
+                        <a href="<?php echo esc_url(admin_url('plugin-install.php?tab=plugin-information&plugin=vigia&TB_iframe=true&width=772&height=618')); ?>" class="button thickbox">
+                            <?php esc_html_e('Install VigIA', 'ai-share-summarize'); ?>
+                        </a>
+                    </div>
+                    <div class="ayudawp-promo-column">
+                        <span class="dashicons dashicons-welcome-view-site"></span>
+                        <h5><?php esc_html_e('Want to improve your plugin visibility?', 'ai-share-summarize'); ?></h5>
+                        <p><?php esc_html_e('Add beautiful buttons linking to your WordPress.org plugin page with download count, ratings and more. Perfect for plugin authors.', 'ai-share-summarize'); ?></p>
+                        <a href="<?php echo esc_url(admin_url('plugin-install.php?tab=plugin-information&plugin=seo-read-more-buttons-ayudawp&TB_iframe=true&width=772&height=618')); ?>" class="button thickbox">
+                            <?php esc_html_e('Install SEO Readme Buttons', 'ai-share-summarize'); ?>
+                        </a>
+                    </div>
+                    <div class="ayudawp-promo-column">
+                        <span class="dashicons dashicons-admin-tools"></span>
+                        <h5><?php esc_html_e('Need help with your website?', 'ai-share-summarize'); ?></h5>
+                        <p><?php esc_html_e('We offer professional WordPress maintenance services: security monitoring, regular backups, performance optimization, and priority support.', 'ai-share-summarize'); ?></p>
+                        <a href="https://mantenimiento.ayudawp.com" target="_blank" rel="noopener noreferrer" class="button button-primary">
+                            <?php esc_html_e('Learn more', 'ai-share-summarize'); ?>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
         <?php
     }
     
-    /**
+/**
      * Main section callback
      */
     public function ayudawp_section_callback() {
-        echo '<p>' . esc_html__('Configure how and where to display share buttons and generate summaries with AI.', 'ai-share-summarize') . '</p>';
+        /* translators: Plugin page URL. Change wordpress.org to your locale if needed (e.g., es.wordpress.org, de.wordpress.org) */
+        $plugin_url = __('https://wordpress.org/plugins/ai-share-summarize/', 'ai-share-summarize');
+        
+        echo '<p>' . esc_html__('Configure how and where to display share buttons and generate summaries with AI.', 'ai-share-summarize');
+        echo ' <span class="ayudawp-info-link">(' . esc_html__('You can also customize display using shortcodes as described in the', 'ai-share-summarize') . ' <a href="' . esc_url($plugin_url) . '" target="_blank" rel="noopener">' . esc_html__('plugin page', 'ai-share-summarize') . '</a>)</span>';
+        echo '</p>';
     }
     
     // Field callbacks
@@ -340,7 +406,7 @@ class AyudaWP_AISS_Admin {
             
             echo '<label style="display: flex; align-items: center; gap: 8px;">
                     <input type="checkbox" name="ayudawp_aiss_options[enabled_buttons][]" value="' . esc_attr($key) . '" ' . esc_attr($checked) . '> 
-                    <span class="ayudawp-icon-preview">' . wp_kses($icon_preview, array('svg' => array('width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'stroke' => array(), 'stroke-width' => array(), 'stroke-linecap' => array(), 'stroke-linejoin' => array(), 'class' => array()), 'path' => array('d' => array()), 'circle' => array('cx' => array(), 'cy' => array(), 'r' => array()), 'rect' => array('x' => array(), 'y' => array(), 'width' => array(), 'height' => array(), 'rx' => array(), 'ry' => array()), 'polyline' => array('points' => array()), 'span' => array('class' => array()))) . ' <span>' . esc_html($label) . '</span></span>
+                    <span class="ayudawp-icon-preview">' . wp_kses($icon_preview, array('svg' => array('width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'stroke' => array(), 'stroke-width' => array(), 'stroke-linecap' => array(), 'stroke-linejoin' => array(), 'class' => array()), 'path' => array('d' => array()), 'circle' => array('cx' => array(), 'cy' => array(), 'r' => array(), 'fill' => array(), 'stroke' => array()), 'rect' => array('x' => array(), 'y' => array(), 'width' => array(), 'height' => array(), 'rx' => array(), 'ry' => array()), 'polyline' => array('points' => array()), 'span' => array('class' => array()))) . ' <span>' . esc_html($label) . '</span></span>
                   </label>';
         }
         
@@ -422,6 +488,45 @@ class AyudaWP_AISS_Admin {
         
         echo '</div>';
         echo '<p class="description" style="margin-top: 10px;">' . esc_html__('It will only be applied to singular content (not to lists or files).', 'ai-share-summarize') . '</p>';
+    }
+    
+    /**
+     * SEO Integration callback
+     */
+    public function ayudawp_seo_integration_callback() {
+        $options = get_option('ayudawp_aiss_options');
+        $exclude_noindex = isset($options['exclude_noindex']) ? $options['exclude_noindex'] : true;
+        
+        // Detect SEO plugin
+        $seo_plugin = AyudaWP_AISS_SEO_Integration::ayudawp_detect_seo_plugin();
+        
+        ?>
+        <div class="ayudawp-seo-integration">
+            <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" name="ayudawp_aiss_options[exclude_noindex]" value="1" <?php checked($exclude_noindex, true); ?>>
+                <?php esc_html_e('Exclude noindex content', 'ai-share-summarize'); ?>
+            </label>
+            <p class="description" style="margin-top: 8px; margin-left: 24px;">
+                <?php esc_html_e('Automatically exclude content marked as noindex in your SEO plugin.', 'ai-share-summarize'); ?>
+                <?php if ($seo_plugin) : ?>
+                    <span class="ayudawp-seo-detected">
+                        <span class="dashicons dashicons-yes-alt"></span>
+                        <?php
+                        /* translators: %s: SEO plugin name */
+                        printf(esc_html__('Detected: %s', 'ai-share-summarize'), esc_html($seo_plugin['name']));
+                        ?>
+                    </span>
+                <?php else : ?>
+                    <span class="ayudawp-seo-not-detected">
+                        <?php esc_html_e('No compatible SEO plugin detected', 'ai-share-summarize'); ?>
+                    </span>
+                <?php endif; ?>
+            </p>
+        </div>
+        <p class="description" style="margin-top: 10px;">
+            <?php esc_html_e('Compatible with:', 'ai-share-summarize'); ?> Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework
+        </p>
+        <?php
     }
     
     public function ayudawp_twitter_handle_callback() {

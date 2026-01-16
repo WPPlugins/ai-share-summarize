@@ -80,7 +80,7 @@ function ayudawp_aiss_validate_options($input) {
     $text_fields = array('auto_insert_position', 'twitter_handle', 'title_text', 'title_style', 'button_order', 'button_alignment', 'button_colors', 'icon_style', 'seo_button_type');
     $textarea_fields = array('default_prompt', 'custom_text');
     $array_fields = array('enabled_buttons', 'display_locations', 'auto_insert_content_types');
-    $boolean_fields = array('show_icons', 'delete_data_on_uninstall');
+    $boolean_fields = array('show_icons', 'delete_data_on_uninstall', 'exclude_noindex');
     
     foreach ($text_fields as $field) {
         if (isset($input[$field])) {
@@ -155,6 +155,38 @@ function ayudawp_aiss_should_display_buttons() {
     
     if (is_home() && in_array('home', $locations)) {
         return true;
+    }
+    
+    return false;
+}
+
+/**
+ * Check if a specific post is excluded from showing buttons
+ *
+ * Checks both the meta box exclusion and SEO noindex status.
+ *
+ * @since 1.4.0
+ * @param int $post_id Post ID to check
+ * @return bool True if post is excluded, false otherwise
+ */
+function ayudawp_aiss_is_post_excluded($post_id) {
+    if (!$post_id) {
+        return false;
+    }
+    
+    // Check meta box exclusion
+    if (class_exists('AyudaWP_AISS_Meta_Box') && AyudaWP_AISS_Meta_Box::ayudawp_is_post_excluded($post_id)) {
+        return true;
+    }
+    
+    // Check SEO noindex exclusion if enabled
+    $options = get_option('ayudawp_aiss_options');
+    $exclude_noindex = isset($options['exclude_noindex']) ? $options['exclude_noindex'] : true;
+    
+    if ($exclude_noindex && class_exists('AyudaWP_AISS_SEO_Integration')) {
+        if (AyudaWP_AISS_SEO_Integration::ayudawp_is_post_noindex($post_id)) {
+            return true;
+        }
     }
     
     return false;

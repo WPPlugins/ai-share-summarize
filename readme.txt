@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,6 +18,8 @@ Share on social media and generate summaries with citations from leading AIs (Cl
 
 * **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop, Reddit, Bluesky, LINE
 * **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral AI, Microsoft Copilot
+* **Individual exclusion**: Hide buttons on specific posts or pages using a simple meta box
+* **SEO plugin integration**: Automatically exclude noindex content (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework)
 * **SEO optimization options**: Choose between `<a>` links with nofollow or `<button>` elements to optimize your link profile
 * **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
 * **Universal tooltips**: Helpful tooltips on ALL buttons for better user experience
@@ -50,11 +52,14 @@ This plugin helps you:
 6. **Stay ahead**: Be among the first to leverage AI for content distribution
 7. **Modern appearance**: Icons-only mode provides a sleek, professional look
 8. **Global reach**: Support for LINE brings access to Asian markets
+9. **Fine control**: Exclude specific pages or noindex content automatically
 
 = Advanced configuration =
 
 * **Smart automatic insertion**: Choose exactly where to insert buttons (before, after, both, or disabled)
 * **Content type control**: Select specific post types from all registered in your WordPress
+* **Individual exclusion**: Hide buttons on any post or page using a meta box checkbox
+* **SEO integration**: Automatically hide buttons on noindex content
 * **Custom AI prompt**: Optimize the message sent to AIs for better summaries with citation
 * **Custom title text**: Configure the text shown before buttons or hide it completely
 * **Title style control**: Choose between h3, h4, h5, h6 or span for the title element
@@ -76,6 +81,7 @@ This plugin helps you:
 * **Clean link profile**: Reduce the total number of outbound links on your pages
 * **Semantic markup**: Button elements are semantically correct for action triggers
 * **Flexible configuration**: Set different options for different pages using shortcodes
+* **Noindex exclusion**: Automatically hide buttons on content marked as noindex
 
 = Icon system features =
 
@@ -106,6 +112,7 @@ This plugin helps you:
 * Compatible with page builders (Elementor, Gutenberg, etc.)
 * Multi-language ready with automatic translations
 * No external dependencies or conflicts
+* Compatible with major SEO plugins
 
 == Installation ==
 
@@ -131,16 +138,17 @@ This plugin helps you:
 3. **Configure automatic insertion**:
    - Choose position: Before content, after, both, or disabled (shortcode only)
    - Select content types: Posts, pages, products, or any Custom Post Type
-4. **Customize AI prompt**: Modify the default text if desired (excellent default included)
-5. **Configure title**: Change the text before buttons and choose heading style
-6. **Configure X mentions**: Add your Twitter/X handle for automatic mentions
-7. **Choose visual style**: Default, brand colors, minimal, dark backgrounds, or icons-only
-8. **Configure icons**: Enable icons for text styles or use pure icons-only mode
-9. **Set icon shape**: Choose circular or square corners for icons-only buttons
-10. **Set button order**: Social first, AI first, or mixed arrangement
-11. **Configure SEO settings**: Choose between links with nofollow or button elements
-12. **Configure data cleanup**: Optionally delete all data when plugin is uninstalled
-13. **Save changes**
+4. **Configure SEO integration**: Enable/disable automatic exclusion of noindex content
+5. **Customize AI prompt**: Modify the default text if desired (excellent default included)
+6. **Configure title**: Change the text before buttons and choose heading style
+7. **Configure X mentions**: Add your Twitter/X handle for automatic mentions
+8. **Choose visual style**: Default, brand colors, minimal, dark backgrounds, or icons-only
+9. **Configure icons**: Enable icons for text styles or use pure icons-only mode
+10. **Set icon shape**: Choose circular or square corners for icons-only buttons
+11. **Set button order**: Social first, AI first, or mixed arrangement
+12. **Configure SEO settings**: Choose between links with nofollow or button elements
+13. **Configure data cleanup**: Optionally delete all data when plugin is uninstalled
+14. **Save changes**
 
 **Manual insertion with shortcode:**
 - Basic: `[ayudawp_share_buttons]`
@@ -151,6 +159,11 @@ This plugin helps you:
 - Circular icons: `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
 - Custom title: `[ayudawp_share_buttons title_text="Share or Summarize" title_style="h3"]`
 
+**Individual exclusion:**
+- Edit any post or page
+- Find the "AI Share & Summarize" meta box in the sidebar
+- Check "Hide share buttons on this content" to exclude that specific content
+
 == Frequently Asked Questions ==
 
 = Is this plugin completely free? =
@@ -160,6 +173,14 @@ Yes, AI Share & Summarize is 100% free with all features included, including sup
 = Will it slow down my website? =
 
 No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
+
+= How do I hide buttons on specific pages? =
+
+Edit the post or page where you want to hide buttons, find the "AI Share & Summarize" meta box in the sidebar, and check "Hide share buttons on this content". This works with both the classic editor and the block editor.
+
+= Can I automatically hide buttons on noindex content? =
+
+Yes! The plugin integrates with major SEO plugins (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework). Enable the "Exclude noindex content" option in settings to automatically hide buttons on content marked as noindex.
 
 = What's the difference between Google AI and Gemini buttons? =
 
@@ -300,6 +321,17 @@ Yes, set automatic insertion to "Disabled" in settings and use only the shortcod
 
 By default, your settings are preserved even after uninstalling. However, you can enable the "Delete all plugin data when plugin is deleted" option in the Data cleanup section if you want automatic cleanup.
 
+= Which SEO plugins are compatible? =
+
+The plugin detects and integrates with:
+- Yoast SEO
+- Rank Math
+- All in One SEO
+- SEOPress
+- The SEO Framework
+
+When enabled, buttons will automatically be hidden on content marked as noindex in any of these plugins.
+
 == Screenshots ==
 
 1. Share and AI summarize buttons in action on a post
@@ -308,8 +340,20 @@ By default, your settings are preserved even after uninstalling. However, you ca
 4. Complete plugin settings page
 5. Shortcode examples in use
 6. Mobile responsive view
+7. Meta box for individual exclusion
+8. SEO integration settings
 
 == Changelog ==
+
+= 1.4.0 =
+* Added: Individual post/page exclusion via meta box (works with both classic and block editors)
+* Added: SEO plugin integration to automatically exclude noindex content
+* Added: Support for Yoast SEO, Rank Math, All in One SEO, SEOPress, and The SEO Framework
+* Changed: LINE icon updated to be more distinctive (smiley face in speech bubble)
+* Changed: Simplified settings page info box with link to plugin page for shortcode examples
+* Changed: Promotional section redesigned with 3-column layout and plugin install modals
+* Improved: Clean separation of includes in organized file structure
+* Improved: Better defaults for new installations
 
 = 1.3.1 =
 * Fixed: DeepSeek button now works correctly using copy-to-clipboard method (web interface doesn't support URL parameters)
@@ -396,6 +440,9 @@ By default, your settings are preserved even after uninstalling. However, you ca
 
 == Upgrade Notice ==
 
+= 1.4.0 =
+New features! Individual post/page exclusion and automatic SEO plugin integration. Hide buttons on specific content or automatically exclude noindex pages. Updated LINE icon and improved settings page.
+
 = 1.3.1 =
 Bugfix release! Fixes DeepSeek and Microsoft Copilot buttons that weren't delivering prompts. Both now use copy-to-clipboard method like Gemini. Recommended update for all users.
 
@@ -468,35 +515,64 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 `[ayudawp_share_buttons alignment="center" style="icons-only" icon_style="circular"]`
 
-= Custom CSS =
+= CSS Customization Guide =
 
-**You can customize the appearance using these CSS classes:**
-- Main container - `.ayudawp-share-buttons`
-- Individual buttons (works for both `<a>` and `<button>`): `.ayudawp-share-btn`
-- Buttons container: `.ayudawp-buttons-container`
-- Title element: `.ayudawp-title`
-- Icon container: `.ayudawp-icon-wrapper`
-- Alignment modifier: `.ayudawp-aiss-centered`
-- Button text (when used with icons): `.ayudawp-button-text`
-- Style modifiers: `.brand`, `.minimal`, `.dark`, `.icons-only`, `.with-icons`, `.circular`, `.square`
-- Platform-specific: `.google-ai`, `.gemini`, `.deepseek`, `.mistral`, `.copilot`, `.reddit`, `.bluesky`, `.line`
+If you need to customize button colors or styles before a future design customization feature is available, here are the CSS classes and selectors you can use:
 
-= Icon customization =
+**Main container classes:**
+- `.ayudawp-share-buttons` - Main wrapper container
+- `.ayudawp-buttons-container` - Direct container for all buttons
+- `.ayudawp-title` - Title element before buttons
+- `.ayudawp-aiss-centered` - Applied when centered alignment is enabled
 
-**Icons are SVG-based and can be styled with CSS:**
-- Icons inherit the current text color with `stroke: currentColor`
-- Icons-only buttons are 44px by default (40px on mobile)
-- Text+icon buttons use 16px icons
-- Circular icons use `border-radius: 50%`
-- Square icons use `border-radius: 4px`
+**Button classes:**
+- `.ayudawp-share-btn` - Base class for all buttons (both `<a>` and `<button>` elements)
+- `.ayudawp-icon-wrapper` - Container for button icons
+- `.ayudawp-button-text` - Text label inside buttons
+- `.ayudawp-icon` - SVG icon element
 
-= SEO customization =
+**Style modifier classes:**
+- `.brand` - Brand colors style
+- `.minimal` - Minimal style
+- `.dark` - Dark background style
+- `.icons-only` - Icons-only mode
+- `.with-icons` - Text buttons with icons
+- `.circular` - Circular icon buttons
+- `.square` - Square icon buttons
 
-**Control how buttons affect your SEO:**
-- Use `<a>` elements for better user experience and traditional sharing
-- Use `<button>` elements to reduce link count and save crawl budget
-- Both options prevent PageRank transfer with proper attributes
-- Configure globally in settings or per-page with shortcodes
+**Platform-specific classes (on buttons):**
+- `.twitter`, `.linkedin`, `.facebook`, `.telegram`, `.whatsapp`
+- `.email`, `.raindrop`, `.reddit`, `.bluesky`, `.line`
+- `.claude`, `.chatgpt`, `.google-ai`, `.gemini`, `.grok`
+- `.perplexity`, `.deepseek`, `.mistral`, `.copilot`
+- `.ai` - Applied to all AI platform buttons
+
+**Example: Change Claude button color:**
+`.ayudawp-share-buttons.brand .ayudawp-share-btn.claude {
+    background: #your-color !important;
+    border-color: #your-color !important;
+}`
+
+**Example: Change all AI buttons background:**
+`.ayudawp-share-buttons .ayudawp-share-btn.ai {
+    background: #f0f0f0;
+}`
+
+**Example: Hide specific button:**
+`.ayudawp-share-btn.facebook {
+    display: none !important;
+}`
+
+**Example: Change button width:**
+`.ayudawp-share-btn {
+    width: 200px !important;
+}`
+
+**Important notes:**
+- Use `!important` when overriding brand colors due to high specificity
+- Test on both desktop and mobile viewports
+- Icons-only buttons have fixed 44px dimensions
+- Consider using browser developer tools to inspect elements
 
 == Technical Details ==
 
@@ -523,6 +599,7 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 * Translation ready
 * Comprehensive shortcode API
 * SEO-friendly markup options
+* Post meta for individual exclusions
 
 
 == Support ==

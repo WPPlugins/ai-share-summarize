@@ -97,6 +97,12 @@ class AyudaWP_AISS_Frontend {
             return $content;
         }
         
+        // Check for individual post exclusion
+        $post_id = get_the_ID();
+        if ($post_id && ayudawp_aiss_is_post_excluded($post_id)) {
+            return $content;
+        }
+        
         $options = get_option('ayudawp_aiss_options');
         $insert_position = isset($options['auto_insert_position']) ? $options['auto_insert_position'] : 'after_content';
         
