@@ -1,9 +1,9 @@
 === AI Share & Summarize ===
 Contributors: fernandot,ayudawp
-Tags: claude, chatgpt, social share, ai, perplexity
+Tags: chatgpt, social, ai, artificial intelligence, claude
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -335,15 +335,16 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 == Screenshots ==
 
 1. Share and AI summarize buttons in action on a post
-2. Icons-only style with tooltips on hover
-3. Brand colors style with all platforms
-4. Complete plugin settings page
-5. Shortcode examples in use
-6. Mobile responsive view
-7. Meta box for individual exclusion
-8. SEO integration settings
+2. Mobile responsive view
+3. Complete plugin settings page
+4. Prompt opened on ChatGPT
+5. Meta box for individual exclusion
+6. SEO integration setting with detected SEO plugin
 
 == Changelog ==
+
+= 1.4.1 =
+* Fixed: Minor edits to the text on the settings page
 
 = 1.4.0 =
 * Added: Individual post/page exclusion via meta box (works with both classic and block editors)
@@ -439,6 +440,8 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+= 1.4.1 =
+Minor text changes on the settings page.
 
 = 1.4.0 =
 New features! Individual post/page exclusion and automatic SEO plugin integration. Hide buttons on specific content or automatically exclude noindex pages. Updated LINE icon and improved settings page.

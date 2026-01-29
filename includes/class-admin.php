@@ -343,10 +343,10 @@ class AyudaWP_AISS_Admin {
                     </div>
                     <div class="ayudawp-promo-column">
                         <span class="dashicons dashicons-welcome-view-site"></span>
-                        <h5><?php esc_html_e('Want to improve your plugin visibility?', 'ai-share-summarize'); ?></h5>
-                        <p><?php esc_html_e('Add beautiful buttons linking to your WordPress.org plugin page with download count, ratings and more. Perfect for plugin authors.', 'ai-share-summarize'); ?></p>
+                        <h5><?php esc_html_e('Want to improve your website\'s SEO?', 'ai-share-summarize'); ?></h5>
+                        <p><?php esc_html_e('Convert your link buttons into <button> elements to improve content link juice and crawl budget.', 'ai-share-summarize'); ?></p>
                         <a href="<?php echo esc_url(admin_url('plugin-install.php?tab=plugin-information&plugin=seo-read-more-buttons-ayudawp&TB_iframe=true&width=772&height=618')); ?>" class="button thickbox">
-                            <?php esc_html_e('Install SEO Readme Buttons', 'ai-share-summarize'); ?>
+                            <?php esc_html_e('Install SEO Read More Buttons', 'ai-share-summarize'); ?>
                         </a>
                     </div>
                     <div class="ayudawp-promo-column">
