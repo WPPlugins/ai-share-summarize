@@ -1,17 +1,17 @@
 /**
  * AI Share & Summarize Plugin - JavaScript
- * Advanced functionality for tooltips, hover effects and responsive behavior
- * Version: 1.3.1
+ * Advanced functionality for tooltips, hover effects, responsive behavior and click tracking
+ * Version: 1.5.0
  */
 
 jQuery(document).ready(function($) {
-    
+
     /**
      * Platforms that require copy-to-clipboard behavior
      * These platforms don't support direct URL parameters for prompts
      */
     var copyPromptPlatforms = ['gemini', 'deepseek', 'copilot'];
-    
+
     /**
      * Platform base URLs for copy-to-clipboard platforms
      */
@@ -20,39 +20,22 @@ jQuery(document).ready(function($) {
         'deepseek': 'https://chat.deepseek.com/',
         'copilot': 'https://copilot.microsoft.com/'
     };
-    
+
     /**
      * Universal tooltip system for all buttons
      */
     function attachUniversalTooltips() {
-        // Remove any existing tooltips first
         $('.ayudawp-tooltip').remove();
-        
-        // Attach tooltips to ALL buttons, not just specific ones
+
         $('.ayudawp-share-btn').each(function() {
             var $button = $(this);
-            var platform = $button.attr('data-platform');
+            var platform = detectPlatform($button);
             var tooltipText = '';
-            
-            // Get platform name from data or class
-            if (!platform) {
-                var classes = $button.attr('class').split(' ');
-                var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 
-                               'reddit', 'bluesky', 'line', 'claude', 'chatgpt', 'google-ai', 'gemini', 
-                               'grok', 'perplexity', 'deepseek', 'mistral', 'copilot'];
-                for (var i = 0; i < platforms.length; i++) {
-                    if (classes.indexOf(platforms[i]) !== -1) {
-                        platform = platforms[i];
-                        break;
-                    }
-                }
-            }
-            
-            // Special handling for platforms that require copy-to-clipboard
+
             if (copyPromptPlatforms.indexOf(platform) !== -1) {
                 var isIconsOnly = $button.closest('.ayudawp-share-buttons').hasClass('icons-only');
                 var platformName = '';
-                
+
                 if (platform === 'gemini') {
                     platformName = 'Gemini';
                 } else if (platform === 'deepseek') {
@@ -60,87 +43,96 @@ jQuery(document).ready(function($) {
                 } else if (platform === 'copilot') {
                     platformName = 'Copilot';
                 }
-                
-                // Use localized strings if available, fallback to generic
+
                 if (isIconsOnly) {
-                    tooltipText = (window.ayudawpAissL10n && window.ayudawpAissL10n[platform + 'TooltipShort']) || 
-                                  (window.ayudawpAissL10n && window.ayudawpAissL10n.copyPromptShort) || 
+                    tooltipText = (window.ayudawpAissL10n && window.ayudawpAissL10n[platform + 'TooltipShort']) ||
+                                  (window.ayudawpAissL10n && window.ayudawpAissL10n.copyPromptShort) ||
                                   'Copy prompt & open';
                 } else {
-                    tooltipText = (window.ayudawpAissL10n && window.ayudawpAissL10n[platform + 'TooltipLong']) || 
-                                  (window.ayudawpAissL10n && window.ayudawpAissL10n.copyPromptLong) || 
+                    tooltipText = (window.ayudawpAissL10n && window.ayudawpAissL10n[platform + 'TooltipLong']) ||
+                                  (window.ayudawpAissL10n && window.ayudawpAissL10n.copyPromptLong) ||
                                   ('Copy prompt and open ' + platformName);
                 }
             } else if (platform && window.ayudawpAissL10n && window.ayudawpAissL10n.platformNames) {
                 tooltipText = window.ayudawpAissL10n.platformNames[platform] || platform;
             }
-            
+
             if (tooltipText) {
-                // Create tooltip element
                 var $tooltip = $('<div class="ayudawp-tooltip">' + tooltipText + '</div>');
                 $('body').append($tooltip);
-                
-                // Position and show tooltip on hover
-                $button.on('mouseenter', function(e) {
+
+                $button.on('mouseenter', function() {
                     var offset = $button.offset();
                     var buttonWidth = $button.outerWidth();
-                    var buttonHeight = $button.outerHeight();
                     var tooltipWidth = $tooltip.outerWidth();
                     var tooltipHeight = $tooltip.outerHeight();
-                    
+
                     $tooltip.css({
                         top: offset.top - tooltipHeight - 8,
                         left: offset.left + (buttonWidth / 2) - (tooltipWidth / 2)
                     }).addClass('active');
                 });
-                
+
                 $button.on('mouseleave', function() {
                     $tooltip.removeClass('active');
                 });
-                
-                // Store tooltip reference
+
                 $button.data('tooltip', $tooltip);
             }
         });
     }
-    
+
     /**
-     * Enhanced click handling with proper platform detection
+     * Detect platform from button data attribute or class
+     *
+     * @param {jQuery} $button Button element
+     * @return {string} Platform identifier
+     */
+    function detectPlatform($button) {
+        var platform = $button.attr('data-platform');
+
+        if (!platform) {
+            var classes = $button.attr('class').split(' ');
+            var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop',
+                           'reddit', 'bluesky', 'line', 'claude', 'chatgpt', 'google-ai', 'gemini',
+                           'grok', 'perplexity', 'deepseek', 'mistral', 'copilot'];
+            for (var i = 0; i < platforms.length; i++) {
+                if (classes.indexOf(platforms[i]) !== -1) {
+                    platform = platforms[i];
+                    break;
+                }
+            }
+        }
+
+        return platform || '';
+    }
+
+    /**
+     * Enhanced click handling with proper platform detection and analytics tracking
      */
     function attachClickHandlers() {
         $(document).off('click.ayudawp').on('click.ayudawp', '.ayudawp-share-btn', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            
+
             var $button = $(this);
             var url = $button.attr('data-url') || $button.attr('href');
-            var platform = $button.attr('data-platform');
-            
-            if (!platform) {
-                // Fallback platform detection from classes
-                var classes = $button.attr('class').split(' ');
-                var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 
-                               'reddit', 'bluesky', 'line', 'claude', 'chatgpt', 'google-ai', 'gemini', 
-                               'grok', 'perplexity', 'deepseek', 'mistral', 'copilot'];
-                for (var i = 0; i < platforms.length; i++) {
-                    if (classes.indexOf(platforms[i]) !== -1) {
-                        platform = platforms[i];
-                        break;
-                    }
-                }
-            }
-            
+            var platform = detectPlatform($button);
+
             if (!url) {
                 return false;
             }
-            
-            // Special handling for platforms that require copy-to-clipboard
+
+            // Track the click (fire and forget).
+            trackClick(platform, $button);
+
+            // Special handling for platforms that require copy-to-clipboard.
             if (copyPromptPlatforms.indexOf(platform) !== -1) {
                 handleCopyPromptClick(url, platform);
                 return false;
             }
-            
-            // Social media popups
+
+            // Social media popups.
             if (['twitter', 'linkedin', 'facebook', 'telegram', 'reddit', 'bluesky'].indexOf(platform) !== -1) {
                 var width = 600, height = 400;
                 if (platform === 'reddit') {
@@ -149,21 +141,62 @@ jQuery(document).ready(function($) {
                 }
                 var left = (screen.width / 2) - (width / 2);
                 var top = (screen.height / 2) - (height / 2);
-                
+
                 window.open(url, 'share', 'width=' + width + ',height=' + height + ',left=' + left + ',top=' + top + ',scrollbars=yes,resizable=yes');
                 return false;
             }
-            
-            // Default behavior for all other buttons
+
+            // Default behavior for all other buttons.
             window.open(url, '_blank', 'noopener,noreferrer');
             return false;
         });
     }
-    
+
+    /**
+     * Track button click via REST API (fire and forget)
+     *
+     * @param {string} platform Platform identifier
+     * @param {jQuery} $button The clicked button element
+     */
+    function trackClick(platform, $button) {
+        if (!window.ayudawpAissL10n || !window.ayudawpAissL10n.trackUrl) {
+            return;
+        }
+
+        // Get post ID from the closest container or page body.
+        var postId = $button.closest('[data-post-id]').attr('data-post-id') ||
+                     $('article[id^="post-"]').first().attr('id');
+
+        if (postId && typeof postId === 'string') {
+            postId = postId.replace('post-', '');
+        }
+
+        // Normalize platform names (google-ai -> google_ai).
+        var normalizedPlatform = platform ? platform.replace(/-/g, '_') : '';
+
+        if (!normalizedPlatform) {
+            return;
+        }
+
+        // Fire and forget - don't block user interaction.
+        try {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', window.ayudawpAissL10n.trackUrl, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('X-WP-Nonce', window.ayudawpAissL10n.trackNonce);
+            xhr.send(JSON.stringify({
+                platform: normalizedPlatform,
+                post_id: parseInt(postId, 10) || 0
+            }));
+        } catch (err) {
+            // Silently fail - tracking should never break user experience.
+        }
+    }
+
     /**
      * Handle click for platforms that require copy-to-clipboard behavior
      * Works for Gemini, DeepSeek, and Copilot
-     * 
+     *
      * @param {string} url - The URL containing the prompt parameter
      * @param {string} platform - The platform identifier
      */
@@ -174,7 +207,7 @@ jQuery(document).ready(function($) {
             var urlParams = new URLSearchParams(queryString);
             var prompt = urlParams.get('prompt') || urlParams.get('q') || '';
             var baseUrl = platformBaseUrls[platform] || urlParts[0];
-            
+
             if (prompt) {
                 copyToClipboard(decodeURIComponent(prompt)).then(function() {
                     showNotification(window.ayudawpAissL10n.promptCopied || 'Prompt copied!', 'success');
@@ -182,19 +215,17 @@ jQuery(document).ready(function($) {
                         window.open(baseUrl, '_blank', 'noopener,noreferrer');
                     }, 500);
                 }).catch(function() {
-                    // If copy fails, still open the platform
                     window.open(baseUrl, '_blank', 'noopener,noreferrer');
                 });
             } else {
                 window.open(baseUrl, '_blank', 'noopener,noreferrer');
             }
         } catch (error) {
-            // Fallback: just open the platform
             var fallbackUrl = platformBaseUrls[platform] || url.split('?')[0];
             window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
         }
     }
-    
+
     /**
      * Copy to clipboard function
      */
@@ -210,7 +241,7 @@ jQuery(document).ready(function($) {
             document.body.appendChild(textArea);
             textArea.focus();
             textArea.select();
-            
+
             return new Promise(function(resolve, reject) {
                 try {
                     document.execCommand('copy') ? resolve() : reject();
@@ -222,24 +253,24 @@ jQuery(document).ready(function($) {
             });
         }
     }
-    
+
     /**
      * Show notification
      */
     function showNotification(message, type) {
         if (document.querySelector('.ayudawp-notification')) return;
-        
+
         var notification = document.createElement('div');
         notification.className = 'ayudawp-notification ayudawp-notification-' + type;
         notification.textContent = message;
         notification.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#333;color:white;padding:16px 24px;border-radius:8px;font-size:14px;font-weight:500;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.3);opacity:0;transition:all 0.4s ease;border:1px solid #555;';
-        
+
         document.body.appendChild(notification);
-        
+
         setTimeout(function() {
             notification.style.opacity = '1';
         }, 50);
-        
+
         setTimeout(function() {
             notification.style.opacity = '0';
             notification.style.transform = 'translate(-50%,-50%) scale(0.9)';
@@ -250,7 +281,7 @@ jQuery(document).ready(function($) {
             }, 400);
         }, 2500);
     }
-    
+
     /**
      * Improve accessibility with keyboard navigation
      */
@@ -262,21 +293,21 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     /**
      * Enhanced responsive behavior for icons-only mode
      */
     function handleResponsiveIconsOnly() {
         var $iconsOnlyContainers = $('.ayudawp-share-buttons.icons-only .ayudawp-buttons-container');
-        
+
         $iconsOnlyContainers.each(function() {
             var $container = $(this);
             var $buttons = $container.find('.ayudawp-share-btn');
             var containerWidth = $container.width();
-            var buttonWidth = 44; // Updated width
+            var buttonWidth = 44;
             var gap = 10;
             var buttonsPerRow = Math.floor((containerWidth + gap) / (buttonWidth + gap));
-            
+
             if ($(window).width() <= 480 && buttonsPerRow < $buttons.length) {
                 $container.css({
                     'display': 'grid',
@@ -295,7 +326,7 @@ jQuery(document).ready(function($) {
             }
         });
     }
-    
+
     /**
      * Smooth hover animation for all buttons
      */
@@ -303,18 +334,17 @@ jQuery(document).ready(function($) {
         $(document).on('mouseenter', '.ayudawp-share-btn', function() {
             var $this = $(this);
             var platform = $this.attr('data-platform');
-            // Skip hover effect for copy-prompt platforms to indicate different behavior
             if (copyPromptPlatforms.indexOf(platform) === -1) {
                 $this.css('transform', 'translateY(-2px)');
             }
         });
-        
+
         $(document).on('mouseleave', '.ayudawp-share-btn', function() {
             var $this = $(this);
             $this.css('transform', 'translateY(0)');
         });
     }
-    
+
     /**
      * Initialize all features
      */
@@ -325,16 +355,16 @@ jQuery(document).ready(function($) {
         handleResponsiveIconsOnly();
         attachHoverEffects();
     }
-    
-    // Initialize on document ready
+
+    // Initialize on document ready.
     initializeAllFeatures();
-    
-    // Handle window resize for responsive behavior
+
+    // Handle window resize for responsive behavior.
     $(window).on('resize', function() {
         handleResponsiveIconsOnly();
     });
-    
-    // Re-initialize when new content is added dynamically
+
+    // Re-initialize when new content is added dynamically.
     $(document).on('DOMNodeInserted', function(e) {
         if ($(e.target).hasClass('ayudawp-share-buttons') || $(e.target).find('.ayudawp-share-buttons').length > 0) {
             setTimeout(function() {
@@ -343,5 +373,5 @@ jQuery(document).ready(function($) {
             }, 100);
         }
     });
-    
+
 });

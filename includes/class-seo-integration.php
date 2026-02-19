@@ -27,31 +27,31 @@ class AyudaWP_AISS_SEO_Integration {
         'yoast' => array(
             'name'     => 'Yoast SEO',
             'file'     => 'wordpress-seo/wp-seo.php',
-            'meta_key' => '_yoast_wpseo_meta-robots-noindex',
+            'meta_key' => '_yoast_wpseo_meta-robots-noindex', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixed key, not user input.
             'noindex'  => '1',
         ),
         'rankmath' => array(
             'name'     => 'Rank Math',
             'file'     => 'seo-by-rank-math/rank-math.php',
-            'meta_key' => 'rank_math_robots',
+            'meta_key' => 'rank_math_robots', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixed key, not user input.
             'noindex'  => 'noindex',
             'is_array' => true,
         ),
         'aioseo' => array(
             'name'     => 'All in One SEO',
             'file'     => 'all-in-one-seo-pack/all_in_one_seo_pack.php',
-            'custom'   => true, // Uses custom table, requires special handling
+            'custom'   => true, // Uses custom table, requires special handling.
         ),
         'seopress' => array(
             'name'     => 'SEOPress',
             'file'     => 'wp-seopress/seopress.php',
-            'meta_key' => '_seopress_robots_index',
+            'meta_key' => '_seopress_robots_index', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixed key, not user input.
             'noindex'  => 'yes',
         ),
         'seoframework' => array(
             'name'     => 'The SEO Framework',
             'file'     => 'autodescription/autodescription.php',
-            'meta_key' => '_genesis_noindex',
+            'meta_key' => '_genesis_noindex', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- fixed key, not user input.
             'noindex'  => '1',
         ),
     );
@@ -136,28 +136,37 @@ class AyudaWP_AISS_SEO_Integration {
             }
         }
         
-        // Fallback: Query the custom table directly
-        $table_name = $wpdb->prefix . 'aioseo_posts';
-        
-        // Check if table exists
+        // Fallback: Query the custom table directly.
+        $table_name      = $wpdb->prefix . 'aioseo_posts';
+        $table_name_safe = esc_sql( $table_name );
+
+        // Check if table exists.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time structural check.
         $table_exists = $wpdb->get_var(
             $wpdb->prepare(
-                "SHOW TABLES LIKE %s",
+                'SHOW TABLES LIKE %s',
                 $table_name
             )
         );
-        
-        if ($table_exists) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+        if ( $table_exists ) {
+            $cache_key = 'aioseo_noindex_' . (int) $post_id;
+            $cached    = wp_cache_get( $cache_key, 'ayudawp_aiss' );
+            if ( false !== $cached ) {
+                return (int) $cached === 1;
+            }
+
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- AIOSEO custom table, name is escaped with esc_sql().
             $result = $wpdb->get_var(
                 $wpdb->prepare(
-                    "SELECT robots_noindex FROM {$table_name} WHERE post_id = %d",
+                    "SELECT robots_noindex FROM {$table_name_safe} WHERE post_id = %d",
                     $post_id
                 )
             );
-            
-            // AIOSEO stores 1 for noindex, 0 or null for index
-            if ($result !== null) {
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+            if ( null !== $result ) {
+                wp_cache_set( $cache_key, (int) $result, 'ayudawp_aiss', 300 );
                 return (int) $result === 1;
             }
         }

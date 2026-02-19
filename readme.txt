@@ -1,9 +1,9 @@
 === AI Share & Summarize ===
 Contributors: fernandot,ayudawp
-Tags: chatgpt, social, ai, artificial intelligence, claude
+Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -19,12 +19,16 @@ Share on social media and generate summaries with citations from leading AIs (Cl
 * **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop, Reddit, Bluesky, LINE
 * **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral AI, Microsoft Copilot
 * **Individual exclusion**: Hide buttons on specific posts or pages using a simple meta box
+* **Click analytics dashboard**: Track button clicks by platform and content with timeline charts
+* **CSV export**: Download your analytics data as a CSV file for analysis in Excel or Google Sheets
+* **Dashboard widget**: Quick stats overview with 7-day sparkline directly on the WordPress dashboard
+* **VigIA integration**: Cross-reference click data with AI crawler visits when VigIA plugin is active
 * **SEO plugin integration**: Automatically exclude noindex content (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework)
 * **SEO optimization options**: Choose between `<a>` links with nofollow or `<button>` elements to optimize your link profile
 * **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
 * **Universal tooltips**: Helpful tooltips on ALL buttons for better user experience
 * **Smart automatic insertion**: Configure exactly where and on which content types to display buttons
-* **Granular control by content type**: Choose specific post types (posts, pages, products, etc.)
+* **Detailed control by content type**: Choose specific post types (posts, pages, products, etc.)
 * **Customizable AI prompt**: Configure the message sent to AIs for better summaries
 * **Customizable title**: Change the text before buttons and choose heading style (h3-h6 or span)
 * **Multiple insertion modes**: Before content, after content, both positions, or shortcode only
@@ -64,7 +68,7 @@ This plugin helps you:
 * **Custom title text**: Configure the text shown before buttons or hide it completely
 * **Title style control**: Choose between h3, h4, h5, h6 or span for the title element
 * **SEO optimization**: Choose between traditional links or button elements for better link profile control
-* **X/Twitter mentions**: Configure your profile for automatic mentions in shares
+* **X (Twitter) mentions**: Configure your profile for automatic mentions in shares
 * **Custom additional text**: Add personalized text to AI prompts
 * **Visual styles**: 5 predefined styles adaptable to any theme
 * **Advanced icon system**: Show icons with text, icons-only mode, circular or square icons
@@ -82,6 +86,21 @@ This plugin helps you:
 * **Semantic markup**: Button elements are semantically correct for action triggers
 * **Flexible configuration**: Set different options for different pages using shortcodes
 * **Noindex exclusion**: Automatically hide buttons on content marked as noindex
+
+= Analytics features =
+
+* **Click tracking**: Every button click is recorded with platform, post, and date
+* **Timeline chart**: Visualize total clicks over time with a daily breakdown
+* **Per-platform timeline**: See each platform's performance in the same chart with brand colors and interactive legend
+* **Platform breakdown table**: Ranked list of platforms by total clicks with percentage share
+* **Content performance table**: Ranked list of posts and pages by total clicks with direct links
+* **Platform type badges**: Visual distinction between Social and AI platforms in all tables
+* **Date range filters**: Filter data by 7, 15, 30, 90, 180, 365 days or a custom date range
+* **CSV export**: Download the full filtered dataset as a CSV file ready for Excel or Google Sheets
+* **Dashboard widget**: 7-day sparkline chart and top platforms summary on the WordPress admin homepage
+* **VigIA integration**: When VigIA plugin is active, cross-reference your share clicks with AI crawler visits
+* **Cached queries**: Analytics queries are cached for 5 minutes and compatible with Redis and Memcached
+* **REST API**: Lightweight endpoints power all analytics views without full page reloads
 
 = Icon system features =
 
@@ -141,7 +160,7 @@ This plugin helps you:
 4. **Configure SEO integration**: Enable/disable automatic exclusion of noindex content
 5. **Customize AI prompt**: Modify the default text if desired (excellent default included)
 6. **Configure title**: Change the text before buttons and choose heading style
-7. **Configure X mentions**: Add your Twitter/X handle for automatic mentions
+7. **Configure X mentions**: Add your X (Twitter) handle for automatic mentions
 8. **Choose visual style**: Default, brand colors, minimal, dark backgrounds, or icons-only
 9. **Configure icons**: Enable icons for text styles or use pure icons-only mode
 10. **Set icon shape**: Choose circular or square corners for icons-only buttons
@@ -168,11 +187,23 @@ This plugin helps you:
 
 = Is this plugin completely free? =
 
-Yes, AI Share & Summarize is 100% free with all features included, including support for all social networks and AI platforms.
+Yes, AI Share & Summarize is 100% free with all features included, including support for all social networks, AI platforms, and the full analytics dashboard with CSV export.
+
+= How does the analytics dashboard work? =
+
+The analytics dashboard tracks every button click on your site, showing you which platforms are most popular and which content gets the most engagement. You can filter by date range (7 to 365 days or custom dates), view data in timeline charts, platform tables, and content performance tables, and download everything as a CSV file. A dashboard widget provides a quick 7-day summary right on your WordPress admin homepage.
+
+= How do I export analytics data? =
+
+In the Analytics tab, use the date filter to select the period you want, then click the "Export CSV" button. The file downloads immediately to your computer and can be opened directly in Excel, Google Sheets, or any spreadsheet application. The export includes date, platform, platform type (Social or AI), post title, post URL, and click count for each row.
+
+= What is VigIA and how does the integration work? =
+
+VigIA is a free WordPress plugin by AyudaWP that monitors AI crawler visits to your site — tracking bots like GPTBot (ChatGPT), ClaudeBot, PerplexityBot and 50+ more. When VigIA is active alongside AI Share & Summarize, the analytics dashboard shows an additional panel where you can cross-reference your share button clicks with AI crawler activity. This lets you see, for example, whether a spike in Claude clicks correlates with increased ClaudeBot crawling of that content. You can install VigIA directly from the plugin screen.
 
 = Will it slow down my website? =
 
-No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly.
+No. The plugin is ultra-optimized with a modular structure and lightweight SVG icons that load instantly. Frontend CSS and JavaScript only load on pages where share buttons are actually displayed — posts with buttons disabled via the meta box do not load any plugin assets.
 
 = How do I hide buttons on specific pages? =
 
@@ -245,7 +276,7 @@ Plus, you choose exactly which content types display buttons.
 Absolutely. You can select from all post types registered in your WordPress:
 - Posts, pages, WooCommerce products
 - Custom Post Types (portfolios, testimonials, etc.)
-- Complete granular control per content type
+- Complete per content type control
 
 = How do I customize the AI prompt? =
 
@@ -266,7 +297,7 @@ Yes, with the shortcode you can display only the buttons you want:
 
 = Is it GDPR compliant? =
 
-Yes, the plugin doesn't collect any personal user data, making it GDPR compliant by default.
+Yes. The plugin does not collect any personal user data. The analytics system only records anonymous click events — platform name, post ID, and date — with no user identification, IP address, or session data stored at any point. Analytics data is retained in your own database for as long as you keep the plugin active. If you uninstall the plugin with the "Delete all plugin data" option enabled, all analytics records are permanently removed along with the rest of the plugin data.
 
 = How does Google AI integration work? =
 
@@ -319,7 +350,7 @@ Yes, set automatic insertion to "Disabled" in settings and use only the shortcod
 
 = What happens to my settings when I uninstall the plugin? =
 
-By default, your settings are preserved even after uninstalling. However, you can enable the "Delete all plugin data when plugin is deleted" option in the Data cleanup section if you want automatic cleanup.
+By default, your settings are preserved even after uninstalling. However, you can enable the "Delete all plugin data when plugin is deleted" option in the Data cleanup section if you want automatic cleanup. This will also delete all analytics data stored in the database.
 
 = Which SEO plugins are compatible? =
 
@@ -340,8 +371,27 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 4. Prompt opened on ChatGPT
 5. Meta box for individual exclusion
 6. SEO integration setting with detected SEO plugin
+7. Analytics dashboard with timeline chart and platform breakdown
+8. Dashboard widget with sparkline and top platforms
 
 == Changelog ==
+
+= 1.5.0 =
+* Added: Click analytics dashboard with timeline charts, platform breakdown, and content performance tables
+* Added: Per-platform breakdown in timeline chart with brand colors and interactive legend
+* Added: CSV export for analytics data (date, platform, type, post title, post URL, clicks)
+* Added: REST API endpoints for analytics data (stats, timeline, timeline-by-platform, platforms, content, export)
+* Added: Dashboard widget with 7-day sparkline chart and top platforms summary
+* Added: VigIA integration - cross-reference share clicks with AI crawler visits
+* Added: Dynamic promotional banner with AyudaWP plugin catalog rotation
+* Added: Tabbed admin interface (Settings / Analytics)
+* Added: Direct Analytics link in plugin row on the plugins screen
+* Added: Platform type badges (Social / AI) in analytics tables
+* Improved: Frontend CSS/JS only load on pages where buttons are actually displayed
+* Improved: Posts with buttons disabled via meta box no longer load plugin assets
+* Improved: Admin styles moved to external CSS file following WordPress coding standards
+* Fixed: Export CSV button icon vertical alignment
+* Fixed: Analytics dashboard failing to load due to incomplete localized data
 
 = 1.4.1 =
 * Fixed: Minor edits to the text on the settings page
@@ -395,7 +445,7 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Improved: Buttons stack vertically on mobile (480px and below) preventing text overflow
 * Improved: Icons-only mode properly centered when alignment is set to centered
 * Improved: Better responsive behavior with optimized button widths across all screen sizes
-* Fixed: Text wrapping issues in buttons with longer labels like "Twitter (X)"
+* Fixed: Text wrapping issues in buttons with longer labels like "X (Twitter)"
 
 = 1.1.3 =
 * Fixed: Resolved JavaScript event handler conflicts that prevented buttons from working on some sites when logged in
@@ -440,6 +490,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+= 1.5.0 =
+New analytics dashboard! Track button clicks by platform and content, with timeline charts, CSV export, and a dashboard widget. VigIA integration for AI crawler cross-referencing. Improved performance with selective asset loading.
+
 = 1.4.1 =
 Minor text changes on the settings page.
 
@@ -581,17 +634,18 @@ If you need to customize button colors or styles before a future design customiz
 
 = System requirements =
 * WordPress 5.0 or higher
-* PHP 7.4 or higher (compatible up to PHP 8.3)
+* PHP 7.4 or higher (compatible up to PHP 8.4)
 * Theme compatible with wp_head() and wp_footer()
 
 = Performance features =
 * Modular file structure for maximum efficiency
-* Conditional loading of resources
+* Selective loading of resources (CSS/JS only where buttons display)
 * No external dependencies
 * Optimized CSS and JavaScript
 * Lightweight SVG icons (under 1KB each)
-* Minimal database impact
+* Minimal database impact: analytics queries are cached (5 min) and compatible with persistent object cache (Redis, Memcached)
 * Smart responsive layouts
+* REST API for lightweight analytics data retrieval
 
 = Developer features =
 * Clean, documented code

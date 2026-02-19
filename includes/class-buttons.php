@@ -123,7 +123,7 @@ class AyudaWP_AISS_Buttons {
         
         $buttons_config = array(
             'twitter' => array(
-                'label' => 'Twitter (X)',
+                'label' => 'X (Twitter)',
                 'url' => 'https://twitter.com/intent/tweet?text=' . urlencode($title . ' ' . $twitter_handle) . '&url=' . urlencode($url),
                 'class' => 'twitter'
             ),
