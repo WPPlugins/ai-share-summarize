@@ -119,9 +119,8 @@ class AyudaWP_AISS_Frontend {
 				'mistral'    => 'Mistral AI',
 				'copilot'    => 'Microsoft Copilot',
 			),
-			// Analytics click tracking (v1.5.0).
+			// Analytics click tracking (v1.5.0) - no nonce needed for public counter.
 			'trackUrl'           => esc_url_raw( rest_url( 'aiss/v1/track' ) ),
-			'trackNonce'         => wp_create_nonce( 'wp_rest' ),
 		) );
 	}
 

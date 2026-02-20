@@ -3,7 +3,8 @@
  * Dashboard widget class
  *
  * Adds a summary widget to the WordPress admin dashboard.
- * Design adapted from VigIA plugin patterns.
+ * Uses a short-lived transient to cache the rendered HTML
+ * and avoid running 3 database queries on every dashboard load.
  *
  * @package AiShareSummarize
  * @since 1.5.0
@@ -18,6 +19,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Dashboard widget class
  */
 class AyudaWP_AISS_Dashboard_Widget {
+
+	/**
+	 * Transient key for cached widget HTML
+	 */
+	const CACHE_KEY = 'aiss_dashboard_widget_html';
+
+	/**
+	 * Cache duration in seconds (5 minutes)
+	 */
+	const CACHE_TTL = 300;
 
 	/**
 	 * Register the dashboard widget
@@ -36,8 +47,36 @@ class AyudaWP_AISS_Dashboard_Widget {
 
 	/**
 	 * Render the widget content
+	 *
+	 * Serves cached HTML from a transient when available.
+	 * On cache miss, queries the database and stores the result.
 	 */
 	public static function ayudawp_render_widget() {
+		$cached_html = get_transient( self::CACHE_KEY );
+
+		if ( false !== $cached_html ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML is escaped during generation and stored as a safe transient.
+			echo $cached_html;
+			return;
+		}
+
+		// Generate fresh HTML using output buffering.
+		ob_start();
+		self::ayudawp_build_widget_html();
+		$html = ob_get_clean();
+
+		set_transient( self::CACHE_KEY, $html, self::CACHE_TTL );
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML is escaped during generation in ayudawp_build_widget_html().
+		echo $html;
+	}
+
+	/**
+	 * Build the widget HTML (queries database)
+	 *
+	 * All output is properly escaped. Called only on cache miss.
+	 */
+	private static function ayudawp_build_widget_html() {
 		$end_date   = gmdate( 'Y-m-d' );
 		$start_date = gmdate( 'Y-m-d', strtotime( '-6 days' ) );
 		$stats      = AyudaWP_AISS_Database::ayudawp_get_stats( $start_date, $end_date );

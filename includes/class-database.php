@@ -108,8 +108,9 @@ class AyudaWP_AISS_Database {
 			array( '%s', '%d', '%s', '%s' )
 		);
 
-		// Invalidate analytics cache on new data.
-		wp_cache_flush_group( self::CACHE_GROUP );
+		// Cache expires naturally via TTL (5 min). No need to flush
+		// on every insert — analytics data is not real-time critical
+		// and flushing on each click is counterproductive under load.
 
 		return $result ? $wpdb->insert_id : false;
 	}

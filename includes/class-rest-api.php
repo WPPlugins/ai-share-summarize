@@ -139,6 +139,24 @@ class AyudaWP_AISS_Rest_API {
 	}
 
 	/**
+	 * Build a REST response with no-cache headers
+	 *
+	 * Prevents caching plugins (SiteGround Speed Optimizer, etc.)
+	 * from serving stale analytics data on admin endpoints.
+	 *
+	 * @param mixed $data    Response data.
+	 * @param int   $status  HTTP status code.
+	 * @return WP_REST_Response
+	 */
+	private static function ayudawp_nocache_response( $data, $status = 200 ) {
+		$response = new WP_REST_Response( $data, $status );
+		$response->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+		$response->header( 'Pragma', 'no-cache' );
+		$response->header( 'Expires', '0' );
+		return $response;
+	}
+
+	/**
 	 * Get date args definition
 	 *
 	 * @return array
@@ -219,17 +237,16 @@ class AyudaWP_AISS_Rest_API {
 	/**
 	 * Track a button click from frontend
 	 *
+	 * No nonce verification: this is a public, non-destructive endpoint
+	 * (anonymous click counter). Nonces break with full-page caching
+	 * (SiteGround, WP Super Cache, etc.) because they are baked into
+	 * the cached HTML and expire. The endpoint is protected by platform
+	 * whitelist validation and input sanitization instead.
+	 *
 	 * @param WP_REST_Request $request Request object.
 	 * @return WP_REST_Response
 	 */
 	public static function ayudawp_track_click( $request ) {
-		// Nonce comes via X-WP-Nonce header (set by JS with wp_create_nonce('wp_rest')).
-		$nonce = $request->get_header( 'X-WP-Nonce' );
-
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new WP_REST_Response( array( 'error' => 'Invalid nonce' ), 403 );
-		}
-
 		$platform = $request->get_param( 'platform' );
 		$post_id  = $request->get_param( 'post_id' );
 
@@ -270,7 +287,7 @@ class AyudaWP_AISS_Rest_API {
 		$range = self::ayudawp_get_date_range( $request );
 		$stats = AyudaWP_AISS_Database::ayudawp_get_stats( $range['start_date'], $range['end_date'] );
 
-		return new WP_REST_Response( $stats, 200 );
+		return self::ayudawp_nocache_response( $stats );
 	}
 
 	/**
@@ -283,7 +300,7 @@ class AyudaWP_AISS_Rest_API {
 		$range    = self::ayudawp_get_date_range( $request );
 		$timeline = AyudaWP_AISS_Database::ayudawp_get_clicks_over_time( $range['start_date'], $range['end_date'] );
 
-		return new WP_REST_Response( $timeline, 200 );
+		return self::ayudawp_nocache_response( $timeline );
 	}
 
 	/**
@@ -296,7 +313,7 @@ class AyudaWP_AISS_Rest_API {
 		$range = self::ayudawp_get_date_range( $request );
 		$rows  = AyudaWP_AISS_Database::ayudawp_get_clicks_by_platform_over_time( $range['start_date'], $range['end_date'] );
 
-		return new WP_REST_Response( $rows, 200 );
+		return self::ayudawp_nocache_response( $rows );
 	}
 
 	/**
@@ -322,10 +339,10 @@ class AyudaWP_AISS_Rest_API {
 			$range['end_date']
 		);
 
-		return new WP_REST_Response( array(
+		return self::ayudawp_nocache_response( array(
 			'items' => $platforms,
 			'total' => $total,
-		), 200 );
+		) );
 	}
 
 	/**
@@ -364,12 +381,12 @@ class AyudaWP_AISS_Rest_API {
 			);
 		}
 
-		return new WP_REST_Response( array(
+		return self::ayudawp_nocache_response( array(
 			'items'        => $content,
 			'total'        => $total,
 			'vigia_active' => $vigia_active,
 			'crawl_data'   => $crawl_data,
-		), 200 );
+		) );
 	}
 
 	/**
@@ -382,10 +399,10 @@ class AyudaWP_AISS_Rest_API {
 		$range = self::ayudawp_get_date_range( $request );
 		$rows  = AyudaWP_AISS_Database::ayudawp_get_export_data( $range['start_date'], $range['end_date'] );
 
-		return new WP_REST_Response( array(
+		return self::ayudawp_nocache_response( array(
 			'rows'       => $rows,
 			'start_date' => $range['start_date'],
 			'end_date'   => $range['end_date'],
-		), 200 );
+		) );
 	}
 }

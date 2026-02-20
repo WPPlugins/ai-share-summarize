@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -376,6 +376,12 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
+= 1.5.1 =
+* Fixed: Click tracking now works correctly with full-page caching plugins (SiteGround Speed Optimizer, WP Super Cache, etc.)
+* Fixed: Analytics REST API responses no longer cached by server-side caching plugins
+* Improved: Dashboard widget uses transient cache to reduce database queries on admin homepage
+* Improved: Removed aggressive cache invalidation on every click insert for better performance under load
+
 = 1.5.0 =
 * Added: Click analytics dashboard with timeline charts, platform breakdown, and content performance tables
 * Added: Per-platform breakdown in timeline chart with brand colors and interactive legend
@@ -490,6 +496,10 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Full-page caching compatibility fix! Click tracking and analytics now work correctly with SiteGround Speed Optimizer and other caching plugins. Dashboard widget optimized for faster admin loading.
+
 = 1.5.0 =
 New analytics dashboard! Track button clicks by platform and content, with timeline charts, CSV export, and a dashboard widget. VigIA integration for AI crawler cross-referencing. Improved performance with selective asset loading.
 

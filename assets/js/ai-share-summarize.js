@@ -154,6 +154,7 @@ jQuery(document).ready(function($) {
 
     /**
      * Track button click via REST API (fire and forget)
+     * No nonce needed: public non-destructive endpoint, compatible with page caching.
      *
      * @param {string} platform Platform identifier
      * @param {jQuery} $button The clicked button element
@@ -183,7 +184,6 @@ jQuery(document).ready(function($) {
             var xhr = new XMLHttpRequest();
             xhr.open('POST', window.ayudawpAissL10n.trackUrl, true);
             xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.setRequestHeader('X-WP-Nonce', window.ayudawpAissL10n.trackNonce);
             xhr.send(JSON.stringify({
                 platform: normalizedPlatform,
                 post_id: parseInt(postId, 10) || 0
