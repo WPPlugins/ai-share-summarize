@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -36,7 +36,7 @@ Share on social media and generate summaries with citations from leading AIs (Cl
 * **Flexible icon options**: Add icons to any style or use pure icons-only mode with circular/square shapes
 * **Button ordering**: Social first, AI first, or mixed arrangement
 * **Button alignment**: Choose between left-aligned (default) or centered layout for title and buttons
-* **Data cleanup control**: Optional automatic data deletion when plugin is uninstalled
+* **Data retention control**: Configurable retention period with automatic daily purge and manual data deletion
 * **Fully responsive**: Adapts to any device and theme with smart mobile layouts
 * **SEO optimized**: Nofollow links and target="_blank" by default, or use button elements
 * **Lightweight**: Optimized modular structure with ultra-fast loading SVG icons
@@ -74,7 +74,7 @@ This plugin helps you:
 * **Advanced icon system**: Show icons with text, icons-only mode, circular or square icons
 * **Button ordering**: Organize buttons as social first, AI first, or mixed
 * **Button alignment**: Choose left or centered alignment for a cleaner design
-* **Data management**: Control whether plugin data is deleted on uninstall
+* **Data management**: Configure retention period (1 month to forever), manual data deletion, and optional cleanup on uninstall
 * **Shortcode flexibility**: Use `[ayudawp_share_buttons]` anywhere with extensive parameters
 
 = SEO features =
@@ -166,7 +166,7 @@ This plugin helps you:
 10. **Set icon shape**: Choose circular or square corners for icons-only buttons
 11. **Set button order**: Social first, AI first, or mixed arrangement
 12. **Configure SEO settings**: Choose between links with nofollow or button elements
-13. **Configure data cleanup**: Optionally delete all data when plugin is uninstalled
+13. **Configure data retention**: Set retention period and optionally delete all data when plugin is uninstalled
 14. **Save changes**
 
 **Manual insertion with shortcode:**
@@ -376,6 +376,13 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
+= 1.5.2 =
+* Added: Data retention settings with configurable period (1 month, 3 months, 6 months, 1 year, or forever)
+* Added: Automatic daily purge of analytics data older than the configured retention period
+* Added: "Delete all data" button for manual one-click analytics data removal
+* Changed: "Data cleanup" setting renamed to "Data retention" with improved layout
+* Improved: Retention period, uninstall cleanup, and manual deletion grouped in a single settings row
+
 = 1.5.1 =
 * Fixed: Click tracking now works correctly with full-page caching plugins (SiteGround Speed Optimizer, WP Super Cache, etc.)
 * Fixed: Analytics REST API responses no longer cached by server-side caching plugins
@@ -496,6 +503,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.5.2 =
+New data retention controls! Configure automatic cleanup of analytics data (1 month to forever) and manually delete all data with one click. Better organized data settings.
 
 = 1.5.1 =
 Full-page caching compatibility fix! Click tracking and analytics now work correctly with SiteGround Speed Optimizer and other caching plugins. Dashboard widget optimized for faster admin loading.

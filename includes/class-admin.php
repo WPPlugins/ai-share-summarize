@@ -26,6 +26,7 @@ class AyudaWP_AISS_Admin {
 		add_action( 'admin_notices', array( $this, 'ayudawp_activation_notice' ) );
 		add_action( 'wp_ajax_ayudawp_dismiss_activation_notice', array( $this, 'ayudawp_dismiss_activation_notice' ) );
 		add_filter( 'plugin_action_links_' . AYUDAWP_AISS_PLUGIN_BASENAME, array( $this, 'ayudawp_add_settings_link' ) );
+		add_action( 'wp_ajax_ayudawp_aiss_delete_all_data', array( $this, 'ayudawp_ajax_delete_all_data' ) );
 	}
 
 	/**
@@ -84,24 +85,6 @@ class AyudaWP_AISS_Admin {
 				width: 16px;
 				height: 16px;
 			}
-			.ayudawp-danger-zone {
-				padding: 15px;
-				margin-top: 10px;
-				border: 2px solid #dc3232;
-				background: #fff2f2;
-				border-radius: 4px;
-			}
-			.ayudawp-danger-zone label {
-				display: flex;
-				align-items: center;
-				gap: 8px;
-				font-weight: 600;
-				color: #dc3232;
-			}
-			.ayudawp-warning {
-				font-weight: 500;
-				margin-top: 8px;
-			}
 			.ayudawp-seo-option {
 				background: #f9f9f9;
 				padding: 15px;
@@ -142,7 +125,10 @@ class AyudaWP_AISS_Admin {
 		// Determine active tab.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		// Analytics tab: load Chart.js (bundled locally) and admin scripts.
+		// Admin scripts loaded on all tabs (settings + analytics).
+		$script_deps = array( 'jquery' );
+
+		// Analytics tab: also load Chart.js (bundled locally).
 		if ( 'analytics' === $tab ) {
 			wp_enqueue_script(
 				'chartjs',
@@ -151,40 +137,45 @@ class AyudaWP_AISS_Admin {
 				'4.4.7',
 				true
 			);
-
-			wp_enqueue_script(
-				'aiss-admin-scripts',
-				AYUDAWP_AISS_PLUGIN_URL . 'assets/js/admin-scripts.js',
-				array( 'jquery', 'chartjs' ),
-				AYUDAWP_AISS_VERSION,
-				true
-			);
-
-			wp_localize_script( 'aiss-admin-scripts', 'aissAdminData', array(
-				'restUrl'    => esc_url_raw( rest_url( 'aiss/v1/' ) ),
-				'restNonce'  => wp_create_nonce( 'wp_rest' ),
-				'adminNonce' => wp_create_nonce( 'aiss_admin_nonce' ),
-				'nonce'      => wp_create_nonce( 'aiss_admin_nonce' ),
-				'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
-				'adminUrl'   => admin_url(),
-				'siteName'   => get_bloginfo( 'name' ),
-				'vigiaActive' => is_plugin_active( 'vigia/vigia.php' ) ? '1' : '0',
-				'strings'    => array(
-					'loading'    => __( 'Loading...', 'ai-share-summarize' ),
-					'noData'     => __( 'No data yet.', 'ai-share-summarize' ),
-					'loadMore'   => __( 'Load more', 'ai-share-summarize' ),
-					/* translators: %1$s = current count, %2$s = total count */
-					'showingOf'  => __( 'Showing %1$s of %2$s', 'ai-share-summarize' ),
-					'clicks'     => __( 'Clicks', 'ai-share-summarize' ),
-					'aiCrawls'   => __( 'AI Crawls', 'ai-share-summarize' ),
-					'edit'       => __( 'Edit', 'ai-share-summarize' ),
-					'allTime'    => __( 'All time', 'ai-share-summarize' ),
-					'today'      => __( 'Today', 'ai-share-summarize' ),
-					/* translators: %d = number of days */
-					'lastDays'   => __( 'Last %d days', 'ai-share-summarize' ),
-				),
-			) );
+			$script_deps[] = 'chartjs';
 		}
+
+		wp_enqueue_script(
+			'aiss-admin-scripts',
+			AYUDAWP_AISS_PLUGIN_URL . 'assets/js/admin-scripts.js',
+			$script_deps,
+			AYUDAWP_AISS_VERSION,
+			true
+		);
+
+		wp_localize_script( 'aiss-admin-scripts', 'aissAdminData', array(
+			'restUrl'    => esc_url_raw( rest_url( 'aiss/v1/' ) ),
+			'restNonce'  => wp_create_nonce( 'wp_rest' ),
+			'adminNonce' => wp_create_nonce( 'aiss_admin_nonce' ),
+			'nonce'      => wp_create_nonce( 'aiss_admin_nonce' ),
+			'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
+			'adminUrl'   => admin_url(),
+			'siteName'   => get_bloginfo( 'name' ),
+			'vigiaActive' => is_plugin_active( 'vigia/vigia.php' ) ? '1' : '0',
+			'strings'    => array(
+				'loading'          => __( 'Loading...', 'ai-share-summarize' ),
+				'noData'           => __( 'No data yet.', 'ai-share-summarize' ),
+				'loadMore'         => __( 'Load more', 'ai-share-summarize' ),
+				/* translators: %1$s = current count, %2$s = total count */
+				'showingOf'        => __( 'Showing %1$s of %2$s', 'ai-share-summarize' ),
+				'clicks'           => __( 'Clicks', 'ai-share-summarize' ),
+				'aiCrawls'         => __( 'AI Crawls', 'ai-share-summarize' ),
+				'edit'             => __( 'Edit', 'ai-share-summarize' ),
+				'allTime'          => __( 'All time', 'ai-share-summarize' ),
+				'today'            => __( 'Today', 'ai-share-summarize' ),
+				/* translators: %d = number of days */
+				'lastDays'         => __( 'Last %d days', 'ai-share-summarize' ),
+				'confirmDeleteAll' => __( 'Are you sure you want to delete ALL analytics data? This action cannot be undone.', 'ai-share-summarize' ),
+				'deleting'         => __( 'Deleting...', 'ai-share-summarize' ),
+				'deleteSuccess'    => __( 'All analytics data has been deleted.', 'ai-share-summarize' ),
+				'deleteError'      => __( 'Error deleting data. Please try again.', 'ai-share-summarize' ),
+			),
+		) );
 
 		// Inline script for activation notice dismissal.
 		wp_add_inline_script( 'jquery', '
@@ -307,7 +298,7 @@ class AyudaWP_AISS_Admin {
 			'show_icons'                 => esc_html__( 'Show icons', 'ai-share-summarize' ),
 			'icon_style'                 => esc_html__( 'Icons only style', 'ai-share-summarize' ),
 			'seo_button_type'            => esc_html__( 'Button HTML Type', 'ai-share-summarize' ),
-			'delete_data_on_uninstall'   => esc_html__( 'Data cleanup', 'ai-share-summarize' ),
+			'data_retention'             => esc_html__( 'Data retention', 'ai-share-summarize' ),
 		);
 
 		foreach ( $fields as $field_id => $field_title ) {
@@ -787,22 +778,67 @@ class AyudaWP_AISS_Admin {
 	}
 
 	/**
-	 * Delete data on uninstall field
+	 * Data retention settings: retention period, delete all button, and uninstall cleanup
 	 */
-	public function ayudawp_delete_data_on_uninstall_callback() {
-		$options     = get_option( 'ayudawp_aiss_options' );
-		$delete_data = isset( $options['delete_data_on_uninstall'] ) ? $options['delete_data_on_uninstall'] : false;
+	public function ayudawp_data_retention_callback() {
+		$options         = get_option( 'ayudawp_aiss_options' );
+		$retention       = isset( $options['data_retention'] ) ? $options['data_retention'] : 'forever';
+		$delete_data     = isset( $options['delete_data_on_uninstall'] ) ? $options['delete_data_on_uninstall'] : false;
+
+		$retention_options = array(
+			'1_month'  => __( '1 month', 'ai-share-summarize' ),
+			'3_months' => __( '3 months', 'ai-share-summarize' ),
+			'6_months' => __( '6 months', 'ai-share-summarize' ),
+			'1_year'   => __( '1 year', 'ai-share-summarize' ),
+			'forever'  => __( 'Forever', 'ai-share-summarize' ),
+		);
 		?>
-		<div class="ayudawp-danger-zone">
-			<label>
-				<input type="checkbox" name="ayudawp_aiss_options[delete_data_on_uninstall]" value="1" <?php checked( $delete_data, true ); ?>>
-				<?php esc_html_e( 'Delete all plugin data when plugin is deleted (uninstalled)', 'ai-share-summarize' ); ?>
-			</label>
-			<p class="description ayudawp-warning">
-				<strong><?php esc_html_e( 'Warning:', 'ai-share-summarize' ); ?></strong>
-				<?php esc_html_e( 'If enabled, all plugin settings and analytics data will be permanently deleted when you delete (not just deactivate) this plugin from WordPress.', 'ai-share-summarize' ); ?>
-			</p>
+
+		<div style="display: flex; align-items: flex-start; gap: 30px; flex-wrap: wrap;">
+			<div>
+				<label for="ayudawp_data_retention">
+					<strong><?php esc_html_e( 'Retention period:', 'ai-share-summarize' ); ?></strong>
+				</label>
+				<br>
+				<select name="ayudawp_aiss_options[data_retention]" id="ayudawp_data_retention">
+					<?php foreach ( $retention_options as $key => $label ) : ?>
+						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $retention, $key ); ?>>
+							<?php echo esc_html( $label ); ?>
+						</option>
+					<?php endforeach; ?>
+				</select>
+				<p class="description"><?php esc_html_e( 'Older analytics data will be automatically deleted daily.', 'ai-share-summarize' ); ?></p>
+			</div>
+
+			<div>
+				<label>
+					<input type="checkbox" name="ayudawp_aiss_options[delete_data_on_uninstall]" value="1" <?php checked( $delete_data, true ); ?>>
+					<?php esc_html_e( 'Delete all data when plugin is deleted (uninstalled)', 'ai-share-summarize' ); ?>
+				</label>
+				<p class="description"><?php esc_html_e( 'If unchecked, data will be preserved in case of reinstallation.', 'ai-share-summarize' ); ?></p>
+			</div>
+
+			<div style="margin-left: auto;">
+				<button type="button" id="ayudawp-aiss-delete-all-data" class="button" style="color: #dc3232; border-color: #dc3232;">
+					<?php esc_html_e( 'Delete all data', 'ai-share-summarize' ); ?>
+				</button>
+			</div>
 		</div>
+
 		<?php
+	}
+
+	/**
+	 * AJAX handler: Delete all analytics data
+	 */
+	public function ayudawp_ajax_delete_all_data() {
+		check_ajax_referer( 'aiss_admin_nonce', 'nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'Permission denied.' ) );
+		}
+
+		AyudaWP_AISS_Database::ayudawp_delete_all_data();
+		wp_send_json_success();
 	}
 }

@@ -107,7 +107,54 @@
 	 * Initialize on document ready
 	 */
 	$(document).ready(function() {
-		// Only run on analytics tab
+
+		// Delete all analytics data handler (settings tab).
+		$('#ayudawp-aiss-delete-all-data').on('click', function() {
+			var confirmMsg = (typeof aissAdminData !== 'undefined' && aissAdminData.strings.confirmDeleteAll)
+				? aissAdminData.strings.confirmDeleteAll
+				: 'Are you sure you want to delete ALL analytics data? This action cannot be undone.';
+
+			if (!confirm(confirmMsg)) {
+				return;
+			}
+
+			var $btn = $(this);
+			var originalText = $btn.text();
+			var deletingText = (typeof aissAdminData !== 'undefined' && aissAdminData.strings.deleting)
+				? aissAdminData.strings.deleting
+				: 'Deleting...';
+
+			$btn.prop('disabled', true).text(deletingText);
+
+			$.ajax({
+				url: aissAdminData.ajaxUrl,
+				method: 'POST',
+				data: {
+					action: 'ayudawp_aiss_delete_all_data',
+					nonce: aissAdminData.nonce
+				},
+				success: function(response) {
+					if (response.success) {
+						var successMsg = aissAdminData.strings.deleteSuccess || 'All analytics data has been deleted.';
+						$btn.text(successMsg);
+						setTimeout(function() {
+							$btn.prop('disabled', false).text(originalText);
+						}, 3000);
+					} else {
+						var errorMsg = aissAdminData.strings.deleteError || 'Error deleting data.';
+						$btn.prop('disabled', false).text(originalText);
+						alert(errorMsg);
+					}
+				},
+				error: function() {
+					var errorMsg = aissAdminData.strings.deleteError || 'Error deleting data.';
+					$btn.prop('disabled', false).text(originalText);
+					alert(errorMsg);
+				}
+			});
+		});
+
+		// Only run analytics logic if on analytics tab.
 		if ($('#aiss-timeline-chart').length === 0) {
 			return;
 		}

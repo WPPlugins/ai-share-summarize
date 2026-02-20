@@ -3,7 +3,7 @@
  * Plugin Name: AI Share & Summarize
  * Plugin URI: https://servicios.ayudawp.com/
  * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot).
- * Version: 1.5.1
+ * Version: 1.5.2
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com/
  * Text Domain: ai-share-summarize
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'AYUDAWP_AISS_VERSION', '1.5.1' );
+define( 'AYUDAWP_AISS_VERSION', '1.5.2' );
 define( 'AYUDAWP_AISS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_AISS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_AISS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -87,7 +87,11 @@ class AyudaWP_AI_Share_Summarize {
 		add_action( 'init', array( $this, 'ayudawp_init' ) );
 
 		register_activation_hook( __FILE__, array( $this, 'ayudawp_activate' ) );
+		register_deactivation_hook( __FILE__, array( $this, 'ayudawp_deactivate' ) );
 		register_uninstall_hook( __FILE__, array( 'AyudaWP_AI_Share_Summarize', 'ayudawp_uninstall' ) );
+
+		// Daily cron for data retention purge.
+		add_action( 'ayudawp_aiss_daily_purge', array( $this, 'ayudawp_run_data_purge' ) );
 
 		// Initialize classes.
 		new AyudaWP_AISS_Admin();
@@ -124,6 +128,11 @@ class AyudaWP_AI_Share_Summarize {
 
 			// Create or update database tables on version upgrade.
 			AyudaWP_AISS_Database::ayudawp_create_tables();
+
+			// Ensure daily purge cron is scheduled.
+			if ( ! wp_next_scheduled( 'ayudawp_aiss_daily_purge' ) ) {
+				wp_schedule_event( time(), 'daily', 'ayudawp_aiss_daily_purge' );
+			}
 		}
 	}
 
@@ -153,6 +162,13 @@ class AyudaWP_AI_Share_Summarize {
 			}
 		}
 
+		// Migration for v1.6.0: Add data_retention option.
+		if ( version_compare( $from_version, '1.6.0', '<' ) ) {
+			if ( ! isset( $options['data_retention'] ) ) {
+				$options['data_retention'] = 'forever';
+			}
+		}
+
 		update_option( 'ayudawp_aiss_options', $options );
 	}
 
@@ -176,6 +192,7 @@ class AyudaWP_AI_Share_Summarize {
 			'show_icons'                 => false,
 			'icon_style'                 => 'circular',
 			'delete_data_on_uninstall'   => false,
+			'data_retention'             => 'forever',
 			'seo_button_type'            => 'link',
 			'exclude_noindex'            => true,
 		);
@@ -186,6 +203,28 @@ class AyudaWP_AI_Share_Summarize {
 
 		// Create analytics database tables.
 		AyudaWP_AISS_Database::ayudawp_create_tables();
+
+		// Schedule daily data retention purge.
+		if ( ! wp_next_scheduled( 'ayudawp_aiss_daily_purge' ) ) {
+			wp_schedule_event( time(), 'daily', 'ayudawp_aiss_daily_purge' );
+		}
+	}
+
+	/**
+	 * Plugin deactivation: unschedule cron
+	 */
+	public function ayudawp_deactivate() {
+		$timestamp = wp_next_scheduled( 'ayudawp_aiss_daily_purge' );
+		if ( $timestamp ) {
+			wp_unschedule_event( $timestamp, 'ayudawp_aiss_daily_purge' );
+		}
+	}
+
+	/**
+	 * Cron callback: purge old analytics data based on retention setting
+	 */
+	public function ayudawp_run_data_purge() {
+		AyudaWP_AISS_Database::ayudawp_purge_old_data();
 	}
 
 	/**
@@ -194,6 +233,12 @@ class AyudaWP_AI_Share_Summarize {
 	public static function ayudawp_uninstall() {
 		$options     = get_option( 'ayudawp_aiss_options' );
 		$delete_data = isset( $options['delete_data_on_uninstall'] ) ? $options['delete_data_on_uninstall'] : false;
+
+		// Always unschedule cron on uninstall.
+		$timestamp = wp_next_scheduled( 'ayudawp_aiss_daily_purge' );
+		if ( $timestamp ) {
+			wp_unschedule_event( $timestamp, 'ayudawp_aiss_daily_purge' );
+		}
 
 		if ( $delete_data ) {
 			delete_option( 'ayudawp_aiss_options' );

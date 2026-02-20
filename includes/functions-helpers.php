@@ -77,7 +77,7 @@ function ayudawp_aiss_validate_options($input) {
     $validated = array();
     
     // Text fields
-    $text_fields = array('auto_insert_position', 'twitter_handle', 'title_text', 'title_style', 'button_order', 'button_alignment', 'button_colors', 'icon_style', 'seo_button_type');
+    $text_fields = array('auto_insert_position', 'twitter_handle', 'title_text', 'title_style', 'button_order', 'button_alignment', 'button_colors', 'icon_style', 'seo_button_type', 'data_retention');
     $textarea_fields = array('default_prompt', 'custom_text');
     $array_fields = array('enabled_buttons', 'display_locations', 'auto_insert_content_types');
     $boolean_fields = array('show_icons', 'delete_data_on_uninstall', 'exclude_noindex');
@@ -114,6 +114,12 @@ function ayudawp_aiss_validate_options($input) {
     // Validate button_alignment specifically
     if (isset($validated['button_alignment']) && !in_array($validated['button_alignment'], array('left', 'center'))) {
         $validated['button_alignment'] = 'left'; // Default fallback
+    }
+
+    // Validate data_retention specifically
+    $valid_retention = array('1_month', '3_months', '6_months', '1_year', 'forever');
+    if (isset($validated['data_retention']) && !in_array($validated['data_retention'], $valid_retention, true)) {
+        $validated['data_retention'] = 'forever'; // Default fallback
     }
     
     return $validated;

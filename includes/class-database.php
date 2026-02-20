@@ -539,6 +539,47 @@ class AyudaWP_AISS_Database {
 	}
 
 	/**
+	 * Purge analytics data older than the configured retention period
+	 *
+	 * Called daily by cron. Skips if retention is set to 'forever'.
+	 */
+	public static function ayudawp_purge_old_data() {
+		$options   = get_option( 'ayudawp_aiss_options' );
+		$retention = isset( $options['data_retention'] ) ? $options['data_retention'] : 'forever';
+
+		if ( 'forever' === $retention ) {
+			return;
+		}
+
+		$intervals = array(
+			'1_month'  => '1 month',
+			'3_months' => '3 months',
+			'6_months' => '6 months',
+			'1_year'   => '1 year',
+		);
+
+		if ( ! isset( $intervals[ $retention ] ) ) {
+			return;
+		}
+
+		$cutoff_date = gmdate( 'Y-m-d H:i:s', strtotime( '-' . $intervals[ $retention ] ) );
+
+		global $wpdb;
+		$table = esc_sql( $wpdb->prefix . 'aiss_clicks' );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- cron purge on own table, name is escaped with esc_sql().
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$table} WHERE click_date < %s",
+				$cutoff_date
+			)
+		);
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		wp_cache_flush_group( self::CACHE_GROUP );
+	}
+
+	/**
 	 * Drop the analytics table (for uninstall)
 	 */
 	public static function ayudawp_drop_tables() {
