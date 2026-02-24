@@ -198,11 +198,11 @@ class AyudaWP_AISS_Admin {
 	 */
 	public function ayudawp_add_settings_link( $links ) {
 		// Add Analytics link.
-		$analytics_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=analytics' ) ) . '">' . esc_html__( 'Analytics', 'ai-share-summarize' ) . '</a>';
+		$analytics_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=settings' ) ) . '">' . esc_html__( 'Settings', 'ai-share-summarize' ) . '</a>';
 		array_unshift( $links, $analytics_link );
 
 		// Add Settings link (appears first / leftmost).
-		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize' ) ) . '">' . esc_html__( 'Settings', 'ai-share-summarize' ) . '</a>';
+		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=analytics' ) ) . '">' . esc_html__( 'Analytics', 'ai-share-summarize' ) . '</a>';
 		array_unshift( $links, $settings_link );
 
 		return $links;

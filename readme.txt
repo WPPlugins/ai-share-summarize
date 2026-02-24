@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -375,6 +375,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 8. Dashboard widget with sparkline and top platforms
 
 == Changelog ==
+
+= 1.5.4 =
+* Fixed: Links from the Analytics and Settings plugins page now take you to the correct tabs. 
 
 = 1.5.3 =
 * Changed: Analytics tab is now the default tab when opening the plugin settings page
