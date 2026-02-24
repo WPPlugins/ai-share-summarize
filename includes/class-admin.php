@@ -123,7 +123,7 @@ class AyudaWP_AISS_Admin {
 		' );
 
 		// Determine active tab.
-		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'analytics'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		// Admin scripts loaded on all tabs (settings + analytics).
 		$script_deps = array( 'jquery' );
@@ -316,7 +316,7 @@ class AyudaWP_AISS_Admin {
 	 * Admin page content with tabs
 	 */
 	public function ayudawp_admin_page() {
-		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'analytics'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$page_url   = admin_url( 'options-general.php?page=ai-share-summarize' );
 
 		// Dynamic page title based on active tab.
@@ -329,12 +329,12 @@ class AyudaWP_AISS_Admin {
 			<h1><?php echo esc_html( $page_title ); ?></h1>
 
 			<nav class="nav-tab-wrapper">
-				<a href="<?php echo esc_url( $page_url ); ?>" class="nav-tab <?php echo 'settings' === $active_tab ? 'nav-tab-active' : ''; ?>">
-					<?php esc_html_e( 'Settings', 'ai-share-summarize' ); ?>
-				</a>
-				<a href="<?php echo esc_url( add_query_arg( 'tab', 'analytics', $page_url ) ); ?>" class="nav-tab <?php echo 'analytics' === $active_tab ? 'nav-tab-active' : ''; ?>">
-					<?php esc_html_e( 'Analytics', 'ai-share-summarize' ); ?>
-				</a>
+			<a href="<?php echo esc_url( $page_url ); ?>" class="nav-tab <?php echo 'analytics' === $active_tab ? 'nav-tab-active' : ''; ?>">
+				<?php esc_html_e( 'Analytics', 'ai-share-summarize' ); ?>
+			</a>
+			<a href="<?php echo esc_url( add_query_arg( 'tab', 'settings', $page_url ) ); ?>" class="nav-tab <?php echo 'settings' === $active_tab ? 'nav-tab-active' : ''; ?>">
+				<?php esc_html_e( 'Settings', 'ai-share-summarize' ); ?>
+			</a>
 			</nav>
 
 			<?php

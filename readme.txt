@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -376,6 +376,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
+= 1.5.3 =
+* Changed: Analytics tab is now the default tab when opening the plugin settings page
+
 = 1.5.2 =
 * Added: Data retention settings with configurable period (1 month, 3 months, 6 months, 1 year, or forever)
 * Added: Automatic daily purge of analytics data older than the configured retention period
@@ -503,6 +506,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.5.3 =
+Analytics tab is now the default view when opening plugin settings.
 
 = 1.5.2 =
 New data retention controls! Configure automatic cleanup of analytics data (1 month to forever) and manually delete all data with one click. Better organized data settings.
