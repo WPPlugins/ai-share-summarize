@@ -3,12 +3,12 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.5.5
+Stable tag: 1.6.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Share on social media and generate summaries with citations from leading AIs (Claude, ChatGPT, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot)
+Share on social media and generate summaries with citations from leading AIs (Claude, ChatGPT, Gemini, Grok, Perplexity, DeepSeek, Copilot, Qwen)
 
 == Description ==
 
@@ -16,27 +16,31 @@ Share on social media and generate summaries with citations from leading AIs (Cl
 
 = Main features =
 
-* **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop, Reddit, Bluesky, LINE
-* **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral AI, Microsoft Copilot
+* **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop, Reddit, Bluesky, LINE, Mastodon, Threads, Pinterest
+* **Artificial intelligences**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral AI, Microsoft Copilot, Qwen, Meta AI
+* **Official brand icons**: High-quality SVG icons sourced from Simple Icons for accurate brand representation
+* **Visual customization**: 6 button styles, 4 sizes, custom colors via color picker, and configurable button order
+* **Section titles**: Optional separate headings for AI and Social button groups
 * **Individual exclusion**: Hide buttons on specific posts or pages using a simple meta box
 * **Click analytics dashboard**: Track button clicks by platform and content with timeline charts
 * **CSV export**: Download your analytics data as a CSV file for analysis in Excel or Google Sheets
 * **Dashboard widget**: Quick stats overview with 7-day sparkline directly on the WordPress dashboard
-* **VigIA integration**: Cross-reference click data with AI crawler visits when VigIA plugin is active
+* **[VigIA](https://wordpress.org/plugins/vigia/) integration**: Cross-reference click data with AI crawler visits when VigIA plugin is active
 * **SEO plugin integration**: Automatically exclude noindex content (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework)
 * **SEO optimization options**: Choose between `<a>` links with nofollow or `<button>` elements to optimize your link profile
-* **Modern icon support**: Beautiful SVG icons with icons-only mode for a sleek, modern look
 * **Universal tooltips**: Helpful tooltips on ALL buttons for better user experience
 * **Smart automatic insertion**: Configure exactly where and on which content types to display buttons
 * **Detailed control by content type**: Choose specific post types (posts, pages, products, etc.)
 * **Customizable AI prompt**: Configure the message sent to AIs for better summaries
 * **Customizable title**: Change the text before buttons and choose heading style (h3-h6 or span)
 * **Multiple insertion modes**: Before content, after content, both positions, or shortcode only
-* **5 visual styles**: Default, brand colors, minimal, dark backgrounds, and icons-only
+* **6 visual styles**: Minimal, brand colors, outline, dark backgrounds, custom colors, and icons-only
+* **4 button sizes**: Compact, normal, large, and fluid (fills available width)
 * **Flexible icon options**: Add icons to any style or use pure icons-only mode with circular/square shapes
-* **Button ordering**: Social first, AI first, or mixed arrangement
+* **Button ordering**: Social first, AI first, or mixed arrangement with drag & drop reordering within each group
 * **Button alignment**: Choose between left-aligned (default) or centered layout for title and buttons
 * **Data retention control**: Configurable retention period with automatic daily purge and manual data deletion
+* **Mastodon support**: Configurable instance field for federated sharing
 * **Fully responsive**: Adapts to any device and theme with smart mobile layouts
 * **SEO optimized**: Nofollow links and target="_blank" by default, or use button elements
 * **Lightweight**: Optimized modular structure with ultra-fast loading SVG icons
@@ -55,8 +59,9 @@ This plugin helps you:
 5. **Optimize SEO**: Choose the HTML element type that best fits your SEO strategy
 6. **Stay ahead**: Be among the first to leverage AI for content distribution
 7. **Modern appearance**: Icons-only mode provides a sleek, professional look
-8. **Global reach**: Support for LINE brings access to Asian markets
+8. **Global reach**: Support for LINE, Mastodon, and Threads brings access to diverse communities
 9. **Fine control**: Exclude specific pages or noindex content automatically
+10. **Brand consistency**: Custom colors and official brand icons match any site design
 
 = Advanced configuration =
 
@@ -66,13 +71,17 @@ This plugin helps you:
 * **SEO integration**: Automatically hide buttons on noindex content
 * **Custom AI prompt**: Optimize the message sent to AIs for better summaries with citation
 * **Custom title text**: Configure the text shown before buttons or hide it completely
+* **Section titles**: Set separate headings for AI and Social button groups
 * **Title style control**: Choose between h3, h4, h5, h6 or span for the title element
 * **SEO optimization**: Choose between traditional links or button elements for better link profile control
 * **X (Twitter) mentions**: Configure your profile for automatic mentions in shares
+* **Mastodon instance**: Set your Mastodon server for federated sharing
 * **Custom additional text**: Add personalized text to AI prompts
-* **Visual styles**: 5 predefined styles adaptable to any theme
+* **Visual styles**: 6 predefined styles including outline and custom colors
+* **Button sizes**: Compact, normal, large, or fluid width
+* **Custom colors**: Background and text color picker for full brand control
 * **Advanced icon system**: Show icons with text, icons-only mode, circular or square icons
-* **Button ordering**: Organize buttons as social first, AI first, or mixed
+* **Button ordering**: Organize buttons as social first, AI first, or mixed, with drag & drop reordering within each group
 * **Button alignment**: Choose left or centered alignment for a cleaner design
 * **Data management**: Configure retention period (1 month to forever), manual data deletion, and optional cleanup on uninstall
 * **Shortcode flexibility**: Use `[ayudawp_share_buttons]` anywhere with extensive parameters
@@ -104,6 +113,7 @@ This plugin helps you:
 
 = Icon system features =
 
+* **Official brand icons**: Accurate SVG paths from Simple Icons for recognizable platform representation
 * **Icons-only style**: Modern button design showing only platform icons
 * **Icons with text**: Add recognizable icons to the left of button text in any style
 * **Responsive design**: Icons automatically adapt size and layout for mobile devices
@@ -114,10 +124,12 @@ This plugin helps you:
 
 = Special AI features =
 
-* **Multiple AI platforms**: Support for 9 different AI services
+* **Multiple AI platforms**: Support for 11 different AI services
 * **Gemini integration**: Automatically copies prompt to clipboard and opens Gemini
 * **DeepSeek integration**: Automatically copies prompt to clipboard and opens DeepSeek
 * **Copilot integration**: Automatically copies prompt to clipboard and opens Copilot
+* **Qwen integration**: Copies prompt to clipboard and opens Alibaba's AI assistant
+* **Meta AI integration**: Copies prompt to clipboard and opens Meta's AI assistant
 * **Optimized prompts**: Pre-configured messages for best summary results with citation
 * **Direct links**: Each AI opens with the complete prompt ready to process
 * **Source citation**: All prompts automatically include your content URL as source
@@ -160,23 +172,30 @@ This plugin helps you:
 4. **Configure SEO integration**: Enable/disable automatic exclusion of noindex content
 5. **Customize AI prompt**: Modify the default text if desired (excellent default included)
 6. **Configure title**: Change the text before buttons and choose heading style
-7. **Configure X mentions**: Add your X (Twitter) handle for automatic mentions
-8. **Choose visual style**: Default, brand colors, minimal, dark backgrounds, or icons-only
-9. **Configure icons**: Enable icons for text styles or use pure icons-only mode
-10. **Set icon shape**: Choose circular or square corners for icons-only buttons
-11. **Set button order**: Social first, AI first, or mixed arrangement
-12. **Configure SEO settings**: Choose between links with nofollow or button elements
-13. **Configure data retention**: Set retention period and optionally delete all data when plugin is uninstalled
-14. **Save changes**
+7. **Set section titles**: Optionally set separate titles for AI and Social groups
+8. **Configure X mentions**: Add your X (Twitter) handle for automatic mentions
+9. **Set Mastodon instance**: Enter your Mastodon server domain if using Mastodon
+10. **Choose visual style**: Minimal, brand colors, outline, dark, custom colors, or icons-only
+11. **Set button size**: Compact, normal, large, or fluid
+12. **Pick custom colors**: Use the color picker when "Custom colors" style is selected
+13. **Configure icons**: Enable icons for text styles or use pure icons-only mode
+14. **Set icon shape**: Choose circular or square corners for icons-only buttons
+15. **Set button order**: Social first, AI first, or mixed — drag & drop to reorder within each group
+16. **Configure SEO settings**: Choose between links with nofollow or button elements
+17. **Configure data retention**: Set retention period and optionally delete all data when plugin is uninstalled
+18. **Save changes**
 
 **Manual insertion with shortcode:**
 - Basic: `[ayudawp_share_buttons]`
-- Specific buttons: `[ayudawp_share_buttons buttons="claude,twitter,linkedin,deepseek"]`
+- Specific buttons: `[ayudawp_share_buttons buttons="claude,twitter,linkedin,deepseek,mastodon"]`
 - Custom style: `[ayudawp_share_buttons style="minimal" show_title="false"]`
 - With icons: `[ayudawp_share_buttons show_icons="true" style="brand"]`
 - Icons only: `[ayudawp_share_buttons style="icons-only"]`
 - Circular icons: `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
 - Custom title: `[ayudawp_share_buttons title_text="Share or Summarize" title_style="h3"]`
+- Section titles: `[ayudawp_share_buttons ai_title="Summarize with AI" social_title="Share on social media"]`
+- Button size: `[ayudawp_share_buttons size="compact"]`
+- Outline style: `[ayudawp_share_buttons style="outline" show_icons="true"]`
 
 **Individual exclusion:**
 - Edit any post or page
@@ -199,7 +218,7 @@ In the Analytics tab, use the date filter to select the period you want, then cl
 
 = What is VigIA and how does the integration work? =
 
-VigIA is a free WordPress plugin by AyudaWP that monitors AI crawler visits to your site — tracking bots like GPTBot (ChatGPT), ClaudeBot, PerplexityBot and 50+ more. When VigIA is active alongside AI Share & Summarize, the analytics dashboard shows an additional panel where you can cross-reference your share button clicks with AI crawler activity. This lets you see, for example, whether a spike in Claude clicks correlates with increased ClaudeBot crawling of that content. You can install VigIA directly from the plugin screen.
+[VigIA](https://wordpress.org/plugins/vigia/) is a free WordPress plugin by AyudaWP that monitors AI crawler visits to your site — tracking bots like GPTBot (ChatGPT), ClaudeBot, PerplexityBot and 50+ more. When VigIA is active alongside AI Share & Summarize, the analytics dashboard shows an additional panel where you can cross-reference your share button clicks with AI crawler activity. This lets you see, for example, whether a spike in Claude clicks correlates with increased ClaudeBot crawling of that content. You can install VigIA directly from the plugin screen.
 
 = Will it slow down my website? =
 
@@ -225,34 +244,39 @@ Both options are valid:
 
 The nofollow attribute already prevents PageRank transfer, so the SEO impact is minimal. Choose based on your specific needs.
 
+= How do the section titles work? =
+
+You can set separate headings for the AI and Social button groups. When either section title is filled in, the general title disappears and each group gets its own heading. If both section titles are left empty, the general title works as before. When using the "Mixed" button order, the general title is always displayed regardless of section titles, since both groups are interleaved. You can also set section titles via shortcode: `[ayudawp_share_buttons ai_title="Summarize" social_title="Share"]`
+
+= How does Mastodon sharing work? =
+
+Since Mastodon is a federated network, the share link needs to point to your specific instance. Set your Mastodon server domain (e.g. mastodon.social, fosstodon.org) in the plugin settings. The share button will then open the compose screen on your instance with the post title and URL pre-filled.
+
 = Can I customize the visual appearance? =
 
-Yes, you can choose from 5 predefined styles:
-- **Default**: Clean design with white backgrounds
+Yes, you can choose from 6 predefined styles:
+- **Minimal (default)**: Clean transparent design with borders
 - **Brand**: Each platform's characteristic colors
-- **Minimal**: Transparent with borders only
+- **Outline**: Brand-colored borders with transparent background, fills on hover
 - **Dark**: Optimized for dark backgrounds
+- **Custom colors**: Pick your own background and text colors with a color picker
 - **Icons-only**: Modern style showing only platform icons
 
-= How do the tooltips work? =
+= Can I change the button size? =
 
-All buttons now have tooltips that show on hover, displaying the platform name. This helps users identify buttons, especially in icons-only mode. Tooltips are lightweight and accessible, improving the overall user experience.
+Yes, four sizes are available:
+- **Compact**: Smaller buttons for tight layouts
+- **Normal**: Standard size (default)
+- **Large**: Bigger buttons for more prominent display
+- **Fluid**: Buttons expand to fill available container width
 
 = How do the icons work? =
 
-The icon system offers flexible options:
-- **Icons with text**: Add beautiful icons to the left of button text in any style
-- **Icons-only**: Show only icons in circular or square buttons for a modern look
+The icon system uses official brand SVG paths from Simple Icons where available, ensuring accurate and recognizable platform logos. Options include:
+- **Icons with text**: Add icons to the left of button text in any style
+- **Icons-only**: Show only icons in circular or square buttons
 - **Smart tooltips**: Platform names appear when hovering over any button
-- **Responsive**: Icons automatically adapt to screen size and device
-
-= Can I control the icon appearance? =
-
-Yes, you have full control:
-- Enable/disable icons for text-based styles
-- Choose icons-only mode for a minimalist approach
-- Select circular or square corners for icons-only buttons
-- Icons automatically use appropriate sizes (20px for icons-only, 16px with text)
+- **Responsive**: Icons automatically adapt to screen size
 
 = Can I change the title before the buttons? =
 
@@ -260,6 +284,7 @@ Yes, you can:
 - Change the text to anything you want
 - Choose the HTML element: h3, h4, h5, h6, or span
 - Hide the title completely by leaving the text field empty
+- Set separate titles for AI and Social groups
 
 = How does automatic insertion work? =
 
@@ -293,7 +318,7 @@ We continuously monitor and update all AI links to ensure they work correctly. T
 = Can I use only specific buttons? =
 
 Yes, with the shortcode you can display only the buttons you want:
-`[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,reddit"]`
+`[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,mastodon,threads"]`
 
 = Is it GDPR compliant? =
 
@@ -326,9 +351,9 @@ Gemini has a special behavior:
 - Opens Gemini in a new tab
 - User can paste the prompt directly and get the summary
 
-= How do DeepSeek and Copilot work? =
+= How do DeepSeek, Copilot, Qwen, and Meta AI work? =
 
-DeepSeek and Copilot work the same way as Gemini:
+DeepSeek, Copilot, Qwen, and Meta AI work the same way as Gemini:
 - Clicking the button automatically copies the prompt to clipboard
 - A notification appears confirming the copy
 - The platform opens in a new tab
@@ -376,7 +401,31 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
-= 1.5.4 =
+= 1.6.0 =
+* Added: Mastodon support with configurable instance field for federated sharing
+* Added: Threads (Meta) social sharing button
+* Added: Pinterest social sharing button
+* Added: Qwen (Alibaba) AI platform integration with copy-to-clipboard behavior
+* Added: Meta AI platform integration with copy-to-clipboard behavior
+* Added: Official brand SVG icons from Simple Icons library for all supported platforms
+* Added: Outline button style (brand-colored borders, transparent background, fills on hover)
+* Added: Custom colors button style with built-in color picker (wp_color_picker)
+* Added: 4 button size presets: compact, normal, large, and fluid
+* Added: Optional section titles for separate AI and Social group headings
+* Added: Drag & drop reordering within AI and Social groups in settings
+* Added: Shortcode attributes: ai_title, social_title, size
+* Changed: X (Twitter) brand color updated from blue (#1da1f2) to black (#000000)
+* Changed: Default and Minimal styles merged into a single "Minimal (default)" style
+* Changed: All platform brand colors updated to match current official guidelines
+* Changed: SEO button type setting simplified to clean radio buttons with a single description
+* Improved: CSS fully refactored using CSS custom properties, no more !important overrides
+* Improved: Brand and icons-only styles now use a single hover rule (brightness filter) instead of per-platform hover declarations
+* Improved: Centralized platform color definitions in functions-helpers.php for consistency across CSS, JS, and admin
+* Improved: Icon rendering switched from stroke-based to fill-based SVG for sharper brand representation
+* Improved: Mixed button order correctly displays the general title even when section titles are configured
+* Improved: Mastodon, Threads, Pinterest, Qwen, and Meta AI added to analytics platform maps
+
+= 1.5.5 =
 * Improved: New plugin suggestion added.
 
 = 1.5.4 =
@@ -513,6 +562,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Upgrade Notice ==
 
+= 1.6.0 =
+Visual overhaul! Official brand icons, 5 new platforms (Mastodon, Threads, Pinterest, Qwen, Meta AI), outline style, color picker, drag & drop ordering, 4 button sizes, section titles, and CSS refactoring. Default/Minimal merged. X updated to black. Backward compatible.
+
 = 1.5.3 =
 Analytics tab is now the default view when opening plugin settings.
 
@@ -546,12 +598,6 @@ Visual improvements update! New button alignment option, uniform button widths, 
 = 1.1.3 =
 Important compatibility fix! Resolves JavaScript conflicts that prevented buttons from working when logged in on some sites. Recommended update for all users.
 
-= 1.1.0 =
-New SEO optimization features! Choose between traditional links or button elements to optimize your site's link profile. Full backward compatibility maintained with links as default option.
-
-= 1.0.8 =
-Major update with modern icon support! New icons-only style, icons with text option, data cleanup control, and complete code restructuring for better performance. Highly recommended update for enhanced visual options and improved maintainability.
-
 == Advanced Usage ==
 
 = Shortcode parameters =
@@ -559,12 +605,16 @@ Major update with modern icon support! New icons-only style, icons with text opt
 The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **buttons**: Comma-separated list of buttons to display
-- Example: `[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,reddit"]`
-- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, reddit, bluesky, line, claude, chatgpt, google_ai, gemini, grok, perplexity, deepseek, mistral, copilot
+- Example: `[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,mastodon"]`
+- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, reddit, bluesky, line, mastodon, threads, pinterest, claude, chatgpt, google_ai, gemini, grok, perplexity, deepseek, mistral, copilot, qwen, meta_ai
 
 **style**: Visual style to use
-- Example: `[ayudawp_share_buttons style="icons-only"]`
-- Options: default, brand, minimal, dark, icons-only
+- Example: `[ayudawp_share_buttons style="outline"]`
+- Options: minimal, brand, outline, dark, custom, icons-only
+
+**size**: Button size preset
+- Example: `[ayudawp_share_buttons size="compact"]`
+- Options: compact, normal, large, fluid
 
 **show_icons**: Show icons with text (for non-icons-only styles)
 - Example: `[ayudawp_share_buttons show_icons="true" style="brand"]`
@@ -589,6 +639,12 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Example: `[ayudawp_share_buttons title_style="h3"]`
 - Options: h3, h4, h5, h6, span
 
+**ai_title**: Section title for AI buttons group
+- Example: `[ayudawp_share_buttons ai_title="Summarize with AI"]`
+
+**social_title**: Section title for social buttons group
+- Example: `[ayudawp_share_buttons social_title="Share on social media"]`
+
 **Combined examples:**
 
 `[ayudawp_share_buttons buttons="claude,deepseek,twitter" style="brand" show_icons="true"]`
@@ -597,20 +653,29 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 `[ayudawp_share_buttons show_title="true" title_text="Share or Summarize" title_style="h3"]`
 
-`[ayudawp_share_buttons buttons="chatgpt,mistral,copilot" style="icons-only" icon_style="square" show_title="false"]`
+`[ayudawp_share_buttons ai_title="Summarize with AI" social_title="Share" style="outline" show_icons="true"]`
 
-`[ayudawp_share_buttons alignment="center" style="brand" show_icons="true"]`
+`[ayudawp_share_buttons buttons="chatgpt,qwen,meta_ai,mastodon,threads" size="compact" style="brand"]`
 
-`[ayudawp_share_buttons alignment="center" style="icons-only" icon_style="circular"]`
+`[ayudawp_share_buttons style="icons-only" icon_style="square" size="large"]`
+
+`[ayudawp_share_buttons size="fluid" style="outline" show_icons="true"]`
 
 = CSS Customization Guide =
 
-If you need to customize button colors or styles before a future design customization feature is available, here are the CSS classes and selectors you can use:
+Since version 1.6.0, the plugin uses CSS custom properties for all brand colors. You can override these in your theme to change any platform color globally:
+
+**Override platform colors:**
+`.ayudawp-share-buttons {
+    --ayudawp-claude: #ff0000;
+    --ayudawp-chatgpt: #00ff00;
+}`
 
 **Main container classes:**
 - `.ayudawp-share-buttons` - Main wrapper container
 - `.ayudawp-buttons-container` - Direct container for all buttons
 - `.ayudawp-title` - Title element before buttons
+- `.ayudawp-section-title` - Section title with extra top margin
 - `.ayudawp-aiss-centered` - Applied when centered alignment is enabled
 
 **Button classes:**
@@ -621,24 +686,32 @@ If you need to customize button colors or styles before a future design customiz
 
 **Style modifier classes:**
 - `.brand` - Brand colors style
+- `.outline` - Outline style (brand-colored borders)
 - `.minimal` - Minimal style
 - `.dark` - Dark background style
+- `.custom` - Custom colors style
 - `.icons-only` - Icons-only mode
 - `.with-icons` - Text buttons with icons
 - `.circular` - Circular icon buttons
 - `.square` - Square icon buttons
 
+**Size modifier classes:**
+- `.size-compact` - Compact button size
+- `.size-large` - Large button size
+- `.size-fluid` - Fluid width buttons
+
 **Platform-specific classes (on buttons):**
 - `.twitter`, `.linkedin`, `.facebook`, `.telegram`, `.whatsapp`
 - `.email`, `.raindrop`, `.reddit`, `.bluesky`, `.line`
+- `.mastodon`, `.threads`, `.pinterest`
 - `.claude`, `.chatgpt`, `.google-ai`, `.gemini`, `.grok`
 - `.perplexity`, `.deepseek`, `.mistral`, `.copilot`
+- `.qwen`, `.meta-ai`
 - `.ai` - Applied to all AI platform buttons
 
 **Example: Change Claude button color:**
-`.ayudawp-share-buttons.brand .ayudawp-share-btn.claude {
-    background: #your-color !important;
-    border-color: #your-color !important;
+`.ayudawp-share-buttons {
+    --ayudawp-claude: #your-color;
 }`
 
 **Example: Change all AI buttons background:**
@@ -648,19 +721,14 @@ If you need to customize button colors or styles before a future design customiz
 
 **Example: Hide specific button:**
 `.ayudawp-share-btn.facebook {
-    display: none !important;
-}`
-
-**Example: Change button width:**
-`.ayudawp-share-btn {
-    width: 200px !important;
+    display: none;
 }`
 
 **Important notes:**
-- Use `!important` when overriding brand colors due to high specificity
+- Since v1.6.0, `!important` is no longer needed for most overrides
+- Use CSS custom properties to change brand colors cleanly
 - Test on both desktop and mobile viewports
-- Icons-only buttons have fixed 44px dimensions
-- Consider using browser developer tools to inspect elements
+- Icons-only buttons have fixed dimensions (44px default, 36px compact, 54px large)
 
 == Technical Details ==
 
@@ -673,7 +741,7 @@ If you need to customize button colors or styles before a future design customiz
 * Modular file structure for maximum efficiency
 * Selective loading of resources (CSS/JS only where buttons display)
 * No external dependencies
-* Optimized CSS and JavaScript
+* Optimized CSS with custom properties and minimal specificity
 * Lightweight SVG icons (under 1KB each)
 * Minimal database impact: analytics queries are cached (5 min) and compatible with persistent object cache (Redis, Memcached)
 * Smart responsive layouts
@@ -684,11 +752,12 @@ If you need to customize button colors or styles before a future design customiz
 * WordPress coding standards compliant
 * Hook-based architecture
 * Modular class structure in /includes folder
-* Extensible icon system
+* Extensible icon system using Simple Icons
 * Translation ready
 * Comprehensive shortcode API
 * SEO-friendly markup options
 * Post meta for individual exclusions
+* Centralized platform color definitions
 
 
 == Support ==

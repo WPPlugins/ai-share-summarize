@@ -85,19 +85,6 @@ class AyudaWP_AISS_Admin {
 				width: 16px;
 				height: 16px;
 			}
-			.ayudawp-seo-option {
-				background: #f9f9f9;
-				padding: 15px;
-				margin: 10px 0;
-				border-left: 4px solid #0073aa;
-				border-radius: 4px;
-			}
-			.ayudawp-seo-note {
-				border: 1px solid #0073aa;
-				padding: 12px;
-				border-radius: 4px;
-				margin-top: 15px;
-			}
 			.ayudawp-seo-integration {
 				background: #f9f9f9;
 				padding: 15px;
@@ -120,10 +107,36 @@ class AyudaWP_AISS_Admin {
 				font-style: italic;
 				margin-left: 15px;
 			}
+			.ayudawp-color-picker-row {
+				display: flex;
+				gap: 20px;
+				flex-wrap: wrap;
+				align-items: flex-start;
+				margin-top: 10px;
+			}
+			.ayudawp-color-picker-row label {
+				display: block;
+				margin-bottom: 5px;
+				font-weight: 500;
+			}
+			.ayudawp-sortable-placeholder {
+				background: #e8f0fe;
+				border: 2px dashed #4285f4;
+				border-radius: 3px;
+				height: 36px;
+				margin-bottom: 4px;
+			}
 		' );
 
 		// Determine active tab.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'analytics'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		// Settings tab: load color picker and sortable.
+		if ( 'settings' === $tab ) {
+			wp_enqueue_style( 'wp-color-picker' );
+			wp_enqueue_script( 'wp-color-picker' );
+			wp_enqueue_script( 'jquery-ui-sortable' );
+		}
 
 		// Admin scripts loaded on all tabs (settings + analytics).
 		$script_deps = array( 'jquery' );
@@ -198,11 +211,11 @@ class AyudaWP_AISS_Admin {
 	 */
 	public function ayudawp_add_settings_link( $links ) {
 		// Add Analytics link.
-		$analytics_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=settings' ) ) . '">' . esc_html__( 'Settings', 'ai-share-summarize' ) . '</a>';
+		$analytics_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=analytics' ) ) . '">' . esc_html__( 'Analytics', 'ai-share-summarize' ) . '</a>';
 		array_unshift( $links, $analytics_link );
 
 		// Add Settings link (appears first / leftmost).
-		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=analytics' ) ) . '">' . esc_html__( 'Analytics', 'ai-share-summarize' ) . '</a>';
+		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize' ) ) . '">' . esc_html__( 'Settings', 'ai-share-summarize' ) . '</a>';
 		array_unshift( $links, $settings_link );
 
 		return $links;
@@ -289,12 +302,15 @@ class AyudaWP_AISS_Admin {
 			'auto_insert_content_types'  => esc_html__( 'Automatic insertion by content type', 'ai-share-summarize' ),
 			'seo_integration'            => esc_html__( 'SEO Integration', 'ai-share-summarize' ),
 			'twitter_handle'             => esc_html__( 'X handle to mention', 'ai-share-summarize' ),
+			'mastodon_instance'          => esc_html__( 'Mastodon instance', 'ai-share-summarize' ),
 			'custom_text'                => esc_html__( 'Custom text in prompts', 'ai-share-summarize' ),
 			'title_text'                 => esc_html__( 'Title text before buttons', 'ai-share-summarize' ),
+			'section_titles'             => esc_html__( 'Section titles', 'ai-share-summarize' ),
 			'title_style'                => esc_html__( 'Title style', 'ai-share-summarize' ),
 			'button_order'               => esc_html__( 'Buttons order', 'ai-share-summarize' ),
 			'button_alignment'           => esc_html__( 'Button alignment', 'ai-share-summarize' ),
 			'button_colors'              => esc_html__( 'Button style', 'ai-share-summarize' ),
+			'button_size'                => esc_html__( 'Button size', 'ai-share-summarize' ),
 			'show_icons'                 => esc_html__( 'Show icons', 'ai-share-summarize' ),
 			'icon_style'                 => esc_html__( 'Icons only style', 'ai-share-summarize' ),
 			'seo_button_type'            => esc_html__( 'Button HTML Type', 'ai-share-summarize' ),
@@ -422,7 +438,7 @@ class AyudaWP_AISS_Admin {
 
 			echo '<label style="display: flex; align-items: center; gap: 8px;">
 					<input type="checkbox" name="ayudawp_aiss_options[enabled_buttons][]" value="' . esc_attr( $key ) . '" ' . esc_attr( $checked ) . '>
-					<span class="ayudawp-icon-preview">' . wp_kses( $icon_preview, array( 'svg' => array( 'width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'stroke' => array(), 'stroke-width' => array(), 'stroke-linecap' => array(), 'stroke-linejoin' => array(), 'class' => array() ), 'path' => array( 'd' => array() ), 'circle' => array( 'cx' => array(), 'cy' => array(), 'r' => array(), 'fill' => array(), 'stroke' => array() ), 'rect' => array( 'x' => array(), 'y' => array(), 'width' => array(), 'height' => array(), 'rx' => array(), 'ry' => array() ), 'polyline' => array( 'points' => array() ), 'span' => array( 'class' => array() ) ) ) . ' <span>' . esc_html( $label ) . '</span></span>
+					<span class="ayudawp-icon-preview">' . wp_kses( $icon_preview, array( 'svg' => array( 'width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'role' => array(), 'class' => array(), 'aria-hidden' => array() ), 'path' => array( 'd' => array(), 'fill' => array(), 'stroke' => array() ), 'circle' => array( 'cx' => array(), 'cy' => array(), 'r' => array(), 'fill' => array(), 'stroke' => array() ), 'rect' => array( 'x' => array(), 'y' => array(), 'width' => array(), 'height' => array(), 'rx' => array(), 'ry' => array() ), 'polyline' => array( 'points' => array() ), 'span' => array( 'class' => array() ) ) ) . ' <span>' . esc_html( $label ) . '</span></span>
 				  </label>';
 		}
 
@@ -638,6 +654,89 @@ class AyudaWP_AISS_Admin {
 					' . esc_html( $label ) . '
 				  </label>';
 		}
+
+		// Two-column sortable for custom internal order within each group (v1.6.0).
+		$custom_order_ai     = isset( $options['button_custom_order_ai'] ) ? $options['button_custom_order_ai'] : array();
+		$custom_order_social = isset( $options['button_custom_order_social'] ) ? $options['button_custom_order_social'] : array();
+		$enabled             = isset( $options['enabled_buttons'] ) ? $options['enabled_buttons'] : array();
+		$all_buttons         = ayudawp_aiss_get_available_buttons();
+		$social_keys         = ayudawp_aiss_get_social_buttons();
+		$ai_keys             = ayudawp_aiss_get_ai_buttons();
+
+		// Build sorted lists per group.
+		$sorted_ai     = self::ayudawp_build_sorted_list( $custom_order_ai, $enabled, $ai_keys, $all_buttons );
+		$sorted_social = self::ayudawp_build_sorted_list( $custom_order_social, $enabled, $social_keys, $all_buttons );
+
+		$svg_kses = array(
+			'svg'    => array( 'width' => array(), 'height' => array(), 'viewBox' => array(), 'fill' => array(), 'role' => array(), 'class' => array(), 'aria-hidden' => array() ),
+			'path'   => array( 'd' => array(), 'fill' => array(), 'stroke' => array() ),
+			'circle' => array( 'cx' => array(), 'cy' => array(), 'r' => array(), 'fill' => array() ),
+			'rect'   => array( 'x' => array(), 'y' => array(), 'width' => array(), 'height' => array(), 'rx' => array(), 'ry' => array() ),
+			'span'   => array( 'class' => array() ),
+		);
+
+		echo '<div id="ayudawp-sortable-wrapper" style="margin-top:12px;">';
+		echo '<p class="description" style="margin-bottom:8px;">' . esc_html__( 'Drag and drop to reorder within each group:', 'ai-share-summarize' ) . '</p>';
+		echo '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px;">';
+
+		// AI column.
+		echo '<div>';
+		echo '<strong style="display:block;margin-bottom:6px;">' . esc_html__( 'AI platforms', 'ai-share-summarize' ) . '</strong>';
+		echo '<ul class="ayudawp-sortable-list" id="ayudawp-sortable-ai" style="margin:0;padding:0;list-style:none;min-height:40px;">';
+		foreach ( $sorted_ai as $btn ) {
+			$icon = AyudaWP_AISS_Icons::ayudawp_get_icon( $btn, 14 );
+			echo '<li data-button="' . esc_attr( $btn ) . '" style="display:flex;align-items:center;gap:6px;padding:4px 8px;margin-bottom:3px;background:#f8f9fa;border:1px solid #ddd;border-radius:3px;cursor:grab;font-size:13px;">';
+			echo '<span class="dashicons dashicons-menu" style="color:#bbb;font-size:14px;width:14px;height:14px;line-height:14px;"></span>';
+			echo wp_kses( $icon, $svg_kses );
+			echo '<span>' . esc_html( $all_buttons[ $btn ] ) . '</span>';
+			echo '<input type="hidden" name="ayudawp_aiss_options[button_custom_order_ai][]" value="' . esc_attr( $btn ) . '">';
+			echo '</li>';
+		}
+		echo '</ul></div>';
+
+		// Social column.
+		echo '<div>';
+		echo '<strong style="display:block;margin-bottom:6px;">' . esc_html__( 'Social platforms', 'ai-share-summarize' ) . '</strong>';
+		echo '<ul class="ayudawp-sortable-list" id="ayudawp-sortable-social" style="margin:0;padding:0;list-style:none;min-height:40px;">';
+		foreach ( $sorted_social as $btn ) {
+			$icon = AyudaWP_AISS_Icons::ayudawp_get_icon( $btn, 14 );
+			echo '<li data-button="' . esc_attr( $btn ) . '" style="display:flex;align-items:center;gap:6px;padding:4px 8px;margin-bottom:3px;background:#f8f9fa;border:1px solid #ddd;border-radius:3px;cursor:grab;font-size:13px;">';
+			echo '<span class="dashicons dashicons-menu" style="color:#bbb;font-size:14px;width:14px;height:14px;line-height:14px;"></span>';
+			echo wp_kses( $icon, $svg_kses );
+			echo '<span>' . esc_html( $all_buttons[ $btn ] ) . '</span>';
+			echo '<input type="hidden" name="ayudawp_aiss_options[button_custom_order_social][]" value="' . esc_attr( $btn ) . '">';
+			echo '</li>';
+		}
+		echo '</ul></div>';
+
+		echo '</div>'; // grid.
+		echo '</div>'; // wrapper.
+	}
+
+	/**
+	 * Build a sorted button list from custom order + enabled buttons
+	 *
+	 * @param array $custom_order Saved custom order.
+	 * @param array $enabled      Currently enabled buttons.
+	 * @param array $group_keys   Keys belonging to this group (ai or social).
+	 * @param array $all_buttons  All available buttons.
+	 * @return array Sorted button keys.
+	 */
+	private static function ayudawp_build_sorted_list( $custom_order, $enabled, $group_keys, $all_buttons ) {
+		$sorted = array();
+		if ( ! empty( $custom_order ) ) {
+			foreach ( $custom_order as $btn ) {
+				if ( in_array( $btn, $enabled, true ) && in_array( $btn, $group_keys, true ) && isset( $all_buttons[ $btn ] ) ) {
+					$sorted[] = $btn;
+				}
+			}
+		}
+		foreach ( $enabled as $btn ) {
+			if ( ! in_array( $btn, $sorted, true ) && in_array( $btn, $group_keys, true ) && isset( $all_buttons[ $btn ] ) ) {
+				$sorted[] = $btn;
+			}
+		}
+		return $sorted;
 	}
 
 	/**
@@ -671,10 +770,11 @@ class AyudaWP_AISS_Admin {
 		$style   = isset( $options['button_colors'] ) ? $options['button_colors'] : 'brand';
 
 		$styles = array(
-			'default'    => esc_html__( 'Default colors', 'ai-share-summarize' ),
+			'minimal'    => esc_html__( 'Minimal (default)', 'ai-share-summarize' ),
 			'brand'      => esc_html__( 'Brand colors', 'ai-share-summarize' ),
-			'minimal'    => esc_html__( 'Minimal', 'ai-share-summarize' ),
+			'outline'    => esc_html__( 'Outline (brand borders)', 'ai-share-summarize' ),
 			'dark'       => esc_html__( 'For dark backgrounds', 'ai-share-summarize' ),
+			'custom'     => esc_html__( 'Custom colors', 'ai-share-summarize' ),
 			'icons-only' => esc_html__( 'Icons only', 'ai-share-summarize' ),
 		);
 
@@ -686,6 +786,21 @@ class AyudaWP_AISS_Admin {
 				  </label>';
 		}
 
+		// Custom color picker fields.
+		$custom_bg   = isset( $options['custom_color_bg'] ) ? $options['custom_color_bg'] : '#333333';
+		$custom_text = isset( $options['custom_color_text'] ) ? $options['custom_color_text'] : '#ffffff';
+		?>
+		<div class="ayudawp-color-picker-row" id="ayudawp-custom-colors" style="<?php echo 'custom' !== $style ? 'display:none;' : ''; ?>">
+			<div>
+				<label for="ayudawp_custom_bg"><?php esc_html_e( 'Background color:', 'ai-share-summarize' ); ?></label>
+				<input type="text" id="ayudawp_custom_bg" name="ayudawp_aiss_options[custom_color_bg]" value="<?php echo esc_attr( $custom_bg ); ?>" class="ayudawp-color-field" data-default-color="#333333">
+			</div>
+			<div>
+				<label for="ayudawp_custom_text"><?php esc_html_e( 'Text color:', 'ai-share-summarize' ); ?></label>
+				<input type="text" id="ayudawp_custom_text" name="ayudawp_aiss_options[custom_color_text]" value="<?php echo esc_attr( $custom_text ); ?>" class="ayudawp-color-field" data-default-color="#ffffff">
+			</div>
+		</div>
+		<?php
 		echo '<p class="description">' . esc_html__( 'Select the visual style for the buttons. Icons only style shows only icons without text.', 'ai-share-summarize' ) . '</p>';
 	}
 
@@ -736,44 +851,17 @@ class AyudaWP_AISS_Admin {
 		$options  = get_option( 'ayudawp_aiss_options' );
 		$seo_type = isset( $options['seo_button_type'] ) ? $options['seo_button_type'] : 'link';
 		?>
-		<div class="ayudawp-seo-option recommended">
-			<label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-				<input type="radio" name="ayudawp_aiss_options[seo_button_type]" value="link" <?php checked( $seo_type, 'link' ); ?>>
-				<strong><?php esc_html_e( 'Default <a> links with nofollow', 'ai-share-summarize' ); ?></strong>
-			</label>
-			<div style="margin-left: 25px;">
-				<p class="ayudawp-seo-pros">
-					+ <?php esc_html_e( 'Already includes "nofollow" attribute (does not pass PageRank)', 'ai-share-summarize' ); ?><br>
-					+ <?php esc_html_e( 'Better user experience (right-click, middle-click)', 'ai-share-summarize' ); ?><br>
-					+ <?php esc_html_e( 'Works without JavaScript in some cases', 'ai-share-summarize' ); ?><br>
-					+ <?php esc_html_e( 'Industry standard', 'ai-share-summarize' ); ?><br>
-					- <?php esc_html_e( 'Increase links count per page', 'ai-share-summarize' ); ?>
-				</p>
-			</div>
-		</div>
-
-		<div class="ayudawp-seo-option">
-			<label style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-				<input type="radio" name="ayudawp_aiss_options[seo_button_type]" value="button" <?php checked( $seo_type, 'button' ); ?>>
-				<strong><?php esc_html_e( 'SEO optimized <button> elements', 'ai-share-summarize' ); ?></strong>
-			</label>
-			<div style="margin-left: 25px;">
-				<p class="ayudawp-seo-pros">
-					+ <?php esc_html_e( 'Not considered links by search engines', 'ai-share-summarize' ); ?><br>
-					+ <?php esc_html_e( 'Semantically more correct for actions', 'ai-share-summarize' ); ?>
-				</p>
-				<p class="ayudawp-seo-cons">
-					- <?php esc_html_e( 'Users cannot copy link (right-click)', 'ai-share-summarize' ); ?><br>
-					- <?php esc_html_e( 'Middle mouse button click does not work', 'ai-share-summarize' ); ?><br>
-					- <?php esc_html_e( 'Requires JavaScript for all functionality', 'ai-share-summarize' ); ?>
-				</p>
-			</div>
-		</div>
-
-		<div class="ayudawp-seo-note">
-			<strong><?php esc_html_e( 'Note:', 'ai-share-summarize' ); ?></strong>
-			<?php esc_html_e( 'Default <a> links include the "nofollow" attribute, which means they do NOT pass PageRank to external sites. SEO impact of switching to buttons maybe minimal', 'ai-share-summarize' ); ?>
-		</div>
+		<label style="display: block; margin-bottom: 5px;">
+			<input type="radio" name="ayudawp_aiss_options[seo_button_type]" value="link" <?php checked( $seo_type, 'link' ); ?>>
+			<?php esc_html_e( 'Default <a> links with nofollow', 'ai-share-summarize' ); ?>
+		</label>
+		<label style="display: block; margin-bottom: 5px;">
+			<input type="radio" name="ayudawp_aiss_options[seo_button_type]" value="button" <?php checked( $seo_type, 'button' ); ?>>
+			<?php esc_html_e( 'SEO optimized <button> elements', 'ai-share-summarize' ); ?>
+		</label>
+		<p class="description" style="margin-top: 10px;">
+			<?php esc_html_e( 'Default links already include "nofollow", so they do not pass PageRank. Button elements are not counted as links by search engines but require JavaScript and lose right-click/middle-click functionality.', 'ai-share-summarize' ); ?>
+		</p>
 		<?php
 	}
 
@@ -826,6 +914,65 @@ class AyudaWP_AISS_Admin {
 		</div>
 
 		<?php
+	}
+
+	/**
+	 * Mastodon instance field (v1.6.0)
+	 */
+	public function ayudawp_mastodon_instance_callback() {
+		$options  = get_option( 'ayudawp_aiss_options' );
+		$value    = isset( $options['mastodon_instance'] ) ? $options['mastodon_instance'] : 'mastodon.social';
+		?>
+		<input type="text" name="ayudawp_aiss_options[mastodon_instance]" value="<?php echo esc_attr( $value ); ?>" class="regular-text" placeholder="mastodon.social">
+		<p class="description"><?php esc_html_e( 'Your Mastodon instance domain (without https://). Required for the Mastodon share button.', 'ai-share-summarize' ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Section titles field (v1.6.0)
+	 */
+	public function ayudawp_section_titles_callback() {
+		$options       = get_option( 'ayudawp_aiss_options' );
+		$ai_title      = isset( $options['ai_section_title'] ) ? $options['ai_section_title'] : '';
+		$social_title  = isset( $options['social_section_title'] ) ? $options['social_section_title'] : '';
+		?>
+		<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+			<div style="flex: 1; min-width: 200px;">
+				<label for="ayudawp_ai_section_title"><strong><?php esc_html_e( 'AI section title:', 'ai-share-summarize' ); ?></strong></label><br>
+				<input type="text" id="ayudawp_ai_section_title" name="ayudawp_aiss_options[ai_section_title]" value="<?php echo esc_attr( $ai_title ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. Summarize with AI', 'ai-share-summarize' ); ?>">
+			</div>
+			<div style="flex: 1; min-width: 200px;">
+				<label for="ayudawp_social_section_title"><strong><?php esc_html_e( 'Social section title:', 'ai-share-summarize' ); ?></strong></label><br>
+				<input type="text" id="ayudawp_social_section_title" name="ayudawp_aiss_options[social_section_title]" value="<?php echo esc_attr( $social_title ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. Share on social media', 'ai-share-summarize' ); ?>">
+			</div>
+		</div>
+		<p class="description"><?php esc_html_e( 'Optional. When set, each group gets its own heading and the general title above is hidden. Leave both empty to use only the general title. Does not apply to Mixed order.', 'ai-share-summarize' ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Button size field (v1.6.0)
+	 */
+	public function ayudawp_button_size_callback() {
+		$options = get_option( 'ayudawp_aiss_options' );
+		$size    = isset( $options['button_size'] ) ? $options['button_size'] : 'normal';
+
+		$sizes = array(
+			'compact' => esc_html__( 'Compact', 'ai-share-summarize' ),
+			'normal'  => esc_html__( 'Normal (default)', 'ai-share-summarize' ),
+			'large'   => esc_html__( 'Large', 'ai-share-summarize' ),
+			'fluid'   => esc_html__( 'Fluid (fill available width)', 'ai-share-summarize' ),
+		);
+
+		foreach ( $sizes as $key => $label ) {
+			$checked = ( $size === $key ) ? 'checked="checked"' : '';
+			echo '<label style="display: block; margin-bottom: 5px;">
+					<input type="radio" name="ayudawp_aiss_options[button_size]" value="' . esc_attr( $key ) . '" ' . esc_attr( $checked ) . '>
+					' . esc_html( $label ) . '
+				  </label>';
+		}
+
+		echo '<p class="description">' . esc_html__( 'Fluid mode makes buttons expand to fill the available space instead of using a fixed width.', 'ai-share-summarize' ) . '</p>';
 	}
 
 	/**

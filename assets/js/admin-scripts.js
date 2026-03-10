@@ -36,25 +36,30 @@
 
 	// Platform brand colors (from CSS)
 	var platformColors = {
-		'twitter':    '#1da1f2',
+		'twitter':    '#000000',
 		'linkedin':   '#0077b5',
 		'facebook':   '#1877f2',
-		'telegram':   '#0088cc',
+		'telegram':   '#26A5E4',
 		'whatsapp':   '#25d366',
 		'email':      '#6c757d',
-		'raindrop':   '#1e90ff',
-		'reddit':     '#ff4500',
-		'bluesky':    '#00a8e8',
-		'line':       '#00c300',
-		'claude':     '#ff6b35',
+		'raindrop':   '#0F66E3',
+		'reddit':     '#FF4500',
+		'bluesky':    '#0085FF',
+		'line':       '#00C300',
+		'mastodon':   '#6364FF',
+		'threads':    '#000000',
+		'pinterest':  '#BD081C',
+		'claude':     '#D97757',
 		'chatgpt':    '#10a37f',
 		'google_ai':  '#E84430',
-		'gemini':     '#8e44ad',
+		'gemini':     '#8E75B2',
 		'grok':       '#000000',
-		'perplexity': '#20b2aa',
-		'deepseek':   '#4a90e2',
-		'mistral':    '#ff7000',
-		'copilot':    '#5e5e5e'
+		'perplexity': '#20808D',
+		'deepseek':   '#4D6BFE',
+		'mistral':    '#F7D046',
+		'copilot':    '#6264A7',
+		'qwen':       '#615CED',
+		'meta_ai':    '#0081FB'
 	};
 
 	// Platform type classification: 'ai' or 'social'
@@ -69,6 +74,9 @@
 		'reddit':     'social',
 		'bluesky':    'social',
 		'line':       'social',
+		'mastodon':   'social',
+		'threads':    'social',
+		'pinterest':  'social',
 		'claude':     'ai',
 		'chatgpt':    'ai',
 		'google_ai':  'ai',
@@ -77,7 +85,9 @@
 		'perplexity': 'ai',
 		'deepseek':   'ai',
 		'mistral':    'ai',
-		'copilot':    'ai'
+		'copilot':    'ai',
+		'qwen':       'ai',
+		'meta_ai':    'ai'
 	};
 
 	// Platform display names
@@ -92,6 +102,9 @@
 		'reddit':     'Reddit',
 		'bluesky':    'Bluesky',
 		'line':       'LINE',
+		'mastodon':   'Mastodon',
+		'threads':    'Threads',
+		'pinterest':  'Pinterest',
 		'claude':     'Claude',
 		'chatgpt':    'ChatGPT',
 		'google_ai':  'Google AI',
@@ -100,13 +113,40 @@
 		'perplexity': 'Perplexity',
 		'deepseek':   'DeepSeek',
 		'mistral':    'Mistral',
-		'copilot':    'Copilot'
+		'copilot':    'Copilot',
+		'qwen':       'Qwen',
+		'meta_ai':    'Meta AI'
 	};
 
 	/**
 	 * Initialize on document ready
 	 */
 	$(document).ready(function() {
+
+		// Initialize color picker fields (v1.6.0).
+		if ($.fn.wpColorPicker) {
+			$('.ayudawp-color-field').wpColorPicker();
+		}
+
+		// Toggle custom colors visibility when style changes (v1.6.0).
+		$('input[name="ayudawp_aiss_options[button_colors]"]').on('change', function() {
+			if ($(this).val() === 'custom') {
+				$('#ayudawp-custom-colors').show();
+			} else {
+				$('#ayudawp-custom-colors').hide();
+			}
+		});
+
+		// Init jQuery UI Sortable for both group lists (v1.6.0).
+		if ($.fn.sortable) {
+			$('.ayudawp-sortable-list').sortable({
+				axis: 'y',
+				cursor: 'grabbing',
+				handle: '.dashicons-menu',
+				placeholder: 'ayudawp-sortable-placeholder',
+				opacity: 0.7
+			});
+		}
 
 		// Delete all analytics data handler (settings tab).
 		$('#ayudawp-aiss-delete-all-data').on('click', function() {

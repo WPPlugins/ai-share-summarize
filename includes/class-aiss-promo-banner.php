@@ -163,9 +163,9 @@ class AyudaWP_AISS_Promo_Banner {
 			),
 			'scheduled-posts-showcase' => array(
             'icon'        => 'dashicons-clock',
-            'title'       => __( 'Show visitors what is coming up next', 'textdomain' ),
-            'description' => __( 'Display your scheduled and future posts on the frontend to gain and retain visits.', 'textdomain' ),
-            'button'      => __( 'Install Scheduled Posts Showcase', 'textdomain' ),
+            'title'       => __( 'Show visitors what is coming up next', 'ai-share-summarize' ),
+            'description' => __( 'Display your scheduled and future posts on the frontend to gain and retain visits.', 'ai-share-summarize' ),
+            'button'      => __( 'Install Scheduled Posts Showcase', 'ai-share-summarize' ),
         	),
 			'lightbox-images-for-divi'         => array(
 				'icon'        => 'dashicons-format-gallery',

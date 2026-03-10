@@ -10,7 +10,7 @@ jQuery(document).ready(function($) {
      * Platforms that require copy-to-clipboard behavior
      * These platforms don't support direct URL parameters for prompts
      */
-    var copyPromptPlatforms = ['gemini', 'deepseek', 'copilot'];
+    var copyPromptPlatforms = ['gemini', 'deepseek', 'copilot', 'qwen', 'meta_ai'];
 
     /**
      * Platform base URLs for copy-to-clipboard platforms
@@ -18,7 +18,9 @@ jQuery(document).ready(function($) {
     var platformBaseUrls = {
         'gemini': 'https://gemini.google.com/app',
         'deepseek': 'https://chat.deepseek.com/',
-        'copilot': 'https://copilot.microsoft.com/'
+        'copilot': 'https://copilot.microsoft.com/',
+        'qwen': 'https://chat.qwen.ai/',
+        'meta_ai': 'https://www.meta.ai/'
     };
 
     /**
@@ -42,6 +44,10 @@ jQuery(document).ready(function($) {
                     platformName = 'DeepSeek';
                 } else if (platform === 'copilot') {
                     platformName = 'Copilot';
+                } else if (platform === 'qwen') {
+                    platformName = 'Qwen';
+                } else if (platform === 'meta_ai' || platform === 'meta-ai') {
+                    platformName = 'Meta AI';
                 }
 
                 if (isIconsOnly) {
@@ -94,8 +100,9 @@ jQuery(document).ready(function($) {
         if (!platform) {
             var classes = $button.attr('class').split(' ');
             var platforms = ['twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop',
-                           'reddit', 'bluesky', 'line', 'claude', 'chatgpt', 'google-ai', 'gemini',
-                           'grok', 'perplexity', 'deepseek', 'mistral', 'copilot'];
+                           'reddit', 'bluesky', 'line', 'mastodon', 'threads', 'pinterest',
+                           'claude', 'chatgpt', 'google-ai', 'gemini',
+                           'grok', 'perplexity', 'deepseek', 'mistral', 'copilot', 'qwen', 'meta-ai'];
             for (var i = 0; i < platforms.length; i++) {
                 if (classes.indexOf(platforms[i]) !== -1) {
                     platform = platforms[i];

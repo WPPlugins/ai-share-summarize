@@ -2,8 +2,8 @@
 /**
  * Plugin Name: AI Share & Summarize
  * Plugin URI: https://servicios.ayudawp.com/
- * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot).
- * Version: 1.5.5
+ * Description: Share on social media and also generate summaries with citations from the top AIs (Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot, Qwen, Meta AI).
+ * Version: 1.6.0
  * Author: Fernando Tellado
  * Author URI: https://ayudawp.com/
  * Text Domain: ai-share-summarize
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define plugin constants.
-define( 'AYUDAWP_AISS_VERSION', '1.5.5' );
+define( 'AYUDAWP_AISS_VERSION', '1.6.0' );
 define( 'AYUDAWP_AISS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AYUDAWP_AISS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AYUDAWP_AISS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -162,10 +162,35 @@ class AyudaWP_AI_Share_Summarize {
 			}
 		}
 
-		// Migration for v1.6.0: Add data_retention option.
+		// Migration for v1.6.0: Add new options, merge default/minimal styles.
 		if ( version_compare( $from_version, '1.6.0', '<' ) ) {
+			// Merge old 'default' style into 'minimal'.
+			if ( isset( $options['button_colors'] ) && 'default' === $options['button_colors'] ) {
+				$options['button_colors'] = 'minimal';
+			}
 			if ( ! isset( $options['data_retention'] ) ) {
 				$options['data_retention'] = 'forever';
+			}
+			if ( ! isset( $options['button_size'] ) ) {
+				$options['button_size'] = 'normal';
+			}
+			if ( ! isset( $options['ai_section_title'] ) ) {
+				$options['ai_section_title'] = '';
+			}
+			if ( ! isset( $options['social_section_title'] ) ) {
+				$options['social_section_title'] = '';
+			}
+			if ( ! isset( $options['mastodon_instance'] ) ) {
+				$options['mastodon_instance'] = 'mastodon.social';
+			}
+			if ( ! isset( $options['custom_color_bg'] ) ) {
+				$options['custom_color_bg'] = '#333333';
+			}
+			if ( ! isset( $options['custom_color_text'] ) ) {
+				$options['custom_color_text'] = '#ffffff';
+			}
+			if ( ! isset( $options['button_custom_order'] ) ) {
+				$options['button_custom_order'] = array();
 			}
 		}
 
@@ -183,18 +208,25 @@ class AyudaWP_AI_Share_Summarize {
 			'auto_insert_position'       => 'after_content',
 			'auto_insert_content_types'  => array( 'post' ),
 			'twitter_handle'             => '',
+			'mastodon_instance'          => 'mastodon.social',
 			'custom_text'                => '',
 			'title_text'                 => __( 'Social Share or Summarize with AI', 'ai-share-summarize' ),
 			'title_style'                => 'span',
+			'ai_section_title'           => '',
+			'social_section_title'       => '',
 			'button_order'               => 'ayudawp_ai_first',
 			'button_alignment'           => 'left',
-			'button_colors'              => 'brand',
+			'button_colors'              => 'minimal',
+			'button_size'                => 'normal',
+			'custom_color_bg'            => '#333333',
+			'custom_color_text'          => '#ffffff',
 			'show_icons'                 => false,
 			'icon_style'                 => 'circular',
 			'delete_data_on_uninstall'   => false,
 			'data_retention'             => 'forever',
 			'seo_button_type'            => 'link',
 			'exclude_noindex'            => true,
+			'button_custom_order'        => array(),
 		);
 
 		add_option( 'ayudawp_aiss_options', $default_options );
