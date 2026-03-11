@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -401,6 +401,11 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
+= 1.6.1 =
+* Fixed: Settings link in plugins screen now correctly points to the Settings tab instead of the default Analytics tab
+* Fixed: Mastodon instance field now uses placeholder instead of a pre-filled default value
+* Fixed: Global title field now uses placeholder instead of a pre-filled default value, consistent with section title fields
+
 = 1.6.0 =
 * Added: Mastodon support with configurable instance field for federated sharing
 * Added: Threads (Meta) social sharing button
@@ -561,6 +566,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+Minor fixes: Settings link now points to the correct tab, Mastodon instance and global title fields now use proper placeholders.
 
 = 1.6.0 =
 Visual overhaul! Official brand icons, 5 new platforms (Mastodon, Threads, Pinterest, Qwen, Meta AI), outline style, color picker, drag & drop ordering, 4 button sizes, section titles, and CSS refactoring. Default/Minimal merged. X updated to black. Backward compatible.

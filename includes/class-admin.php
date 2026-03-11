@@ -215,7 +215,7 @@ class AyudaWP_AISS_Admin {
 		array_unshift( $links, $analytics_link );
 
 		// Add Settings link (appears first / leftmost).
-		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize' ) ) . '">' . esc_html__( 'Settings', 'ai-share-summarize' ) . '</a>';
+		$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=settings' ) ) . '">' . esc_html__( 'Settings', 'ai-share-summarize' ) . '</a>';
 		array_unshift( $links, $settings_link );
 
 		return $links;
@@ -601,9 +601,9 @@ class AyudaWP_AISS_Admin {
 	 */
 	public function ayudawp_title_text_callback() {
 		$options = get_option( 'ayudawp_aiss_options' );
-		$value   = isset( $options['title_text'] ) ? $options['title_text'] : __( 'Social Share or Summarize with AI', 'ai-share-summarize' );
+		$value   = isset( $options['title_text'] ) ? $options['title_text'] : '';
 		?>
-		<input type="text" name="ayudawp_aiss_options[title_text]" value="<?php echo esc_attr( $value ); ?>" class="large-text">
+		<input type="text" name="ayudawp_aiss_options[title_text]" value="<?php echo esc_attr( $value ); ?>" class="large-text" placeholder="<?php esc_attr_e( 'e.g. Social Share or Summarize with AI', 'ai-share-summarize' ); ?>">
 		<p class="description"><?php esc_html_e( 'Text to display before the buttons. Leave empty to hide the title completely.', 'ai-share-summarize' ); ?></p>
 		<?php
 	}
@@ -921,7 +921,7 @@ class AyudaWP_AISS_Admin {
 	 */
 	public function ayudawp_mastodon_instance_callback() {
 		$options  = get_option( 'ayudawp_aiss_options' );
-		$value    = isset( $options['mastodon_instance'] ) ? $options['mastodon_instance'] : 'mastodon.social';
+		$value    = isset( $options['mastodon_instance'] ) ? $options['mastodon_instance'] : '';
 		?>
 		<input type="text" name="ayudawp_aiss_options[mastodon_instance]" value="<?php echo esc_attr( $value ); ?>" class="regular-text" placeholder="mastodon.social">
 		<p class="description"><?php esc_html_e( 'Your Mastodon instance domain (without https://). Required for the Mastodon share button.', 'ai-share-summarize' ); ?></p>
