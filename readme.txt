@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.6.2
+Stable tag: 1.7.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,7 +23,8 @@ Share on social media and generate summaries with citations from leading AIs (Cl
 * **Section titles**: Optional separate headings for AI and Social button groups
 * **Individual exclusion**: Hide buttons on specific posts or pages using a simple meta box
 * **Click analytics dashboard**: Track button clicks by platform and content with timeline charts
-* **CSV export**: Download your analytics data as a CSV file for analysis in Excel or Google Sheets
+* **Period comparison**: Compare analytics with previous period, same period last year, or custom dates
+* **CSV export**: Download analytics data or timeline summaries as CSV files for analysis in Excel or Google Sheets
 * **Dashboard widget**: Quick stats overview with 7-day sparkline directly on the WordPress dashboard
 * **[VigIA](https://wordpress.org/plugins/vigia/) integration**: Cross-reference click data with AI crawler visits when VigIA plugin is active
 * **SEO plugin integration**: Automatically exclude noindex content (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework)
@@ -101,11 +102,14 @@ This plugin helps you:
 * **Click tracking**: Every button click is recorded with platform, post, and date
 * **Timeline chart**: Visualize total clicks over time with a daily breakdown
 * **Per-platform timeline**: See each platform's performance in the same chart with brand colors and interactive legend
-* **Platform breakdown table**: Ranked list of platforms by total clicks with percentage share
-* **Content performance table**: Ranked list of posts and pages by total clicks with direct links
+* **Period comparison**: Compare current data with the previous period, same period last year, or a custom date range
+* **Comparison indicators**: Stat cards show percentage change with color-coded arrows when comparison is active
+* **Comparison chart**: Timeline switches to total view with a dashed overlay line and a detailed two-column tooltip
+* **Platform breakdown table**: Ranked list of platforms by total clicks with paginated navigation
+* **Content performance table**: Ranked list of posts and pages by total clicks with direct links and paginated navigation
 * **Platform type badges**: Visual distinction between Social and AI platforms in all tables
 * **Date range filters**: Filter data by 7, 15, 30, 90, 180, 365 days or a custom date range
-* **CSV export**: Download the full filtered dataset as a CSV file ready for Excel or Google Sheets
+* **CSV export dropdown**: Export the full dataset (current period) or a daily timeline summary, with comparison columns when active
 * **Dashboard widget**: 7-day sparkline chart and top platforms summary on the WordPress admin homepage
 * **VigIA integration**: When VigIA plugin is active, cross-reference your share clicks with AI crawler visits
 * **Cached queries**: Analytics queries are cached for 5 minutes and compatible with Redis and Memcached
@@ -210,11 +214,11 @@ Yes, AI Share & Summarize is 100% free with all features included, including sup
 
 = How does the analytics dashboard work? =
 
-The analytics dashboard tracks every button click on your site, showing you which platforms are most popular and which content gets the most engagement. You can filter by date range (7 to 365 days or custom dates), view data in timeline charts, platform tables, and content performance tables, and download everything as a CSV file. A dashboard widget provides a quick 7-day summary right on your WordPress admin homepage.
+The analytics dashboard tracks every button click on your site, showing you which platforms are most popular and which content gets the most engagement. You can filter by date range (7 to 365 days or custom dates), compare with a previous period, the same period last year, or custom dates, and view data in timeline charts, platform tables, and content performance tables. Stat cards show percentage changes when comparison is active. You can download data as CSV files from the export dropdown. A dashboard widget provides a quick 7-day summary right on your WordPress admin homepage.
 
 = How do I export analytics data? =
 
-In the Analytics tab, use the date filter to select the period you want, then click the "Export CSV" button. The file downloads immediately to your computer and can be opened directly in Excel, Google Sheets, or any spreadsheet application. The export includes date, platform, platform type (Social or AI), post title, post URL, and click count for each row.
+In the Analytics tab, use the date filter to select the period you want, then click the "Export CSV" button to open the export menu. Choose "Current period" for a full breakdown (date, platform, type, post title, URL, clicks) or "Timeline summary" for a daily totals export. When period comparison is active, the timeline export automatically includes comparison columns (date, clicks, comparison date, comparison clicks, difference, change percentage). Files download immediately and can be opened in Excel, Google Sheets, or any spreadsheet application.
 
 = What is VigIA and how does the integration work? =
 
@@ -397,9 +401,25 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 5. Meta box for individual exclusion
 6. SEO integration setting with detected SEO plugin
 7. Analytics dashboard with timeline chart and platform breakdown
-8. Dashboard widget with sparkline and top platforms
+8. Period comparison with timeline overlay and stat card indicators
+9. Dashboard widget with sparkline and top platforms
 
 == Changelog ==
+
+= 1.7.0 =
+* Added: Period comparison for analytics — compare with previous period, same period last year, or a custom date range
+* Added: Comparison indicators on stat cards showing percentage change with color-coded arrows
+* Added: Timeline chart automatically switches to total view with dashed comparison line when comparison is active
+* Added: Two-column HTML tooltip on comparison chart showing both periods with change percentage and difference
+* Added: Export CSV dropdown with two options: "Current period" (full data) and "Timeline summary" (daily breakdown)
+* Added: Timeline export includes comparison columns automatically when comparison is active
+* Added: Client-side paginated navigation with arrow buttons replacing "Load more" on both analytics tables
+* Added: Top and bottom paginators on platforms and content tables, synced and only visible when more than 10 rows
+* Added: Dashicon before plugin name on analytics and settings page titles
+* Added: REST API endpoints: stats/compare, timeline/compare, export/timeline
+* Added: Database method for zero-filled timeline data (used for comparison alignment by index)
+* Fixed: Platform type labels (AI/Social) in the top platforms table are now translatable
+* Improved: Tables load all results in a single request for faster client-side pagination
 
 = 1.6.2 =
 * Fix: Prevent button text wrapping on themes with larger font sizes or narrower button widths
@@ -569,6 +589,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Analytics upgrade! Period comparison (previous, last year, custom), comparison indicators on stat cards, timeline overlay chart with detailed tooltip, export dropdown with timeline summary, paginated tables replacing Load more. Fully backward compatible.
 
 = 1.6.2 =
 Minor CSS change in buttons.

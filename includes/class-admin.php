@@ -187,6 +187,16 @@ class AyudaWP_AISS_Admin {
 				'deleting'         => __( 'Deleting...', 'ai-share-summarize' ),
 				'deleteSuccess'    => __( 'All analytics data has been deleted.', 'ai-share-summarize' ),
 				'deleteError'      => __( 'Error deleting data. Please try again.', 'ai-share-summarize' ),
+				/* Translatable type labels for platforms table (v1.7.0) */
+				'typeAI'           => __( 'AI', 'ai-share-summarize' ),
+				'typeSocial'       => __( 'Social', 'ai-share-summarize' ),
+				/* Comparison and export strings (v1.7.0) */
+				'previousPeriod'   => __( 'Previous period', 'ai-share-summarize' ),
+				'currentPeriod'    => __( 'Current period', 'ai-share-summarize' ),
+				'exportError'      => __( 'Export failed. Please try again.', 'ai-share-summarize' ),
+				/* translators: %1$s = range start, %2$s = range end, %3$s = total */
+				'pagerRange'       => __( '%1$s–%2$s of %3$s', 'ai-share-summarize' ),
+				'vs'               => __( 'vs', 'ai-share-summarize' ),
 			),
 		) );
 
@@ -342,7 +352,7 @@ class AyudaWP_AISS_Admin {
 		}
 		?>
 		<div class="wrap aiss-wrap">
-			<h1><?php echo esc_html( $page_title ); ?></h1>
+			<h1><span class="dashicons dashicons-format-status aiss-page-icon"></span> <?php echo esc_html( $page_title ); ?></h1>
 
 			<nav class="nav-tab-wrapper">
 			<a href="<?php echo esc_url( $page_url ); ?>" class="nav-tab <?php echo 'analytics' === $active_tab ? 'nav-tab-active' : ''; ?>">

@@ -43,7 +43,7 @@ class AyudaWP_AISS_Analytics_Page {
 			</div>
 		<?php endif; ?>
 
-		<!-- Date range selector -->
+		<!-- Date range selector with comparison controls and export dropdown -->
 		<div class="aiss-date-filter">
 			<div class="aiss-date-filter-left">
 				<label for="aiss-date-range"><?php echo esc_html__( 'Period:', 'ai-share-summarize' ); ?></label>
@@ -66,24 +66,59 @@ class AyudaWP_AISS_Analytics_Page {
 					<input type="date" id="aiss-date-to" title="<?php echo esc_attr__( 'To', 'ai-share-summarize' ); ?>">
 					<button type="button" id="aiss-apply-custom-dates" class="button button-small"><?php echo esc_html__( 'Apply', 'ai-share-summarize' ); ?></button>
 				</span>
+
+				<?php // Comparison controls (v1.7.0). ?>
+				<label for="aiss-compare-toggle" class="aiss-compare-label">
+					<input type="checkbox" id="aiss-compare-toggle">
+					<?php echo esc_html__( 'Compare with:', 'ai-share-summarize' ); ?>
+				</label>
+				<select id="aiss-compare-range" disabled>
+					<option value="previous"><?php echo esc_html__( 'Previous period', 'ai-share-summarize' ); ?></option>
+					<option value="year"><?php echo esc_html__( 'Same period last year', 'ai-share-summarize' ); ?></option>
+					<option value="custom"><?php echo esc_html__( 'Custom range', 'ai-share-summarize' ); ?></option>
+				</select>
+
+				<span id="aiss-compare-custom-dates" class="aiss-custom-dates" style="display: none;">
+					<input type="date" id="aiss-compare-date-from"
+						   title="<?php echo esc_attr__( 'From', 'ai-share-summarize' ); ?>">
+					<span class="aiss-date-separator">&mdash;</span>
+					<input type="date" id="aiss-compare-date-to"
+						   title="<?php echo esc_attr__( 'To', 'ai-share-summarize' ); ?>">
+					<button type="button" id="aiss-apply-compare-dates"
+							class="button button-small">
+						<?php echo esc_html__( 'Apply', 'ai-share-summarize' ); ?>
+					</button>
+				</span>
 			</div>
 
-			<?php // Export CSV button - handled by admin-scripts.js (aissExportCsv). ?>
+			<?php // Export CSV dropdown (v1.7.0, replaces single button). ?>
 			<div class="aiss-date-filter-right">
-				<button type="button" id="aiss-export-csv" class="button aiss-export-btn">
-					<span class="dashicons dashicons-download"></span>
-					<?php echo esc_html__( 'Export CSV', 'ai-share-summarize' ); ?>
-				</button>
+				<div class="aiss-export-dropdown">
+					<button type="button" id="aiss-export-csv" class="button aiss-export-btn">
+						<span class="dashicons dashicons-download"></span>
+						<?php echo esc_html__( 'Export CSV', 'ai-share-summarize' ); ?>
+						<span class="dashicons dashicons-arrow-down-alt2"></span>
+					</button>
+					<div class="aiss-export-menu" id="aiss-export-menu">
+						<button type="button" class="aiss-export-option" data-export="current">
+							<?php echo esc_html__( 'Current period', 'ai-share-summarize' ); ?>
+						</button>
+						<button type="button" class="aiss-export-option" data-export="timeline">
+							<?php echo esc_html__( 'Timeline summary', 'ai-share-summarize' ); ?>
+						</button>
+					</div>
+				</div>
 			</div>
 		</div>
 
-		<!-- Stats cards -->
+		<!-- Stats cards with comparison indicators -->
 		<div class="aiss-stats-grid">
 			<div class="aiss-stat-card">
 				<span class="aiss-stat-icon dashicons dashicons-share"></span>
 				<div class="aiss-stat-content">
 					<span class="aiss-stat-value" id="aiss-total-clicks"><?php echo esc_html( number_format_i18n( $stats['total_clicks'] ) ); ?></span>
 					<span class="aiss-stat-label"><?php echo esc_html__( 'Total clicks', 'ai-share-summarize' ); ?></span>
+					<span class="aiss-stat-compare" id="aiss-total-clicks-compare"></span>
 				</div>
 			</div>
 			<div class="aiss-stat-card">
@@ -91,6 +126,7 @@ class AyudaWP_AISS_Analytics_Page {
 				<div class="aiss-stat-content">
 					<span class="aiss-stat-value" id="aiss-unique-platforms"><?php echo esc_html( number_format_i18n( $stats['unique_platforms'] ) ); ?></span>
 					<span class="aiss-stat-label"><?php echo esc_html__( 'Platforms used', 'ai-share-summarize' ); ?></span>
+					<span class="aiss-stat-compare" id="aiss-unique-platforms-compare"></span>
 				</div>
 			</div>
 			<div class="aiss-stat-card">
@@ -98,6 +134,7 @@ class AyudaWP_AISS_Analytics_Page {
 				<div class="aiss-stat-content">
 					<span class="aiss-stat-value" id="aiss-unique-posts"><?php echo esc_html( number_format_i18n( $stats['unique_posts'] ) ); ?></span>
 					<span class="aiss-stat-label"><?php echo esc_html__( 'Pages shared', 'ai-share-summarize' ); ?></span>
+					<span class="aiss-stat-compare" id="aiss-unique-posts-compare"></span>
 				</div>
 			</div>
 		</div>
@@ -115,12 +152,15 @@ class AyudaWP_AISS_Analytics_Page {
 
 		<!-- Data tables row -->
 		<div class="aiss-tables-row">
-			<!-- Top platforms table -->
+			<!-- Top platforms table with paginators -->
 			<div class="aiss-table-container">
-				<h3>
-					<?php echo esc_html__( 'Top Platforms', 'ai-share-summarize' ); ?>
-					<span class="aiss-period-indicator" id="aiss-platforms-period"></span>
-				</h3>
+				<div class="aiss-table-header">
+					<h3>
+						<?php echo esc_html__( 'Top Platforms', 'ai-share-summarize' ); ?>
+						<span class="aiss-period-indicator" id="aiss-platforms-period"></span>
+					</h3>
+					<div class="aiss-pager" id="aiss-platforms-pager"></div>
+				</div>
 				<table class="wp-list-table widefat fixed striped" id="aiss-platforms-table">
 					<thead>
 						<tr>
@@ -130,23 +170,25 @@ class AyudaWP_AISS_Analytics_Page {
 						</tr>
 					</thead>
 					<tbody>
-						<tr>
+						<tr class="aiss-no-data">
 							<td colspan="3" class="aiss-loading"><?php echo esc_html__( 'Loading...', 'ai-share-summarize' ); ?></td>
 						</tr>
 					</tbody>
 				</table>
-				<div class="aiss-table-pagination" id="aiss-platforms-pagination">
-					<button type="button" id="aiss-platforms-load-more" class="button"><?php echo esc_html__( 'Load more', 'ai-share-summarize' ); ?></button>
-					<span id="aiss-platforms-count" class="aiss-pagination-count"></span>
+				<div class="aiss-pager-bottom-wrap">
+					<div class="aiss-pager" id="aiss-platforms-pager-bottom"></div>
 				</div>
 			</div>
 
-			<!-- Top content table -->
+			<!-- Top content table with paginators -->
 			<div class="aiss-table-container">
-				<h3>
-					<?php echo esc_html__( 'Top Content', 'ai-share-summarize' ); ?>
-					<span class="aiss-period-indicator" id="aiss-content-period"></span>
-				</h3>
+				<div class="aiss-table-header">
+					<h3>
+						<?php echo esc_html__( 'Top Content', 'ai-share-summarize' ); ?>
+						<span class="aiss-period-indicator" id="aiss-content-period"></span>
+					</h3>
+					<div class="aiss-pager" id="aiss-content-pager"></div>
+				</div>
 				<table class="wp-list-table widefat fixed striped" id="aiss-content-table">
 					<thead>
 						<tr>
@@ -159,14 +201,13 @@ class AyudaWP_AISS_Analytics_Page {
 						</tr>
 					</thead>
 					<tbody>
-						<tr>
+						<tr class="aiss-no-data">
 							<td colspan="<?php echo class_exists( 'VigIA_Database' ) ? '4' : '3'; ?>" class="aiss-loading"><?php echo esc_html__( 'Loading...', 'ai-share-summarize' ); ?></td>
 						</tr>
 					</tbody>
 				</table>
-				<div class="aiss-table-pagination" id="aiss-content-pagination">
-					<button type="button" id="aiss-content-load-more" class="button"><?php echo esc_html__( 'Load more', 'ai-share-summarize' ); ?></button>
-					<span id="aiss-content-count" class="aiss-pagination-count"></span>
+				<div class="aiss-pager-bottom-wrap">
+					<div class="aiss-pager" id="aiss-content-pager-bottom"></div>
 				</div>
 			</div>
 		</div>

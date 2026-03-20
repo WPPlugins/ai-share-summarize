@@ -200,6 +200,51 @@ class AyudaWP_AISS_Database {
 	}
 
 	/**
+	 * Get clicks over time with zero-filled dates
+	 *
+	 * Returns one entry per day in the range, filling missing dates with 0.
+	 * Used for comparison alignment where both datasets must have
+	 * the same number of entries (one per day).
+	 *
+	 * @since 1.7.0
+	 * @param string $start_date Start date (Y-m-d).
+	 * @param string $end_date   End date (Y-m-d).
+	 * @return array Array of rows with date, click_count (every day in range).
+	 */
+	public static function ayudawp_get_clicks_over_time_filled( $start_date, $end_date ) {
+		$cache_key = 'clicks_time_filled_' . md5( $start_date . $end_date );
+		$cached    = wp_cache_get( $cache_key, self::CACHE_GROUP );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		// Get raw data and index by date.
+		$raw     = self::ayudawp_get_clicks_over_time( $start_date, $end_date );
+		$indexed = array();
+		foreach ( $raw as $row ) {
+			$indexed[ $row['date'] ] = (int) $row['click_count'];
+		}
+
+		// Fill every date in the range.
+		$result  = array();
+		$current = new DateTime( $start_date );
+		$end_dt  = new DateTime( $end_date );
+
+		while ( $current <= $end_dt ) {
+			$date_str = $current->format( 'Y-m-d' );
+			$result[] = array(
+				'date'        => $date_str,
+				'click_count' => isset( $indexed[ $date_str ] ) ? $indexed[ $date_str ] : 0,
+			);
+			$current->modify( '+1 day' );
+		}
+
+		wp_cache_set( $cache_key, $result, self::CACHE_GROUP, self::CACHE_TTL );
+
+		return $result;
+	}
+
+	/**
 	 * Get clicks grouped by date and platform (for chart breakdown)
 	 *
 	 * @param string $start_date Start date (Y-m-d).

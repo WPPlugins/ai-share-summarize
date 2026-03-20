@@ -31,6 +31,16 @@
 	border-bottom-color: #fff;
 }
 
+/* Page title icon (v1.7.0) */
+.aiss-page-icon {
+	font-size: 28px;
+	width: 28px;
+	height: 28px;
+	color: var(--aiss-brand);
+	vertical-align: middle;
+	margin-right: 2px;
+}
+
 /* Date filter */
 .aiss-date-filter {
 	display: flex;
@@ -70,22 +80,46 @@
 	color: #646970;
 }
 
+/* Comparison controls (v1.7.0) */
+.aiss-compare-label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin-left: 15px;
+	padding-left: 15px;
+	border-left: 1px solid #c3c4c7;
+	font-weight: normal !important;
+}
+
+.aiss-compare-label input[type="checkbox"] {
+	margin: 0;
+}
+
+#aiss-compare-range:disabled {
+	opacity: 0.5;
+}
+
 /* Export CSV button */
 .aiss-date-filter-right {
 	display: flex;
 	align-items: center;
 }
 
+/* Export dropdown (v1.7.0) */
+.aiss-export-dropdown {
+	position: relative;
+	display: inline-block;
+}
+
 /* Export button: inline-flex for icon + text alignment */
 .aiss-export-btn {
 	display: inline-flex !important;
 	align-items: center !important;
-	gap: 6px;
+	gap: 5px;
 	line-height: 1 !important;
 }
 
 .aiss-export-btn .dashicons {
-	/* line-height must equal height for Dashicons glyph to render correctly */
 	font-size: 16px;
 	width: 16px;
 	height: 16px;
@@ -93,6 +127,49 @@
 	flex-shrink: 0;
 	position: static;
 	top: auto;
+}
+
+.aiss-export-btn .dashicons-arrow-down-alt2 {
+	margin-left: 2px;
+}
+
+.aiss-export-menu {
+	display: none;
+	position: absolute;
+	top: 100%;
+	right: 0;
+	margin-top: 4px;
+	min-width: 180px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+	z-index: 100;
+}
+
+.aiss-export-menu.open {
+	display: block;
+}
+
+.aiss-export-option {
+	display: block;
+	width: 100%;
+	padding: 10px 15px;
+	border: none;
+	background: none;
+	text-align: left;
+	cursor: pointer;
+	font-size: 13px;
+	color: #1d2327;
+	transition: background-color 0.15s;
+}
+
+.aiss-export-option:hover:not(:disabled) {
+	background-color: #f0f0f1;
+}
+
+.aiss-export-option:not(:last-child) {
+	border-bottom: 1px solid #f0f0f1;
 }
 
 /* Stats grid */
@@ -161,6 +238,28 @@
 	line-height: 1.2;
 }
 
+/* Stat card comparison indicators (v1.7.0) */
+.aiss-stat-compare {
+	font-size: 12px;
+	margin-top: 4px;
+	display: none;
+}
+
+.aiss-stat-compare.positive {
+	color: #00a32a;
+	display: block;
+}
+
+.aiss-stat-compare.negative {
+	color: #d63638;
+	display: block;
+}
+
+.aiss-stat-compare.neutral {
+	color: #646970;
+	display: block;
+}
+
 /* Chart container */
 .aiss-chart-container {
 	background: #fff;
@@ -168,7 +267,7 @@
 	padding: 20px;
 	box-sizing: border-box;
 	min-width: 0;
-	overflow: hidden;
+	overflow: visible;
 	margin-bottom: 25px;
 }
 
@@ -183,7 +282,85 @@
 	position: relative;
 	height: 300px;
 	min-width: 0;
-	overflow: hidden;
+	overflow: visible;
+}
+
+/* Chart comparison tooltip (v1.7.0) — matches Chart.js default tooltip style */
+.aiss-chart-tooltip {
+	position: absolute;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+	background: rgba(0, 0, 0, 0.8);
+	color: #fff;
+	border-radius: 6px;
+	padding: 8px 12px;
+	font-size: 12px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	line-height: 1.5;
+	z-index: 10;
+	white-space: nowrap;
+}
+
+.aiss-tooltip-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding-bottom: 6px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+	font-weight: 600;
+	font-size: 11px;
+}
+
+.aiss-tooltip-vs {
+	color: rgba(255, 255, 255, 0.5);
+	font-weight: 400;
+}
+
+.aiss-tooltip-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 2px 0;
+}
+
+.aiss-tooltip-label {
+	color: rgba(255, 255, 255, 0.7);
+}
+
+.aiss-tooltip-value {
+	font-weight: 600;
+	text-align: right;
+}
+
+.aiss-tooltip-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	margin-right: 5px;
+	vertical-align: middle;
+}
+
+.aiss-tooltip-footer {
+	padding-top: 6px;
+	margin-top: 6px;
+	border-top: 1px solid rgba(255, 255, 255, 0.2);
+	font-weight: 600;
+	font-size: 11px;
+}
+
+.aiss-tooltip-footer.positive {
+	color: #68de7c;
+}
+
+.aiss-tooltip-footer.negative {
+	color: #f87171;
+}
+
+.aiss-tooltip-footer.neutral {
+	color: rgba(255, 255, 255, 0.5);
 }
 
 .aiss-period-indicator {
@@ -346,28 +523,65 @@
 	text-decoration: underline;
 }
 
-/* Table pagination */
-.aiss-table-pagination {
-	display: none;
-	align-items: center;
-	justify-content: center;
-	gap: 15px;
-	margin-top: 15px;
-	padding-top: 15px;
-	border-top: 1px solid #f0f0f1;
-}
-
-.aiss-table-pagination.show {
+/* Table header with inline pagination (v1.7.0) */
+.aiss-table-header {
 	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	min-height: 32px;
+	margin-bottom: 15px;
 }
 
-.aiss-pagination-count {
-	color: #646970;
+.aiss-table-header h3 {
+	margin: 0;
+	flex: 1;
+}
+
+/* Pager controls (v1.7.0, replaces Load more buttons) */
+.aiss-pager {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	white-space: nowrap;
+	flex-shrink: 0;
+}
+
+.aiss-pager-btn {
+	background: none;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	color: #2271b1;
+	cursor: pointer;
+	font-size: 14px;
+	line-height: 1;
+	padding: 3px 7px;
+	min-width: 26px;
+	text-align: center;
+}
+
+.aiss-pager-btn:hover:not(:disabled) {
+	border-color: #2271b1;
+	color: #135e96;
+}
+
+.aiss-pager-btn:disabled {
+	color: #a7aaad;
+	border-color: #dcdcde;
+	cursor: default;
+}
+
+.aiss-pager-info {
+	color: #50575e;
 	font-size: 13px;
+	padding: 0 4px;
 }
 
-.aiss-table-pagination .button {
-	min-width: 100px;
+/* Bottom pager wrapper (right-aligned below table) */
+.aiss-pager-bottom-wrap {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 10px;
 }
 
 /* Promotional notice */
@@ -581,11 +795,25 @@
 		width: 100%;
 	}
 
+	.aiss-compare-label {
+		margin-left: 0;
+		padding-left: 0;
+		border-left: none;
+		margin-top: 10px;
+		width: 100%;
+	}
+
 	.aiss-stats-grid {
 		grid-template-columns: 1fr;
 	}
 
 	.aiss-promo-columns {
 		grid-template-columns: 1fr;
+	}
+
+	.aiss-table-header {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
 	}
 }
