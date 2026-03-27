@@ -2,8 +2,8 @@
 Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
-Tested up to: 6.9
-Stable tag: 1.7.0
+Tested up to: 7.0
+Stable tag: 1.7.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -406,6 +406,15 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
+= 1.7.1 =
+* Fixed: Admin CSS specificity issues with WordPress 7.0 new button and dashicon styles
+* Fixed: Export CSV button icon alignment broken by WP core .button .dashicons override
+* Fixed: Promotional banner buttons forced to 40px height by WP core min-height reset
+* Fixed: AI/Social type badges now have consistent height across all platforms
+* Fixed: Data retention row vertical alignment improved for mixed-height controls
+* Added: New service recommendation in promotional banner rotation
+* Tested up to WordPress 7.0
+
 = 1.7.0 =
 * Added: Period comparison for analytics — compare with previous period, same period last year, or a custom date range
 * Added: Comparison indicators on stat cards showing percentage change with color-coded arrows
@@ -589,6 +598,9 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 * Updated: All icon graphics for better platform recognition
 
 == Upgrade Notice ==
+
+= 1.7.1 =
+WordPress 7.0 compatibility! Fixes admin CSS specificity issues with export button icons, promo banner buttons, and type badges. Also works fine with WP 6.9.x.
 
 = 1.7.0 =
 Analytics upgrade! Period comparison (previous, last year, custom), comparison indicators on stat cards, timeline overlay chart with detailed tooltip, export dropdown with timeline summary, paginated tables replacing Load more. Fully backward compatible.

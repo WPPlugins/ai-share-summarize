@@ -892,7 +892,7 @@ class AyudaWP_AISS_Admin {
 		);
 		?>
 
-		<div style="display: flex; align-items: flex-start; gap: 30px; flex-wrap: wrap;">
+		<div class="aiss-retention-row" style="display: flex; align-items: center; gap: 30px; flex-wrap: wrap;">
 			<div>
 				<label for="ayudawp_data_retention">
 					<strong><?php esc_html_e( 'Retention period:', 'ai-share-summarize' ); ?></strong>

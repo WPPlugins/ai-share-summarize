@@ -119,14 +119,16 @@
 	line-height: 1 !important;
 }
 
-.aiss-export-btn .dashicons {
+/* Specificity (0,3,0) to override WP core .button .dashicons defaults */
+.aiss-export-dropdown .aiss-export-btn .dashicons {
 	font-size: 16px;
 	width: 16px;
 	height: 16px;
-	line-height: 16px;
+	line-height: 1;
 	flex-shrink: 0;
 	position: static;
 	top: auto;
+	vertical-align: middle;
 }
 
 .aiss-export-btn .dashicons-arrow-down-alt2 {
@@ -490,6 +492,7 @@
 	border: 1px solid #ddd;
 	line-height: 1.4;
 	min-width: 72px;
+	min-height: 26px;
 	box-sizing: border-box;
 }
 
@@ -637,12 +640,16 @@
 	flex-grow: 1;
 }
 
-.aiss-promo-column .button {
+/* Specificity (0,3,0) to override WP core .button defaults */
+.aiss-promo-notice .aiss-promo-column .button {
 	align-self: flex-start;
+	margin-top: auto;
 	white-space: normal;
 	height: auto;
+	min-height: auto;
 	line-height: 1.4;
 	padding: 6px 12px;
+	text-align: center;
 }
 
 /* Dashboard widget styles */
@@ -766,6 +773,12 @@
 .aiss-vigia-tip {
 	margin-top: 0 !important;
 	margin-bottom: 20px !important;
+}
+
+/* Data retention row alignment (WP 7.0 fix) */
+.aiss-retention-row > div {
+	display: flex;
+	flex-direction: column;
 }
 
 /* Responsive */
