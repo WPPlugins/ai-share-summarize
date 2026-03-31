@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.0
 Tested up to: 7.0
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -406,6 +406,12 @@ When enabled, buttons will automatically be hidden on content marked as noindex 
 
 == Changelog ==
 
+= 1.7.2 =
+* Fixed: Buttons appearing in footer or sidebar on themes that apply the_content filter outside the main loop
+* Fixed: Missing styles when using shortcodes with page builders that process content after asset enqueue (Bricks Builder, etc.)
+* Fixed: Mastodon instance and title text were stored as default values on new installations instead of being placeholder-only
+* Improved: Frontend asset enqueue logic centralised in a single helper function shared by auto-insert and shortcode modes
+
 = 1.7.1 =
 * Fixed: Admin CSS specificity issues with WordPress 7.0 new button and dashicon styles
 * Fixed: Export CSV button icon alignment broken by WP core .button .dashicons override
@@ -771,6 +777,27 @@ Since version 1.6.0, the plugin uses CSS custom properties for all brand colors.
 **Example: Hide specific button:**
 `.ayudawp-share-btn.facebook {
     display: none;
+}`
+
+**Customize or remove separator lines:**
+The main container has top and bottom border lines. You can hide or replace them:
+
+`.ayudawp-share-buttons {
+    border-top: none;
+    border-bottom: none;
+}`
+
+Hide only the top separator:
+
+`.ayudawp-share-buttons {
+    border-top: none;
+}`
+
+Replace with your own style:
+
+`.ayudawp-share-buttons {
+    border-top: 2px dashed #ccc;
+    border-bottom: 2px dashed #ccc;
 }`
 
 **Important notes:**
