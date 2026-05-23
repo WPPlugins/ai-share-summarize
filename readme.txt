@@ -3,7 +3,7 @@ Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 5.6
 Tested up to: 7.0
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -114,6 +114,22 @@ Yes, AI Share & Summarize is 100% free with all features included, including sup
 = How does the inline AI summary work? =
 
 When you publish or update a post, the plugin generates a short summary asynchronously (in a background WP-Cron event, to avoid blocking the editor save). The summary then appears inline next to the share buttons, inside a collapsible block. Visitors can expand it without leaving the page. You can disable the feature globally in **Settings > AI Share & Summarize > AI Summary**, choose where the summary is placed (before/after the buttons, or before the content), and override or edit the text per post from the editor sidebar.
+
+= How do the "Enable AI Summary" and "Use extractive fallback" settings relate? =
+
+The two checkboxes in the AI Summary section work as a cascade, not as independent toggles:
+
+* **Enable AI Summary** is the master switch. Off means nothing is generated, ever.
+* **Use extractive fallback** controls what happens *if* the AI Client cannot return a summary — no Connector configured, API error, the canonical AI plugin's approval system blocking the request, an older WordPress version, etc.
+
+The real behaviors today:
+
+* **Enable off** → no summary at all.
+* **Enable on + fallback on** (recommended default) → tries the WP AI Client first; if it fails, falls back to the built-in PHP extractive summarizer so the post still gets a basic summary at zero cost.
+* **Enable on + fallback off** → AI only. If the AI call fails, the post has no summary.
+* **Enable on + fallback on, with no Connector configured** → de facto "extractive only", because the AI step always fails and the fallback always kicks in.
+
+There is no explicit "extractive only by choice" toggle yet: with a Connector configured, the AI Client is always attempted first. If you want zero AI calls on purpose (privacy, cost…), do not configure any AI Connector for now. A future release will replace these two checkboxes with a single explicit selector (AI + fallback / AI only / Extractive only / Disabled) — this FAQ will be removed at that point.
 
 = Where do I configure API keys for the AI summary? =
 
@@ -366,6 +382,9 @@ The social and AI sharing buttons render as `<a>` / `<button>` elements that ope
 
 == Changelog ==
 
+= 2.0.1 =
+* Fix: Visitor-facing "Generate AI summary" click made the summary box look empty until the page was reloaded — the placeholder element was being replaced by the inline critical CSS `<style>` block instead of the actual `<aside>` summary. The replacement now targets the `<aside>` element explicitly.
+
 = 2.0.0 =
 * New: Inline AI summary feature — the plugin's namesake "Summarize" capability now generates a short summary of each post and shows it inline in a collapsible block alongside the share buttons
 * New: Two-tier provider cascade — Level A uses the WordPress 7.0 AI Client (`wp_ai_client_prompt()`) with credentials managed centrally in Settings > Connectors (OpenAI, Anthropic, Google), so no API keys are configured in this plugin
@@ -378,15 +397,18 @@ The social and AI sharing buttons render as `<a>` / `<button>` elements that ope
 * New: REST endpoints `POST /aiss/v1/summary/regenerate` (capability `edit_post`) and `POST /aiss/v1/summary/generate` (public, rate-limited)
 * New: Schema.org microdata on the summary block (`CreativeWork` + `abstract`) plus `data-nosnippet` so search engines understand it's a derived summary and don't compete it as a featured snippet against the original content
 * New: Last AI Client error is persisted and surfaced in the settings page, so configuration issues are visible without enabling `WP_DEBUG`
-* Changed: Auto generation runs asynchronously via WP-Cron (`wp_schedule_single_event`) to avoid blocking the editor save; explicit user actions (sidebar "Regenerate now", classic-editor "Regenerate on next save") run synchronously for immediate feedback
-* Changed: Bumped minimum WordPress version to 5.6 to use `wp_after_insert_post` (which fires after meta updates and avoids redundant regenerations)
+* New: Async generation via WP-Cron (`wp_schedule_single_event`) so the editor save never blocks waiting for the AI provider; explicit user actions (sidebar "Regenerate now", classic-editor "Regenerate on next save") run synchronously for immediate feedback
+* Improved: Frontend "Generate AI summary" button rewritten in vanilla JS so it survives aggressive defer/async optimizations from caching and performance plugins
+* Improved: Critical inline CSS printed alongside the summary HTML so the collapsible block stays visually correct even when the main stylesheet is deferred with `rel="preload"`
+* Improved: Shortcodes (`[gallery]`, `[caption]`, plugin-defined ones) are stripped from post content before summarization so the resulting summary no longer includes raw shortcode markup
+* Improved: Minimum WordPress version raised to 5.6 to use `wp_after_insert_post`, which fires after meta updates and avoids redundant regenerations
 
 For older changelog entries, please check the [changelog.txt](https://plugins.svn.wordpress.org/ai-share-summarize/trunk/changelog.txt) file
 
 == Upgrade Notice ==
 
-= 2.0.0 =
-New feature: inline AI summary block, generated automatically with the WP 7.0 AI Client and a PHP extractive fallback for older sites. Configure under Settings > AI Share & Summarize > AI Summary. Minimum WordPress version is now 5.6.
+= 2.0.1 =
+Hotfix for the visitor-facing "Generate AI summary" button: the summary box no longer goes blank after clicking. No other behavior changes vs 2.0.0.
 
 == Advanced Usage ==
 
