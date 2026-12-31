@@ -1,6 +1,6 @@
 <?php
 /**
- * Helper functions for Share Buttons & AI-powered Summaries plugin
+ * Helper functions for SummarIA plugin
  *
  * @package AiShareSummarize
  * @since 1.2.0
@@ -55,6 +55,10 @@ function ayudawp_aiss_get_available_buttons() {
 		// Translatable, unlike the platform names above, which are brands.
 		'copy_link' => __( 'Copy link', 'ai-share-summarize' ),
 		'web_share' => __( 'Native share', 'ai-share-summarize' ),
+		// Google favorites (v2.6.0, preferred source until 2.10.1): a link to
+		// Google's own tool, not a share. Translatable for the same reason as
+		// the browser actions.
+		'google_preferred' => __( 'Google favorites', 'ai-share-summarize' ),
 	);
 }
 
@@ -64,7 +68,7 @@ function ayudawp_aiss_get_available_buttons() {
  * @return array Social media button keys.
  */
 function ayudawp_aiss_get_social_buttons() {
-	return array( 'twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'reddit', 'bluesky', 'line', 'mastodon', 'threads', 'pinterest', 'copy_link', 'web_share' );
+	return array( 'twitter', 'linkedin', 'facebook', 'telegram', 'whatsapp', 'email', 'raindrop', 'reddit', 'bluesky', 'line', 'mastodon', 'threads', 'pinterest', 'copy_link', 'web_share', 'google_preferred' );
 }
 
 /**
@@ -74,6 +78,22 @@ function ayudawp_aiss_get_social_buttons() {
  */
 function ayudawp_aiss_get_ai_buttons() {
 	return array( 'claude', 'chatgpt', 'google_ai', 'gemini', 'grok', 'perplexity', 'deepseek', 'mistral', 'copilot', 'qwen', 'meta_ai' );
+}
+
+/**
+ * AI buttons that cannot take the prompt in their address (v2.9.0)
+ *
+ * They open the assistant empty and copy the prompt to the clipboard for the
+ * reader to paste. The front end keeps its own copy of this list, the
+ * `copyPromptPlatforms` array of assets/js/ai-share-summarize.js; the
+ * harness abilities.php fails when the two differ. Read here by the
+ * list-platforms ability.
+ *
+ * @since 2.9.0
+ * @return array AI button keys.
+ */
+function ayudawp_aiss_get_copy_prompt_buttons() {
+	return array( 'gemini', 'deepseek', 'copilot' );
 }
 
 /**
@@ -156,6 +176,22 @@ function ayudawp_aiss_close_tag( $style ) {
 function ayudawp_aiss_validate_options( $input ) {
 	$validated = array();
 
+	/*
+	 * What is stored now, and which parts of the form came in this request
+	 * (v2.8.0). Each section that holds checkboxes prints a marker, because an
+	 * unticked box does not travel in the POST: with the marker, a missing box
+	 * means "unticked"; without it, the section did not come, and what was
+	 * stored is kept. Until 2.7.x a save without the destinations table (code
+	 * that saves the option, an old copy of the form) emptied it, and the
+	 * bar's boxes went back to off. Found by the cross review of 14 Nov 2026
+	 * (H4). The markers themselves are never stored.
+	 */
+	$stored_all = get_option( 'ayudawp_aiss_options', array() );
+	$stored_all = is_array( $stored_all ) ? $stored_all : array();
+	$sections   = ( isset( $input['_sections'] ) && is_array( $input['_sections'] ) )
+		? array_map( 'sanitize_key', array_filter( $input['_sections'], 'is_string' ) )
+		: array();
+
 	// Text fields.
 	$text_fields = array(
 		'twitter_handle',
@@ -164,7 +200,6 @@ function ayudawp_aiss_validate_options( $input ) {
 		'button_order',
 		'button_alignment',
 		'button_colors',
-		'icon_style',
 		'seo_button_type',
 		'data_retention',
 		'button_size',
@@ -177,11 +212,18 @@ function ayudawp_aiss_validate_options( $input ) {
 		// Mobile compact mode and UTM tagging (v2.5.0).
 		'mobile_compact',
 		'utm_campaign',
+		// Google favorites button (v2.6.0).
+		'google_preferred_placement',
+		'google_section_title',
 	);
 	$textarea_fields = array( 'default_prompt', 'custom_text' );
 	$array_fields    = array( 'enabled_buttons', 'button_custom_order_ai', 'button_custom_order_social' );
+	/*
+	 * `show_icons` and `icon_style` are gone since 2.8.0: what a button carries
+	 * is `button_content` and its corners are `button_corners`, both checked
+	 * below. The form no longer posts them, so the first save drops them.
+	 */
 	$boolean_fields  = array(
-		'show_icons',
 		'delete_data_on_uninstall',
 		'exclude_noindex',
 		'separator_top',
@@ -217,7 +259,16 @@ function ayudawp_aiss_validate_options( $input ) {
 		}
 	}
 
+	// The bar's boxes only count as unticked when their section came (v2.8.0).
+	$bar_boxes = array( 'floating_bar_autohide', 'floating_bar_hide_mobile', 'floating_bar_hide_with_inline' );
+
 	foreach ( $boolean_fields as $field ) {
+		if ( in_array( $field, $bar_boxes, true ) && ! isset( $input[ $field ] ) && ! in_array( 'floating_bar_behavior', $sections, true ) ) {
+			if ( isset( $stored_all[ $field ] ) ) {
+				$validated[ $field ] = (bool) $stored_all[ $field ];
+			}
+			continue;
+		}
 		$validated[ $field ] = isset( $input[ $field ] ) ? (bool) $input[ $field ] : false;
 	}
 
@@ -243,10 +294,106 @@ function ayudawp_aiss_validate_options( $input ) {
 		$validated['button_size'] = 'normal';
 	}
 
-	// Validate button_colors.
-	$valid_styles = array( 'minimal', 'brand', 'outline', 'dark', 'icons-only', 'custom' );
-	if ( isset( $validated['button_colors'] ) && ! in_array( $validated['button_colors'], $valid_styles, true ) ) {
+	/*
+	 * The look (v2.8.0): what a button carries, its colours and its corners,
+	 * each against its closed list. "Icons only" stopped being a colour; a
+	 * caller that still sends it (a snippet, an old form) gets what it meant,
+	 * icons in brand colours, unless it also says what the buttons carry.
+	 */
+	if ( isset( $validated['button_colors'] ) && 'icons-only' === $validated['button_colors'] ) {
+		$validated['button_colors'] = 'brand';
+		if ( ! isset( $input['button_content'] ) ) {
+			$input['button_content'] = 'icon';
+		}
+	}
+	if ( isset( $validated['button_colors'] ) && ! in_array( $validated['button_colors'], ayudawp_aiss_get_look_choices( 'colors' ), true ) ) {
 		$validated['button_colors'] = 'minimal';
+	}
+
+	foreach ( array( 'button_content' => 'content', 'button_corners' => 'corners' ) as $look_key => $look_list ) {
+		if ( isset( $input[ $look_key ] ) ) {
+			$look_value              = is_string( $input[ $look_key ] ) ? sanitize_key( $input[ $look_key ] ) : '';
+			$look_choices            = ayudawp_aiss_get_look_choices( $look_list );
+			$validated[ $look_key ] = in_array( $look_value, $look_choices, true ) ? $look_value : $look_choices[0];
+		}
+	}
+
+	/*
+	 * Which buttons the content shows (v2.8.0): all the available ones, or
+	 * the ones ticked, crossed with the buttons that exist and with the ones
+	 * available in this same save, so a button switched off in the catalog
+	 * leaves the content too. "Choose" with nothing left is "all": a block
+	 * with no buttons is the block turned off, and that is what the
+	 * destinations table is for.
+	 */
+	if ( isset( $input['content_buttons_mode'] ) ) {
+		$content_mode = is_string( $input['content_buttons_mode'] ) ? sanitize_key( $input['content_buttons_mode'] ) : '';
+		$validated['content_buttons_mode']   = 'pick' === $content_mode ? 'pick' : 'all';
+		$validated['content_buttons_picked'] = ayudawp_aiss_sanitize_button_list(
+			isset( $input['content_buttons_picked'] ) ? $input['content_buttons_picked'] : array(),
+			$validated['enabled_buttons']
+		);
+		if ( 'pick' === $validated['content_buttons_mode'] && empty( $validated['content_buttons_picked'] ) ) {
+			$validated['content_buttons_mode'] = 'all';
+		}
+	}
+
+	/*
+	 * Buttons per content type (v2.11.0). Only when its table came (marker in
+	 * `_sections`): a save from code that does not know the key keeps the
+	 * stored rules. A type is only stored when it narrows something, so "All
+	 * the available ones" leaves no trace. The mode is checked against its
+	 * closed list, the type against the types the screen offers, and the
+	 * buttons of its own choice against the catalog of this same save and the
+	 * group of the mode; a choice with nothing left is no choice. A type that
+	 * is not offered now (its plugin is off) keeps its stored rule, so turning
+	 * the plugin on again brings it back, as the placements do.
+	 */
+	$stored_rules = isset( $stored_all['post_type_rules'] ) && is_array( $stored_all['post_type_rules'] ) ? $stored_all['post_type_rules'] : array();
+
+	if ( in_array( 'post_type_rules', $sections, true ) ) {
+		$rule_targets = ayudawp_aiss_get_post_type_rule_targets();
+		$rule_modes   = ayudawp_aiss_get_post_type_rule_modes();
+		$raw_rules    = isset( $input['post_type_rules'] ) && is_array( $input['post_type_rules'] ) ? $input['post_type_rules'] : array();
+		$rules        = array();
+
+		foreach ( $rule_targets as $rule_type => $rule_label ) {
+			$raw_rule  = isset( $raw_rules[ $rule_type ] ) && is_array( $raw_rules[ $rule_type ] ) ? $raw_rules[ $rule_type ] : array();
+			$rule_mode = isset( $raw_rule['mode'] ) && is_string( $raw_rule['mode'] ) ? sanitize_key( $raw_rule['mode'] ) : 'inherit';
+
+			if ( 'inherit' === $rule_mode || ! isset( $rule_modes[ $rule_mode ] ) ) {
+				continue;
+			}
+
+			$rule  = array( 'mode' => $rule_mode );
+			$group = ayudawp_aiss_get_post_type_rule_group( $rule_mode );
+
+			if ( 'none' !== $rule_mode && ! empty( $raw_rule['pick'] ) ) {
+				$rule_buttons = ayudawp_aiss_sanitize_button_list(
+					isset( $raw_rule['buttons'] ) ? $raw_rule['buttons'] : array(),
+					$validated['enabled_buttons']
+				);
+				if ( is_array( $group ) ) {
+					$rule_buttons = array_values( array_intersect( $rule_buttons, $group ) );
+				}
+				if ( ! empty( $rule_buttons ) ) {
+					$rule['pick']    = true;
+					$rule['buttons'] = $rule_buttons;
+				}
+			}
+
+			$rules[ $rule_type ] = $rule;
+		}
+
+		foreach ( $stored_rules as $rule_type => $rule ) {
+			if ( is_string( $rule_type ) && ! isset( $rule_targets[ $rule_type ] ) && is_array( $rule ) ) {
+				$rules[ $rule_type ] = $rule;
+			}
+		}
+
+		$validated['post_type_rules'] = $rules;
+	} elseif ( ! empty( $stored_rules ) ) {
+		$validated['post_type_rules'] = $stored_rules;
 	}
 
 	/*
@@ -260,6 +407,17 @@ function ayudawp_aiss_validate_options( $input ) {
 	foreach ( array( 'placements', 'floating_bar_placements' ) as $map_key ) {
 		$positions = ayudawp_aiss_get_placement_positions( $map_key );
 		$fallback  = ayudawp_aiss_get_default_placement_position( $map_key );
+
+		// The table did not come (v2.8.0): what was stored stays.
+		if ( ! in_array( $map_key, $sections, true ) && ! isset( $input[ $map_key . '_on' ] ) ) {
+			if ( isset( $stored_all[ $map_key ] ) && is_array( $stored_all[ $map_key ] ) ) {
+				$validated[ $map_key ] = $stored_all[ $map_key ];
+			} else {
+				$validated[ $map_key ] = array();
+			}
+			continue;
+		}
+
 		$validated[ $map_key ] = array();
 
 		// The form posts two halves: which destinations are ticked, and the
@@ -281,10 +439,16 @@ function ayudawp_aiss_validate_options( $input ) {
 		}
 	}
 
-	// Validate mobile_compact (v2.5.0).
-	$valid_compact_modes = array( 'disabled', 'single', 'partial' );
-	if ( isset( $validated['mobile_compact'] ) && ! in_array( $validated['mobile_compact'], $valid_compact_modes, true ) ) {
-		$validated['mobile_compact'] = 'disabled';
+	// Where the Google favorites button goes (v2.6.0).
+	if ( isset( $validated['google_preferred_placement'] ) && ! in_array( $validated['google_preferred_placement'], array( 'social', 'section', 'outside' ), true ) ) {
+		$validated['google_preferred_placement'] = 'social';
+	}
+
+	// Validate mobile_compact (v2.5.0). Same words as the floating bar's own
+	// (v2.8.0), whose list is the one used here; "a few and More" is the
+	// default of both since 2.8.0.
+	if ( isset( $validated['mobile_compact'] ) && ! in_array( $validated['mobile_compact'], ayudawp_aiss_get_floating_bar_choices( 'compact' ), true ) ) {
+		$validated['mobile_compact'] = 'partial';
 	}
 
 	/*
@@ -296,6 +460,87 @@ function ayudawp_aiss_validate_options( $input ) {
 	if ( isset( $input['mobile_compact_visible'] ) ) {
 		$visible = (int) $input['mobile_compact_visible'];
 		$validated['mobile_compact_visible'] = max( 1, min( 5, $visible ) );
+	}
+
+	/*
+	 * The floating bar's own choices (v2.8.0). Every value is checked against
+	 * the closed list the screen paints, and the buttons ticked for the bar
+	 * are crossed with the catalog of this same save. Only when the bar's
+	 * section posted: an update from code that does not know these keys
+	 * carries the stored ones over instead of dropping them, which would turn
+	 * a migrated site (all in sight, brand colours) into the new defaults
+	 * without anybody deciding it.
+	 */
+	$bar_keys = array(
+		'floating_bar_buttons',
+		'floating_bar_picked',
+		'floating_bar_groups',
+		'floating_bar_order_ai',
+		'floating_bar_order_social',
+		'floating_bar_compact',
+		'floating_bar_compact_visible',
+		'floating_bar_look',
+		'floating_bar_color',
+		'floating_bar_corners',
+		'floating_bar_size',
+		'floating_bar_dark',
+	);
+
+	if ( isset( $input['floating_bar_buttons'] ) ) {
+		$bar_closed = array(
+			'floating_bar_buttons' => ayudawp_aiss_get_floating_bar_choices( 'buttons' ),
+			'floating_bar_groups'  => ayudawp_aiss_get_floating_bar_choices( 'groups' ),
+			'floating_bar_compact' => ayudawp_aiss_get_floating_bar_choices( 'compact' ),
+			'floating_bar_look'    => ayudawp_aiss_get_floating_bar_choices( 'look' ),
+			'floating_bar_color'   => ayudawp_aiss_get_look_choices( 'colors' ),
+			'floating_bar_corners' => ayudawp_aiss_get_look_choices( 'corners' ),
+			'floating_bar_size'    => ayudawp_aiss_get_floating_bar_choices( 'size' ),
+			'floating_bar_dark'    => ayudawp_aiss_get_look_choices( 'dark' ),
+		);
+		foreach ( $bar_closed as $bar_key => $bar_choices ) {
+			$bar_value             = isset( $input[ $bar_key ] ) && is_string( $input[ $bar_key ] ) ? sanitize_key( $input[ $bar_key ] ) : '';
+			$validated[ $bar_key ] = in_array( $bar_value, $bar_choices, true ) ? $bar_value : $bar_choices[0];
+		}
+
+		// Clamped, as the content's: the field is a number input, so an out
+		// of range value is a typo, not an attack.
+		$bar_visible = isset( $input['floating_bar_compact_visible'] ) && is_scalar( $input['floating_bar_compact_visible'] ) ? (int) $input['floating_bar_compact_visible'] : 4;
+		$validated['floating_bar_compact_visible'] = max( 1, min( 5, $bar_visible ) );
+
+		$validated['floating_bar_picked'] = ayudawp_aiss_sanitize_button_list(
+			isset( $input['floating_bar_picked'] ) ? $input['floating_bar_picked'] : array(),
+			$validated['enabled_buttons']
+		);
+
+		// Its own order of each group: only buttons of that group, and only
+		// ones that exist. Every button of the group goes in, ticked or not,
+		// so unticking one does not lose its place.
+		$bar_order_groups = array(
+			'floating_bar_order_ai'     => ayudawp_aiss_get_ai_buttons(),
+			'floating_bar_order_social' => ayudawp_aiss_get_social_buttons(),
+		);
+		foreach ( $bar_order_groups as $bar_key => $group_keys ) {
+			$validated[ $bar_key ] = array_values(
+				array_intersect(
+					ayudawp_aiss_sanitize_button_list( isset( $input[ $bar_key ] ) ? $input[ $bar_key ] : array() ),
+					$group_keys
+				)
+			);
+		}
+
+		// "Choose" with nothing left to show would be a bar with no buttons.
+		if ( 'pick' === $validated['floating_bar_buttons'] && empty( $validated['floating_bar_picked'] ) ) {
+			$validated['floating_bar_buttons'] = 'inherit';
+		}
+	} else {
+		$stored_bar = get_option( 'ayudawp_aiss_options', array() );
+		if ( is_array( $stored_bar ) ) {
+			foreach ( $bar_keys as $bar_key ) {
+				if ( isset( $stored_bar[ $bar_key ] ) && ! isset( $validated[ $bar_key ] ) ) {
+					$validated[ $bar_key ] = $stored_bar[ $bar_key ];
+				}
+			}
+		}
 	}
 
 	// Validate dark_mode_adaptation.
@@ -321,32 +566,38 @@ function ayudawp_aiss_validate_options( $input ) {
 	}
 
 	/*
-	 * Carry over the frozen pre-2.3.0 `ai_summary_*` snapshot (v2.3.0).
-	 *
-	 * The 2.3.0 migration copies (does not move) the AI-summary keys into
-	 * `ayudawp_aiss_summary_options`, leaving the originals here so a rollback
-	 * to 2.2.x finds its configuration intact. Rebuilding the option from
-	 * scratch on every save would silently drop that snapshot on the first
-	 * buttons-tab save after updating. The snapshot (and this carry-over) is
-	 * scheduled for removal in a future release once 2.3.0 has settled.
+	 * The frozen pre-2.3.0 `ai_summary_*` snapshot was carried over here on
+	 * every save until 2.6.0, so a rollback to 2.2.x found its configuration.
+	 * The 2.6.0 migration deletes it, and without this carry-over the next
+	 * save does not bring it back. A rollback is safe to 2.3.0 or later, where
+	 * the summary has its own option.
 	 */
-	$stored = get_option( 'ayudawp_aiss_options', array() );
-	if ( is_array( $stored ) ) {
-		foreach ( $stored as $key => $value ) {
-			if ( 0 === strpos( $key, 'ai_summary' ) && ! isset( $validated[ $key ] ) ) {
-				$validated[ $key ] = $value;
-			}
+	/*
+	 * The look of the content (v2.8.0): radios and colour fields, which always
+	 * travel when their section is in the form. Missing, the section did not
+	 * come, and what was stored stays.
+	 */
+	foreach ( array( 'button_content', 'button_colors', 'button_corners', 'button_size', 'dark_mode_adaptation', 'custom_color_bg', 'custom_color_text' ) as $look_key ) {
+		if ( ! isset( $validated[ $look_key ] ) && isset( $stored_all[ $look_key ] ) && is_scalar( $stored_all[ $look_key ] ) ) {
+			$validated[ $look_key ] = $stored_all[ $look_key ];
 		}
+	}
 
+	$stored = $stored_all;
+	if ( is_array( $stored ) ) {
 		/*
-		 * Same idea for the three keys `placements` replaced in 2.5.0
-		 * (`display_locations`, `auto_insert_content_types` and
-		 * `auto_insert_position`). The form no longer posts them, so without
-		 * this they would disappear on the first save and a rollback to 2.4.x
-		 * would land on a site with no buttons anywhere. Scheduled for removal
-		 * with the rest of the legacy snapshot, entry 38 of the roadmap.
+		 * `icon_style` (v2.8.0), the corners of "Icons only" until 2.7.x. The
+		 * screen no longer posts it, but a shortcode with style="icons-only"
+		 * on a site whose own buttons carry text still draws its icons with
+		 * these corners, as it did, so a save must not drop it.
+		 *
+		 * Until 2.8.x this also carried the rollback snapshot of the three
+		 * keys `placements` replaced in 2.5.0 (`display_locations`,
+		 * `auto_insert_content_types` and `auto_insert_position`). The 2.9.0
+		 * migration deletes them, and a save no longer brings them back
+		 * (roadmap, entry 38).
 		 */
-		foreach ( array( 'display_locations', 'auto_insert_content_types', 'auto_insert_position' ) as $legacy_key ) {
+		foreach ( array( 'icon_style' ) as $legacy_key ) {
 			if ( isset( $stored[ $legacy_key ] ) && ! isset( $validated[ $legacy_key ] ) ) {
 				$validated[ $legacy_key ] = $stored[ $legacy_key ];
 			}
@@ -536,7 +787,106 @@ function ayudawp_aiss_validate_summary_options( $input ) {
 	$validated['ai_summary_frontend_button']           = ! empty( $input['ai_summary_frontend_button'] );
 	$validated['ai_summary_frontend_force_extractive'] = ! empty( $input['ai_summary_frontend_force_extractive'] );
 
+	/*
+	 * Custom content inside the box (v2.7.0). Heights in pixels, 0 meaning no
+	 * limit, and a maximum below the minimum is raised to it rather than
+	 * producing a space that can never fit its content. A label text equal to
+	 * the default in any installed language is not stored, so the default
+	 * keeps coming from the language pack (empty means the default).
+	 */
+	$validated['ai_summary_custom_content_enabled']    = ! empty( $input['ai_summary_custom_content_enabled'] );
+	$validated['ai_summary_custom_content_label']      = ! empty( $input['ai_summary_custom_content_label'] );
+	$validated['ai_summary_custom_content_label_text'] = isset( $input['ai_summary_custom_content_label_text'] ) ? sanitize_text_field( $input['ai_summary_custom_content_label_text'] ) : '';
+	if ( ayudawp_aiss_is_default_custom_label( $validated['ai_summary_custom_content_label_text'] ) ) {
+		$validated['ai_summary_custom_content_label_text'] = '';
+	}
+	$validated['ai_summary_custom_content_min_height'] = isset( $input['ai_summary_custom_content_min_height'] ) ? min( 2000, absint( $input['ai_summary_custom_content_min_height'] ) ) : 0;
+	$validated['ai_summary_custom_content_max_height'] = isset( $input['ai_summary_custom_content_max_height'] ) ? min( 2000, absint( $input['ai_summary_custom_content_max_height'] ) ) : 0;
+	if ( $validated['ai_summary_custom_content_max_height'] > 0 && $validated['ai_summary_custom_content_max_height'] < $validated['ai_summary_custom_content_min_height'] ) {
+		$validated['ai_summary_custom_content_max_height'] = $validated['ai_summary_custom_content_min_height'];
+	}
+	$validated['ai_summary_custom_content_code'] = ayudawp_aiss_validate_summary_custom_code( $input );
+
 	return $validated;
+}
+
+/**
+ * Whether a label text is just the default label in some language (v2.7.0)
+ *
+ * Same check as ayudawp_aiss_is_default_prompt(): every installed locale plus
+ * the original English.
+ *
+ * @since 2.7.0
+ * @param string $text Label text to check.
+ * @return bool True when it is the default label in some locale.
+ */
+function ayudawp_aiss_is_default_custom_label( $text ) {
+	if ( '' === $text ) {
+		return false;
+	}
+
+	$locales = array_unique( array_merge( array( 'en_US', get_locale() ), get_available_languages() ) );
+
+	foreach ( $locales as $locale ) {
+		$switched = switch_to_locale( $locale );
+		$default  = __( 'Advertisement', 'ai-share-summarize' );
+
+		if ( $switched ) {
+			restore_previous_locale();
+		}
+
+		if ( $text === $default ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * The custom content to store for the summary box (v2.7.0)
+ *
+ * Text, HTML or JavaScript kept exactly as typed: running whatever script was
+ * pasted (an ad, a form, a map) is the feature, so there is nothing to
+ * sanitize it into. That is why only a user with `unfiltered_html` can change it, on top of the
+ * `manage_options` the settings screen already requires. On a single site
+ * both belong to the administrator. On a network only the super admin has
+ * `unfiltered_html` (`map_meta_cap()`, `wp-includes/capabilities.php:595-603`
+ * in 7.1.3): a subsite administrator has `manage_options`, and letting them
+ * store a script would let them run it in the super admin's session when
+ * they visit that subsite. Under DISALLOW_UNFILTERED_HTML nobody has it.
+ *
+ * Anyone else keeps what is stored, untouched. A filtered copy (kses) would
+ * leave content that silently stops working, which is worse than no change.
+ * A request that does not carry the key (a programmatic partial update, an
+ * upgrade routine) keeps it too.
+ *
+ * @since 2.7.0
+ * @param array $input Raw input of the summary options.
+ * @return string Custom content to store.
+ */
+function ayudawp_aiss_validate_summary_custom_code( $input ) {
+	$stored = ayudawp_aiss_get_summary_options();
+	$stored = isset( $stored['ai_summary_custom_content_code'] ) && is_string( $stored['ai_summary_custom_content_code'] )
+		? $stored['ai_summary_custom_content_code']
+		: '';
+
+	if ( ! isset( $input['ai_summary_custom_content_code'] ) || ! is_string( $input['ai_summary_custom_content_code'] ) ) {
+		return $stored;
+	}
+
+	if ( ! current_user_can( 'unfiltered_html' ) ) {
+		return $stored;
+	}
+
+	/*
+	 * Until 2.8.0 a closing template tag was refused here, because the content
+	 * was printed inside a <template> and that tag would have ended it early.
+	 * Since 2.8.1 it is printed as a JSON string
+	 * (AyudaWP_AISS_AI_Summary::custom_code_json()), which no content can
+	 * break out of, so it is kept like anything else.
+	 */
+	return trim( $input['ai_summary_custom_content_code'] );
 }
 
 /**
@@ -714,6 +1064,9 @@ function ayudawp_aiss_get_placement_positions( $key = 'placements' ) {
 			'before_buttons' => __( 'Right before the share buttons', 'ai-share-summarize' ),
 			'after_buttons'  => __( 'Right after the share buttons', 'ai-share-summarize' ),
 			'before_content' => __( 'Before the content', 'ai-share-summarize' ),
+			// Since 2.9.0. Like "Before the content", it does not depend on
+			// the buttons, so it keeps its place where only the floating bar is.
+			'after_content'  => __( 'After the content', 'ai-share-summarize' ),
 			// Keeps what the old "Do not display" position did: the summary is
 			// generated and available to the shortcode and the REST API, but
 			// the post does not print it.
@@ -800,7 +1153,10 @@ function ayudawp_aiss_get_placement_for_context( $key = 'placements' ) {
 	}
 
 	if ( is_singular() ) {
-		$post_type = get_post_type();
+		// The queried post, not the global one (v2.6.0): a theme action, a
+		// widget or a related-posts module can leave another post in $post,
+		// and its type would decide where this page's blocks go.
+		$post_type = get_post_type( get_queried_object_id() );
 		return isset( $placements[ $post_type ] ) ? $placements[ $post_type ] : '';
 	}
 
@@ -921,6 +1277,23 @@ function ayudawp_aiss_is_canonical_ai_plugin_active() {
 		include_once ABSPATH . 'wp-admin/includes/plugin.php';
 	}
 	return is_plugin_active( 'ai/ai.php' );
+}
+
+/**
+ * Whether the current user should see the suggestions of sibling plugins (2.9.0).
+ *
+ * Only users who can install plugins: the plugin details open from
+ * network_admin_url(), which is admin_url() on a single site. On a network,
+ * plugin-install.php refuses a subsite administrator and sends everyone else to
+ * the network admin (wp-admin/plugin-install.php:18-25 in 7.1), which cannot be
+ * framed from another subdomain (X-Frame-Options SAMEORIGIN,
+ * wp-admin/includes/admin-filters.php:47). So on a network they show on the
+ * main site only.
+ *
+ * @return bool
+ */
+function ayudawp_aiss_can_suggest_plugins() {
+	return current_user_can( 'install_plugins' ) && ( ! is_multisite() || is_main_site() );
 }
 
 /**
@@ -1266,7 +1639,35 @@ function ayudawp_aiss_get_platform_colors() {
 		'meta_ai'    => '#0081FB',
 		'copy_link'  => '#5F6C7B',
 		'web_share'  => '#2F6FED',
+		// Google blue; white text on it measures 4.5:1, the AA minimum.
+		'google_preferred' => '#1A73E8',
 	);
+}
+
+/**
+ * Colour, type and name of every platform, for the analytics screens (v2.6.0)
+ *
+ * One place for what the analytics page and the dashboard widget used to keep
+ * in maps of their own, which fell behind every time a button was added.
+ * Platforms no longer offered keep their raw key on screen, as before.
+ *
+ * @since 2.6.0
+ * @return array Platform key => array( name, color, type ).
+ */
+function ayudawp_aiss_get_platforms_meta() {
+	$colors = ayudawp_aiss_get_platform_colors();
+	$ai     = ayudawp_aiss_get_ai_buttons();
+	$meta   = array();
+
+	foreach ( ayudawp_aiss_get_available_buttons() as $key => $name ) {
+		$meta[ $key ] = array(
+			'name'  => $name,
+			'color' => isset( $colors[ $key ] ) ? $colors[ $key ] : '#999999',
+			'type'  => in_array( $key, $ai, true ) ? 'ai' : 'social',
+		);
+	}
+
+	return $meta;
 }
 
 /**
@@ -1374,6 +1775,77 @@ function ayudawp_aiss_kses_buttons() {
 }
 
 /**
+ * Allowed tags for the blocks printed in a theme action (v2.6.0)
+ *
+ * What ayudawp_aiss_kses_buttons() allows, plus the tags the inline block
+ * uses for its titles (headings and paragraphs, which the floating bar never
+ * prints) and everything the summary box and its "Generate" button use, since
+ * the summary can be glued to the buttons. Tags present in both lists get the
+ * attributes of both.
+ *
+ * @since 2.6.0
+ * @return array Allowed HTML for wp_kses().
+ */
+function ayudawp_aiss_kses_content_blocks() {
+	$allowed = ayudawp_aiss_kses_buttons();
+	$title   = array(
+		'id'    => array(),
+		'class' => array(),
+	);
+	$class   = array( 'class' => array() );
+
+	$extra = array(
+		'h2'      => $title,
+		'h3'      => $title,
+		'h4'      => $title,
+		'h5'      => $title,
+		'h6'      => $title,
+		'p'       => $title,
+		'aside'   => array(
+			'class'         => array(),
+			'style'         => array(),
+			'role'          => array(),
+			'aria-label'    => array(),
+			'data-provider' => array(),
+			'data-post-id'  => array(),
+			'itemscope'     => array(),
+			'itemtype'      => array(),
+		),
+		'div'     => array(
+			'class'          => array(),
+			'data-nosnippet' => array(),
+			'itemprop'       => array(),
+		),
+		'meta'    => array(
+			'itemprop' => array(),
+			'content'  => array(),
+		),
+		'details' => array(
+			'class' => array(),
+			'open'  => array(),
+		),
+		'button'  => array(
+			'type'  => array(),
+			'class' => array(),
+		),
+		'span'    => array(
+			'class'       => array(),
+			'aria-hidden' => array(),
+		),
+		'summary' => $class,
+		'ul'      => $class,
+		'li'      => $class,
+		'small'   => $class,
+	);
+
+	foreach ( $extra as $tag => $attributes ) {
+		$allowed[ $tag ] = isset( $allowed[ $tag ] ) ? array_merge( $allowed[ $tag ], $attributes ) : $attributes;
+	}
+
+	return $allowed;
+}
+
+/**
  * Buttons that act on the current page instead of opening a destination (v2.5.0)
  *
  * "Copy link" writes to the clipboard and "Native share" opens the operating
@@ -1386,6 +1858,90 @@ function ayudawp_aiss_kses_buttons() {
  */
 function ayudawp_aiss_get_action_buttons() {
 	return array( 'copy_link', 'web_share' );
+}
+
+/**
+ * Domain for the "Google favorites" button (v2.6.0)
+ *
+ * Google only accepts a domain or a subdomain, so a site whose home URL has a
+ * path (WordPress in a subfolder, a subdirectory network site) gets '' and no
+ * button. So does a site that asks search engines not to index it: it is not
+ * in Google, and the button would open an empty search. A leading "www." is
+ * dropped because Google's own example is the bare domain.
+ *
+ * @since 2.6.0
+ * @return string Domain, or '' when the button cannot be offered.
+ */
+function ayudawp_aiss_get_google_preferred_domain() {
+	$domain = '';
+
+	if ( (int) get_option( 'blog_public', 1 ) >= 1 ) {
+		$home = home_url();
+		$host = wp_parse_url( $home, PHP_URL_HOST );
+		$path = wp_parse_url( $home, PHP_URL_PATH );
+
+		if ( is_string( $host ) && '' !== $host && ( ! is_string( $path ) || '' === trim( $path, '/' ) ) ) {
+			$domain = preg_replace( '/^www\./', '', strtolower( $host ) );
+		}
+	}
+
+	/**
+	 * Filter the domain sent to Google's favorites tool.
+	 *
+	 * Return '' to hide the button, or another domain when the public one is
+	 * not the host WordPress runs on.
+	 *
+	 * @since 2.6.0
+	 * @param string $domain Domain, or '' when the site is not eligible.
+	 */
+	$domain = apply_filters( 'ayudawp_aiss_google_preferred_domain', $domain );
+
+	return is_string( $domain ) ? $domain : '';
+}
+
+/**
+ * Where the "Google favorites" button goes (v2.6.0)
+ *
+ * 'social' keeps it with the social networks, 'section' gives it a section of
+ * its own at the end of the inline block, and 'outside' keeps it out of the
+ * block and the floating bar, so it only shows where a shortcode asks for it
+ * by name.
+ *
+ * @since 2.6.0
+ * @param array|null $options Plugin options.
+ * @return string 'social', 'section' or 'outside'.
+ */
+function ayudawp_aiss_get_google_preferred_placement( $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+
+	$placement = is_array( $options ) && isset( $options['google_preferred_placement'] ) ? $options['google_preferred_placement'] : 'social';
+
+	return in_array( $placement, array( 'social', 'section', 'outside' ), true ) ? $placement : 'social';
+}
+
+/**
+ * Drop the buttons this site cannot offer (v2.6.0)
+ *
+ * Today only "Google favorites", when the site is not eligible.
+ * Applied before rendering, so the mobile compact count and the section
+ * titles only see buttons that will be printed.
+ *
+ * @since 2.6.0
+ * @param array $buttons Button keys.
+ * @return array Button keys, reindexed.
+ */
+function ayudawp_aiss_remove_unavailable_buttons( $buttons ) {
+	if ( ! is_array( $buttons ) || ! in_array( 'google_preferred', $buttons, true ) ) {
+		return $buttons;
+	}
+
+	if ( '' !== ayudawp_aiss_get_google_preferred_domain() ) {
+		return $buttons;
+	}
+
+	return array_values( array_diff( $buttons, array( 'google_preferred' ) ) );
 }
 
 /**
@@ -1460,6 +2016,28 @@ function ayudawp_aiss_add_utm( $url, $platform, $options = null ) {
 }
 
 /**
+ * A title as plain text, ready to be encoded for another site (v2.10.2)
+ *
+ * wp_kses() and not wp_strip_all_tags(), which cuts "I <3 WordPress" at the
+ * "<". The last title is kept because every button of a block asks for it.
+ *
+ * @since 2.10.2
+ * @param mixed $title Title as get_the_title() gives it, which is HTML.
+ * @return string Not escaped.
+ */
+function ayudawp_aiss_plain_title( $title ) {
+	static $last  = null;
+	static $plain = '';
+
+	$title = (string) $title;
+	if ( $title !== $last ) {
+		$last  = $title;
+		$plain = trim( html_entity_decode( wp_kses( $title, array() ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+	return $plain;
+}
+
+/**
  * What the current request shares: its URL, its title and its post id (v2.5.0)
  *
  * The floating bar can now sit on archives and on the blog home, where there is
@@ -1530,19 +2108,14 @@ function ayudawp_aiss_get_shareable_context() {
  * @return bool
  */
 function ayudawp_aiss_inline_buttons_will_render( $post_id = null ) {
-	$options = get_option( 'ayudawp_aiss_options' );
-
-	$buttons = isset( $options['enabled_buttons'] ) ? $options['enabled_buttons'] : array();
-	if ( empty( $buttons ) || ! is_array( $buttons ) ) {
-		return false;
-	}
-
 	if ( ! ayudawp_aiss_should_display_buttons() ) {
 		return false;
 	}
 
-	// On a listing there is no single post to exclude.
-	return ! $post_id || ! ayudawp_aiss_is_post_excluded( $post_id );
+	// On a listing there is no single post, and the catalog decides; on a
+	// post, the catalog as its own box and its content type leave it
+	// (v2.11.0).
+	return array() !== ayudawp_aiss_resolve_buttons_for_post( $post_id ? (int) $post_id : 0 );
 }
 
 /**
@@ -1607,7 +2180,8 @@ function ayudawp_aiss_resolve_floating_bar_visibility( $post_id = null ) {
 		if ( null === $post_id ) {
 			$post_id = get_queried_object_id();
 		}
-		if ( ! $post_id || ayudawp_aiss_is_post_excluded( $post_id ) ) {
+		// Its own box, the noindex rule and its content type (v2.11.0).
+		if ( ! $post_id || ! ayudawp_aiss_post_has_buttons( $post_id ) ) {
 			return false;
 		}
 	}
@@ -1629,6 +2203,736 @@ function ayudawp_aiss_resolve_floating_bar_visibility( $post_id = null ) {
 	 * @param int  $post_id Post being rendered, 0 on listings.
 	 */
 	return (bool) apply_filters( 'ayudawp_aiss_show_floating_bar', true, (int) $post_id );
+}
+
+/**
+ * Closed list of values for each setting of the buttons' look (v2.8.0)
+ *
+ * One list for the sanitizer, the readers and the screen, so the three cannot
+ * disagree about what is valid. The content and the floating bar use the same
+ * lists; the bar leaves out "fluid", which has no meaning in a bar, and has no
+ * "content" row because it is always icons.
+ *
+ * @since 2.8.0
+ * @param string $setting 'content', 'colors', 'corners', 'size' or 'dark'.
+ * @return array Valid values, the default first.
+ */
+function ayudawp_aiss_get_look_choices( $setting ) {
+	$choices = array(
+		'content' => array( 'text', 'both', 'icon' ),
+		'colors'  => array( 'minimal', 'brand', 'outline', 'dark', 'custom' ),
+		'corners' => array( 'rounded', 'circle', 'square' ),
+		'size'    => array( 'normal', 'compact', 'large', 'fluid' ),
+		'dark'    => array( 'disabled', 'auto' ),
+	);
+
+	return isset( $choices[ $setting ] ) ? $choices[ $setting ] : array();
+}
+
+/**
+ * Corners from the pre-2.8.0 `icon_style` (v2.8.0)
+ *
+ * Until 2.7.x the corners only existed for "Icons only" and were called
+ * circular, rounded and square. What a value that is not one of those painted
+ * depended on who read it: the block printed it as a class that matched no
+ * rule (the 6px of every icon button, now "rounded"), and the floating bar
+ * replaced it with a circle. The caller says which of the two it is reading
+ * for, so the migration keeps both as they were.
+ *
+ * @since 2.8.0
+ * @param mixed  $icon_style Stored value, or null when the key is missing.
+ * @param string $unknown    Corners for a value that is not one of the three.
+ * @return string 'rounded', 'circle' or 'square'.
+ */
+function ayudawp_aiss_corners_from_icon_style( $icon_style, $unknown = 'rounded' ) {
+	if ( null === $icon_style ) {
+		// Missing: both readers fell back to circular.
+		return 'circle';
+	}
+
+	$map = array(
+		'circular' => 'circle',
+		'rounded'  => 'rounded',
+		'square'   => 'square',
+	);
+
+	// A non-string (an array written by hand in the database) is just unknown.
+	return is_string( $icon_style ) && isset( $map[ $icon_style ] ) ? $map[ $icon_style ] : $unknown;
+}
+
+/**
+ * The look of the buttons in the content, defaults and old keys resolved (v2.8.0)
+ *
+ * Until 2.7.x the look was one list of styles where "Icons only" sat next to
+ * "Minimal" or "Outline", plus an "add icons" box and corners that only
+ * applied to icons. Since 2.8.0 what a button carries (text, icon and text,
+ * icon) and how it is painted (the colour) are separate settings, and the
+ * corners apply to every button. A key that is missing is worked out from the
+ * old ones, the same way the 2.8.0 migration writes it, so a site that has not
+ * been migrated, or a shortcode that still says style="icons-only", paints
+ * what it painted before.
+ *
+ * @since 2.8.0
+ * @param array|null $options Plugin options, or null to read them.
+ * @return array {
+ *     @type string $content 'text', 'both' or 'icon'.
+ *     @type string $colors  'minimal', 'brand', 'outline', 'dark' or 'custom'.
+ *     @type string $corners 'rounded', 'circle' or 'square'.
+ *     @type string $size    'normal', 'compact', 'large' or 'fluid'.
+ *     @type string $dark    'disabled' or 'auto'.
+ * }
+ */
+function ayudawp_aiss_get_button_look( $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	$colors     = isset( $options['button_colors'] ) ? (string) $options['button_colors'] : 'minimal';
+	$icons_only = ( 'icons-only' === $colors );
+
+	if ( $icons_only ) {
+		// "Icons only" was icons in brand colours: it says both things.
+		$content = 'icon';
+		$colors  = 'brand';
+	} else {
+		$content = isset( $options['button_content'] ) ? (string) $options['button_content'] : '';
+		if ( ! in_array( $content, ayudawp_aiss_get_look_choices( 'content' ), true ) ) {
+			$content = ! empty( $options['show_icons'] ) ? 'both' : 'text';
+		}
+		if ( ! in_array( $colors, ayudawp_aiss_get_look_choices( 'colors' ), true ) ) {
+			$colors = 'minimal';
+		}
+	}
+
+	/*
+	 * A stored "icons-only" means what it meant in 2.7.x, corners included,
+	 * even next to the new keys: the 2.8.0 migration leaves it in place so that
+	 * going back to 2.7.x right after updating shows the same buttons. The
+	 * first save in 2.8.0 replaces it with "brand" and the new keys rule.
+	 */
+	$corners = ( ! $icons_only && isset( $options['button_corners'] ) ) ? (string) $options['button_corners'] : '';
+	if ( ! in_array( $corners, ayudawp_aiss_get_look_choices( 'corners' ), true ) ) {
+		$corners = ( 'icon' === $content )
+			? ayudawp_aiss_corners_from_icon_style( isset( $options['icon_style'] ) ? $options['icon_style'] : null )
+			: 'rounded';
+	}
+
+	$size = isset( $options['button_size'] ) ? (string) $options['button_size'] : 'normal';
+	if ( ! in_array( $size, ayudawp_aiss_get_look_choices( 'size' ), true ) ) {
+		$size = 'normal';
+	}
+
+	$dark = isset( $options['dark_mode_adaptation'] ) ? (string) $options['dark_mode_adaptation'] : 'disabled';
+	if ( ! in_array( $dark, ayudawp_aiss_get_look_choices( 'dark' ), true ) ) {
+		$dark = 'disabled';
+	}
+
+	return array(
+		'content' => $content,
+		'colors'  => $colors,
+		'corners' => $corners,
+		'size'    => $size,
+		'dark'    => $dark,
+	);
+}
+
+/**
+ * Container classes that paint a look (v2.8.0)
+ *
+ * Shared by the block, the floating bar and their previews. The defaults
+ * (normal size, minimal colours, rounded corners, text only) add no class, so
+ * a block with the look most sites have prints the markup it always did.
+ *
+ * Since 2.8.0 the brand colours of an icon button come from `.brand`, as for
+ * any other button, and `.icons-only` only makes the button a square of the
+ * chosen size. The corners are `.corners-circle` and `.corners-square`, for
+ * every button; until 2.7.x they were `.circular` and `.square`, next to
+ * `.icons-only` only.
+ *
+ * @since 2.8.0
+ * @param array $look Result of ayudawp_aiss_get_button_look() or of
+ *                    ayudawp_aiss_get_floating_bar_look().
+ * @return array Class names, in the order the block has always printed them.
+ */
+function ayudawp_aiss_get_look_classes( $look ) {
+	$classes = array();
+
+	if ( isset( $look['size'] ) && 'normal' !== $look['size'] && in_array( $look['size'], ayudawp_aiss_get_look_choices( 'size' ), true ) ) {
+		$classes[] = 'size-' . $look['size'];
+	}
+
+	if ( isset( $look['content'] ) && 'icon' === $look['content'] ) {
+		$classes[] = 'icons-only';
+	}
+
+	if ( isset( $look['colors'] ) && 'minimal' !== $look['colors'] && in_array( $look['colors'], ayudawp_aiss_get_look_choices( 'colors' ), true ) ) {
+		$classes[] = $look['colors'];
+	}
+
+	if ( isset( $look['corners'] ) && in_array( $look['corners'], array( 'circle', 'square' ), true ) ) {
+		$classes[] = 'corners-' . $look['corners'];
+	}
+
+	if ( isset( $look['content'] ) && 'both' === $look['content'] ) {
+		$classes[] = 'with-icons';
+	}
+
+	return $classes;
+}
+
+/**
+ * The style attribute that carries the custom colours (v2.8.0)
+ *
+ * Empty unless the look is "Custom colors". The values are escaped here, at
+ * the point they become an attribute; the content and the floating bar share
+ * the two colours.
+ *
+ * @since 2.8.0
+ * @param array $look    The look in use.
+ * @param array $options Plugin options.
+ * @return string Attribute string starting with a space, or ''.
+ */
+function ayudawp_aiss_get_custom_colors_attr( $look, $options ) {
+	$custom_bg   = isset( $options['custom_color_bg'] ) ? (string) $options['custom_color_bg'] : '';
+	$custom_text = isset( $options['custom_color_text'] ) ? (string) $options['custom_color_text'] : '';
+
+	if ( ! isset( $look['colors'] ) || 'custom' !== $look['colors'] || '' === $custom_bg ) {
+		return '';
+	}
+
+	return sprintf(
+		' style="--ayudawp-custom-bg:%s;--ayudawp-custom-text:%s;"',
+		esc_attr( $custom_bg ),
+		esc_attr( '' !== $custom_text ? $custom_text : '#ffffff' )
+	);
+}
+
+/**
+ * A posted list of button keys, cleaned (v2.8.0)
+ *
+ * Keeps strings only, in the order received, without repeats, and only keys
+ * of buttons that exist. With `$allowed`, only the ones in that list too: the
+ * buttons chosen for the content or for the bar are always a subset of the
+ * catalog saved in the same request.
+ *
+ * @since 2.8.0
+ * @param mixed      $raw     Posted value.
+ * @param array|null $allowed Keys allowed, or null for every button that exists.
+ * @return array Button keys.
+ */
+function ayudawp_aiss_sanitize_button_list( $raw, $allowed = null ) {
+	$available = ayudawp_aiss_get_available_buttons();
+	$clean     = array();
+
+	foreach ( is_array( $raw ) ? $raw : array() as $key ) {
+		if ( ! is_string( $key ) ) {
+			continue;
+		}
+		$key = sanitize_key( $key );
+		if ( ! isset( $available[ $key ] ) || in_array( $key, $clean, true ) ) {
+			continue;
+		}
+		if ( is_array( $allowed ) && ! in_array( $key, $allowed, true ) ) {
+			continue;
+		}
+		$clean[] = $key;
+	}
+
+	return $clean;
+}
+
+/**
+ * Which of the available buttons the content shows (v2.8.0)
+ *
+ * "All the available ones" is what every version did until 2.7.x; "Choose"
+ * keeps the ones ticked under "Buttons and order", crossed with the catalog,
+ * so a button switched off there leaves the content too. Not ordered here:
+ * the order is applied afterwards, as it always was.
+ *
+ * @since 2.8.0
+ * @param array $enabled Buttons available on the site.
+ * @param array $options Plugin options.
+ * @return array Button keys.
+ */
+function ayudawp_aiss_get_content_buttons( $enabled, $options ) {
+	$enabled = array_values( array_filter( (array) $enabled, 'is_string' ) );
+	$mode    = isset( $options['content_buttons_mode'] ) ? (string) $options['content_buttons_mode'] : 'all';
+
+	if ( 'pick' !== $mode || ! isset( $options['content_buttons_picked'] ) || ! is_array( $options['content_buttons_picked'] ) ) {
+		return $enabled;
+	}
+
+	$picked = array_values( array_intersect( $enabled, $options['content_buttons_picked'] ) );
+
+	// Nothing ticked that is still available: the sanitizer turns that into
+	// "all", and this covers options written some other way.
+	return empty( $picked ) ? $enabled : $picked;
+}
+
+/**
+ * The choices a content type has for its buttons (v2.11.0)
+ *
+ * One list for the sanitizer, the resolver and the screen. "All the available
+ * ones" is the default and leaves the catalog as it is, which is what every
+ * version did until 2.10.x; the other four narrow it for that content type.
+ *
+ * @since 2.11.0
+ * @return array Mode key => label, the default first.
+ */
+function ayudawp_aiss_get_post_type_rule_modes() {
+	return array(
+		'inherit' => __( 'All the available ones (default)', 'ai-share-summarize' ),
+		'ai'      => __( 'AI assistants only', 'ai-share-summarize' ),
+		'social'  => __( 'Social networks only', 'ai-share-summarize' ),
+		'both'    => __( 'AI assistants and social networks', 'ai-share-summarize' ),
+		'none'    => __( 'No buttons', 'ai-share-summarize' ),
+	);
+}
+
+/**
+ * The buttons a rule mode keeps, before its own choice (v2.11.0)
+ *
+ * "Social networks" is the block's second group, as in the order lists: the
+ * social networks, the browser actions and Google favorites.
+ *
+ * @since 2.11.0
+ * @param string $mode Rule mode.
+ * @return array|null Button keys, or null for every button.
+ */
+function ayudawp_aiss_get_post_type_rule_group( $mode ) {
+	if ( 'ai' === $mode ) {
+		return ayudawp_aiss_get_ai_buttons();
+	}
+	if ( 'social' === $mode ) {
+		return ayudawp_aiss_get_social_buttons();
+	}
+	if ( 'none' === $mode ) {
+		return array();
+	}
+	return null;
+}
+
+/**
+ * Content types that can have a rule of their own (v2.11.0)
+ *
+ * The singular destinations of the placements table, so the screen offers a
+ * rule for the same types it offers a place for, filter included. The blog
+ * home and the archives are not content types: a block in a listing follows
+ * the rule of its own post.
+ *
+ * @since 2.11.0
+ * @return array Post type => label.
+ */
+function ayudawp_aiss_get_post_type_rule_targets() {
+	return array_diff_key( ayudawp_aiss_get_placement_targets(), array( 'home' => 1, 'archive' => 1 ) );
+}
+
+/**
+ * The rule of a content type, read defensively (v2.11.0)
+ *
+ * A mode outside the closed list, or a type without a rule, is "All the
+ * available ones". The buttons of its own choice only count when the choice
+ * is on and they are strings; the catalog and the group are crossed later.
+ *
+ * @since 2.11.0
+ * @param string     $post_type Post type.
+ * @param array|null $options   Plugin options, or null to read them.
+ * @return array{mode: string, buttons: array}
+ */
+function ayudawp_aiss_get_post_type_rule( $post_type, $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+
+	$rules = is_array( $options ) && isset( $options['post_type_rules'] ) && is_array( $options['post_type_rules'] ) ? $options['post_type_rules'] : array();
+	$rule  = is_string( $post_type ) && isset( $rules[ $post_type ] ) && is_array( $rules[ $post_type ] ) ? $rules[ $post_type ] : array();
+	$mode  = isset( $rule['mode'] ) && is_string( $rule['mode'] ) && array_key_exists( $rule['mode'], ayudawp_aiss_get_post_type_rule_modes() ) ? $rule['mode'] : 'inherit';
+
+	$buttons = array();
+	if ( ! empty( $rule['pick'] ) && isset( $rule['buttons'] ) && is_array( $rule['buttons'] ) ) {
+		$buttons = array_values( array_filter( $rule['buttons'], 'is_string' ) );
+	}
+
+	return array(
+		'mode'    => $mode,
+		'buttons' => $buttons,
+	);
+}
+
+/**
+ * Narrow a catalog with the rule of a content type (v2.11.0)
+ *
+ * Works on the catalog, not on what each place shows: the block's "Choose"
+ * and the bar's own choice then pick among what is left, and fall back to all
+ * of it when nothing they picked is there, as they already do with the
+ * catalog. A choice of its own with nothing left in the catalog keeps the
+ * whole group, as "Choose" does everywhere else.
+ *
+ * @since 2.11.0
+ * @param array      $catalog   Buttons available on the site.
+ * @param string     $post_type Post type.
+ * @param array|null $options   Plugin options, or null to read them.
+ * @return array Button keys, in catalog order.
+ */
+function ayudawp_aiss_apply_post_type_rule( $catalog, $post_type, $options = null ) {
+	$catalog = array_values( array_filter( (array) $catalog, 'is_string' ) );
+	$rule    = ayudawp_aiss_get_post_type_rule( $post_type, $options );
+
+	if ( 'inherit' === $rule['mode'] ) {
+		return $catalog;
+	}
+
+	$group = ayudawp_aiss_get_post_type_rule_group( $rule['mode'] );
+	if ( is_array( $group ) ) {
+		$catalog = array_values( array_intersect( $catalog, $group ) );
+	}
+
+	if ( ! empty( $catalog ) && ! empty( $rule['buttons'] ) ) {
+		$picked = array_values( array_intersect( $catalog, $rule['buttons'] ) );
+		if ( ! empty( $picked ) ) {
+			$catalog = $picked;
+		}
+	}
+
+	return $catalog;
+}
+
+/**
+ * The buttons a post can show, after every rule that applies to it (v2.11.0)
+ *
+ * The one answer to "which buttons does this post get", for the block in the
+ * content, the theme actions, the floating bar and the shortcode without a
+ * buttons list. The chain, from the most specific: the post (its "Hide share
+ * buttons" box and the noindex rule), its content type, and the catalog under
+ * "Available buttons". Without a post (a listing's floating bar, a shortcode
+ * outside any post) the catalog applies as it is.
+ *
+ * Returns a catalog, not what each place shows: each place still applies its
+ * own choice and order on top.
+ *
+ * @since 2.11.0
+ * @param int        $post_id           Post, or 0 for none.
+ * @param array|null $options           Plugin options, or null to read them.
+ * @param bool       $respect_exclusion Whether the post's own box and the
+ *                                      noindex rule count. The shortcode does
+ *                                      not honour them, as before 2.11.0.
+ * @return array Button keys, in catalog order.
+ */
+function ayudawp_aiss_resolve_buttons_for_post( $post_id, $options = null, $respect_exclusion = true ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	$post_id = absint( $post_id );
+	$catalog = isset( $options['enabled_buttons'] ) && is_array( $options['enabled_buttons'] ) ? array_values( array_filter( $options['enabled_buttons'], 'is_string' ) ) : array();
+
+	if ( ! $post_id ) {
+		$buttons = $catalog;
+	} elseif ( $respect_exclusion && ayudawp_aiss_is_post_excluded( $post_id ) ) {
+		$buttons = array();
+	} else {
+		$post_type = get_post_type( $post_id );
+		$buttons   = $post_type ? ayudawp_aiss_apply_post_type_rule( $catalog, $post_type, $options ) : $catalog;
+	}
+
+	/**
+	 * Filter the buttons a post can show, after its rules.
+	 *
+	 * Receives a catalog (each place applies its own choice and order on
+	 * top), so returning keys outside "Available buttons" adds buttons the
+	 * site has switched off.
+	 *
+	 * @since 2.11.0
+	 * @param array $buttons Button keys.
+	 * @param int   $post_id Post, 0 for none.
+	 */
+	$buttons = apply_filters( 'ayudawp_aiss_buttons_for_post', $buttons, $post_id );
+
+	return is_array( $buttons ) ? array_values( array_filter( $buttons, 'is_string' ) ) : array();
+}
+
+/**
+ * Whether a post shows any button at all (v2.11.0)
+ *
+ * What the content filters, the theme actions and the floating bar ask
+ * before building anything, and what decides whether the summary has buttons
+ * to stick to. "No buttons" for a content type answers like the post's own
+ * box.
+ *
+ * @since 2.11.0
+ * @param int $post_id Post.
+ * @return bool
+ */
+function ayudawp_aiss_post_has_buttons( $post_id ) {
+	return array() !== ayudawp_aiss_resolve_buttons_for_post( $post_id );
+}
+
+/**
+ * The plugin options with the catalog resolved for one post (v2.11.0)
+ *
+ * For the code that reads `enabled_buttons` from the options it is given
+ * (the floating bar and its button lists), so it works on the post's own
+ * catalog without knowing about the rules.
+ *
+ * @since 2.11.0
+ * @param int        $post_id Post, or 0 for none.
+ * @param array|null $options Plugin options, or null to read them.
+ * @return array Options.
+ */
+function ayudawp_aiss_get_options_for_post( $post_id, $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	$options['enabled_buttons'] = ayudawp_aiss_resolve_buttons_for_post( $post_id, $options );
+
+	return $options;
+}
+
+/**
+ * The floating bar's own choices, with defaults resolved (v2.8.0)
+ *
+ * The bar takes its buttons, their order and its look from the content by
+ * default, and can have its own. A key that is missing resolves to the
+ * defaults (as in the content; a few in sight and "More", four of them); the
+ * 2.8.0 migration writes the bar of 2.7.x for sites that already had it on
+ * (every button in sight, brand colours), so nothing changes for them until
+ * they decide. A value that is not in its closed list falls back to its
+ * default without a word, which also covers what a pre-release of 2.8.0 may
+ * have stored.
+ *
+ * @since 2.8.0
+ * @param array|null $options Plugin options, or null to read them.
+ * @return array {
+ *     @type string     $buttons         'inherit' or 'pick'.
+ *     @type array|null $picked          Keys ticked under "Choose", or null if never saved.
+ *     @type string     $groups          'ai', 'social' or 'mixed'.
+ *     @type array|null $order_ai        Own order of the AI group, or null.
+ *     @type array|null $order_social    Own order of the other group, or null.
+ *     @type string     $compact         'partial', 'single' or 'disabled'.
+ *     @type int        $compact_visible Buttons in sight in 'partial', 1 to 5.
+ *     @type string     $look            'inherit' or 'own'.
+ *     @type string     $color           Own colours.
+ *     @type string     $corners         Own corners.
+ *     @type string     $size            Own size, never 'fluid'.
+ *     @type string     $dark            Own dark backgrounds setting.
+ * }
+ */
+function ayudawp_aiss_get_floating_bar_settings( $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	$pick = function ( $key, $choices, $fallback ) use ( $options ) {
+		$value = isset( $options[ $key ] ) && is_scalar( $options[ $key ] ) ? (string) $options[ $key ] : '';
+		return in_array( $value, $choices, true ) ? $value : $fallback;
+	};
+
+	$list = function ( $key ) use ( $options ) {
+		return ( isset( $options[ $key ] ) && is_array( $options[ $key ] ) )
+			? array_values( array_filter( $options[ $key ], 'is_string' ) )
+			: null;
+	};
+
+	$visible = isset( $options['floating_bar_compact_visible'] ) && is_scalar( $options['floating_bar_compact_visible'] )
+		? (int) $options['floating_bar_compact_visible']
+		: 4;
+
+	return array(
+		'buttons'         => $pick( 'floating_bar_buttons', ayudawp_aiss_get_floating_bar_choices( 'buttons' ), 'inherit' ),
+		'picked'          => $list( 'floating_bar_picked' ),
+		'groups'          => $pick( 'floating_bar_groups', ayudawp_aiss_get_floating_bar_choices( 'groups' ), 'ai' ),
+		'order_ai'        => $list( 'floating_bar_order_ai' ),
+		'order_social'    => $list( 'floating_bar_order_social' ),
+		'compact'         => $pick( 'floating_bar_compact', ayudawp_aiss_get_floating_bar_choices( 'compact' ), 'partial' ),
+		'compact_visible' => max( 1, min( 5, $visible ) ),
+		'look'            => $pick( 'floating_bar_look', ayudawp_aiss_get_floating_bar_choices( 'look' ), 'inherit' ),
+		'color'           => $pick( 'floating_bar_color', ayudawp_aiss_get_look_choices( 'colors' ), 'minimal' ),
+		'corners'         => $pick( 'floating_bar_corners', ayudawp_aiss_get_look_choices( 'corners' ), 'rounded' ),
+		'size'            => $pick( 'floating_bar_size', ayudawp_aiss_get_floating_bar_choices( 'size' ), 'normal' ),
+		'dark'            => $pick( 'floating_bar_dark', ayudawp_aiss_get_look_choices( 'dark' ), 'disabled' ),
+	);
+}
+
+/**
+ * Closed list of values for each of the floating bar's own settings (v2.8.0)
+ *
+ * The look reuses the content's lists (ayudawp_aiss_get_look_choices()),
+ * except the size, which has no "fluid".
+ *
+ * @since 2.8.0
+ * @param string $setting 'buttons', 'groups', 'compact', 'look' or 'size'.
+ * @return array Valid values, the default first.
+ */
+function ayudawp_aiss_get_floating_bar_choices( $setting ) {
+	$choices = array(
+		'buttons' => array( 'inherit', 'pick' ),
+		'groups'  => array( 'ai', 'social', 'mixed' ),
+		'compact' => array( 'partial', 'single', 'disabled' ),
+		'look'    => array( 'inherit', 'own' ),
+		'size'    => array( 'normal', 'compact', 'large' ),
+	);
+
+	return isset( $choices[ $setting ] ) ? $choices[ $setting ] : array();
+}
+
+/**
+ * The look the floating bar paints with: the content's or its own (v2.8.0)
+ *
+ * Always icons. Taken from the content, "fluid" becomes "normal": a bar of
+ * buttons stretched to fill the width is not a bar.
+ *
+ * @since 2.8.0
+ * @param array|null $options Plugin options, or null to read them.
+ * @return array Same shape as ayudawp_aiss_get_button_look().
+ */
+function ayudawp_aiss_get_floating_bar_look( $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+	$settings = ayudawp_aiss_get_floating_bar_settings( $options );
+
+	if ( 'own' === $settings['look'] ) {
+		return array(
+			'content' => 'icon',
+			'colors'  => $settings['color'],
+			'corners' => $settings['corners'],
+			'size'    => $settings['size'],
+			'dark'    => $settings['dark'],
+		);
+	}
+
+	$look            = ayudawp_aiss_get_button_look( $options );
+	$look['content'] = 'icon';
+	if ( 'fluid' === $look['size'] ) {
+		$look['size'] = 'normal';
+	}
+
+	return $look;
+}
+
+/**
+ * The content's buttons, in the order the content shows them (v2.8.0)
+ *
+ * Same steps as the block: the available ones (all, or the ones chosen),
+ * ordered by group and within each group, without the buttons this site
+ * cannot show. The Google button set to go outside the block stays out.
+ *
+ * @since 2.8.0
+ * @param array $options Plugin options.
+ * @return array Button keys, in order.
+ */
+function ayudawp_aiss_get_content_ordered_buttons( $options ) {
+	$enabled = isset( $options['enabled_buttons'] ) && is_array( $options['enabled_buttons'] ) ? $options['enabled_buttons'] : array();
+	$order   = isset( $options['button_order'] ) ? (string) $options['button_order'] : 'ayudawp_ai_first';
+	$buttons = ayudawp_aiss_get_content_buttons( $enabled, $options );
+	$ordered = ayudawp_aiss_remove_unavailable_buttons( AyudaWP_AISS_Buttons::ayudawp_order_buttons( $buttons, $order, $options ) );
+
+	if ( 'outside' === ayudawp_aiss_get_google_preferred_placement( $options ) ) {
+		$ordered = array_diff( $ordered, array( 'google_preferred' ) );
+	}
+
+	return array_values( $ordered );
+}
+
+/**
+ * The floating bar's buttons, in order (v2.8.0)
+ *
+ * "As in the content" is the content's list as it is shown, order included.
+ * "Choose and order its own" takes the ones ticked for the bar, crossed with
+ * the catalog, and orders them with the bar's own groups and order. Either
+ * way the buttons the site cannot show, and the Google button set to go
+ * outside the block, stay out.
+ *
+ * @since 2.8.0
+ * @param array|null $options Plugin options, or null to read them.
+ * @return array Button keys for the bar, in order.
+ */
+function ayudawp_aiss_get_floating_bar_buttons( $options = null ) {
+	if ( null === $options ) {
+		$options = get_option( 'ayudawp_aiss_options' );
+	}
+	if ( ! is_array( $options ) ) {
+		$options = array();
+	}
+
+	$settings = ayudawp_aiss_get_floating_bar_settings( $options );
+
+	if ( 'pick' !== $settings['buttons'] || null === $settings['picked'] ) {
+		return ayudawp_aiss_get_content_ordered_buttons( $options );
+	}
+
+	$enabled = isset( $options['enabled_buttons'] ) && is_array( $options['enabled_buttons'] ) ? $options['enabled_buttons'] : array();
+	$picked  = array_values( array_intersect( $enabled, $settings['picked'] ) );
+	if ( empty( $picked ) ) {
+		// The sanitizer turns "Choose" with nothing left into "as in the
+		// content"; this covers options written some other way.
+		return ayudawp_aiss_get_content_ordered_buttons( $options );
+	}
+
+	$groups = array(
+		'ai'     => 'ayudawp_ai_first',
+		'social' => 'ayudawp_social_first',
+		'mixed'  => 'ayudawp_mixed',
+	);
+
+	// The block's ordering, fed with the bar's own lists. Without an own
+	// order yet, a group keeps the content's.
+	$order_options = array(
+		'button_custom_order_ai'     => null !== $settings['order_ai'] ? $settings['order_ai'] : ( isset( $options['button_custom_order_ai'] ) ? (array) $options['button_custom_order_ai'] : array() ),
+		'button_custom_order_social' => null !== $settings['order_social'] ? $settings['order_social'] : ( isset( $options['button_custom_order_social'] ) ? (array) $options['button_custom_order_social'] : array() ),
+	);
+
+	$ordered = ayudawp_aiss_remove_unavailable_buttons( AyudaWP_AISS_Buttons::ayudawp_order_buttons( $picked, $groups[ $settings['groups'] ], $order_options ) );
+
+	if ( 'outside' === ayudawp_aiss_get_google_preferred_placement( $options ) ) {
+		$ordered = array_diff( $ordered, array( 'google_preferred' ) );
+	}
+
+	return array_values( $ordered );
+}
+
+/**
+ * Split the bar's buttons into the ones in sight and the ones behind a toggle (v2.8.0)
+ *
+ * The same three choices as the content on phones. "A few and More" leaves
+ * the first N in sight and the rest behind "More", but only when that would
+ * hide two or more: a button that opens a panel with a single button in it
+ * costs the same room and one click more than showing that button. "A single
+ * Share button" leaves nothing in sight and everything in the panel, as long
+ * as there are two buttons or more. "All" shows them all.
+ *
+ * @since 2.8.0
+ * @param array  $buttons Button keys, in order.
+ * @param string $mode    'partial', 'single' or 'disabled'.
+ * @param int    $visible Buttons in sight in 'partial'.
+ * @return array Two lists: in sight, and behind the toggle.
+ */
+function ayudawp_aiss_split_floating_bar_buttons( $buttons, $mode, $visible = 4 ) {
+	$buttons = array_values( (array) $buttons );
+	$visible = max( 1, (int) $visible );
+
+	if ( 'single' === $mode && count( $buttons ) > 1 ) {
+		return array( array(), $buttons );
+	}
+
+	if ( 'partial' === $mode && count( $buttons ) > $visible + 1 ) {
+		return array( array_slice( $buttons, 0, $visible ), array_slice( $buttons, $visible ) );
+	}
+
+	return array( $buttons, array() );
 }
 
 /**
@@ -1666,6 +2970,7 @@ function ayudawp_aiss_get_localized_platform_names( $options ) {
 		'meta_ai'    => 'Meta AI',
 		'copy_link'  => __( 'Copy link', 'ai-share-summarize' ),
 		'web_share'  => __( 'Share', 'ai-share-summarize' ),
+		'google_preferred' => __( 'Google favorites', 'ai-share-summarize' ),
 	);
 
 	$enabled = isset( $options['enabled_buttons'] ) && is_array( $options['enabled_buttons'] )
@@ -1713,8 +3018,10 @@ function ayudawp_aiss_enqueue_frontend_assets() {
 		true
 	);
 
-	$options          = get_option( 'ayudawp_aiss_options', array() );
-	$dark_adapt_mode  = isset( $options['dark_mode_adaptation'] ) ? $options['dark_mode_adaptation'] : 'disabled';
+	$options         = get_option( 'ayudawp_aiss_options', array() );
+	$dark_adapt_mode = isset( $options['dark_mode_adaptation'] ) ? $options['dark_mode_adaptation'] : 'disabled';
+	// The floating bar has its own since 2.8.0, the content's unless it says otherwise.
+	$bar_look = ayudawp_aiss_get_floating_bar_look( $options );
 
 	wp_localize_script( 'ayudawp-aiss-scripts', 'ayudawpAissL10n', array(
 		'promptCopied'       => __( 'Prompt copied to clipboard!', 'ai-share-summarize' ),
@@ -1738,10 +3045,14 @@ function ayudawp_aiss_enqueue_frontend_assets() {
 		// Dark-mode adaptation: 'disabled' (default) or 'auto'
 		// ('auto' enables the JS background detector that toggles .is-on-dark).
 		'darkAdaptMode'      => $dark_adapt_mode,
+		'darkAdaptBar'       => $bar_look['dark'],
 		// Public AI summary generation (v2.0.0).
 		'publicGenerateUrl'    => esc_url_raw( rest_url( 'aiss/v1/summary/generate' ) ),
 		'summaryGenerating'    => __( 'Generating…', 'ai-share-summarize' ),
 		'summaryGenerateError' => __( 'Generation failed. Try again.', 'ai-share-summarize' ),
+		// The post whose own page this is (v2.7.0), so a box generated by the
+		// visitor button asks for the custom content only there, never in a listing.
+		'singularPostId'       => is_singular() ? (int) get_queried_object_id() : 0,
 		// Copy link and native share (v2.5.0).
 		'linkCopied'           => __( 'Link copied to clipboard!', 'ai-share-summarize' ),
 		'copyFailed'           => __( 'Could not copy. Copy the address from the browser bar.', 'ai-share-summarize' ),
@@ -1834,6 +3145,189 @@ function ayudawp_aiss_clean_html_for_summary( $html ) {
 	$text = preg_replace( '/\.{2,}/', '.', $text );          // ".." → "."
 
 	return trim( $text );
+}
+
+/**
+ * Words of real text in a post, counted the way its summary would see them (v2.6.0)
+ *
+ * Counts on the text ayudawp_aiss_clean_html_for_summary() leaves, so images,
+ * embeds, tables and shortcodes do not count. Counts like core's
+ * wp_trim_words(): by spaces, or by characters in the locales core counts that
+ * way (Chinese, Japanese...), where a post would otherwise never reach the
+ * minimum. Tokens with no letter or digit (a stray dash, the full stops the
+ * cleaner inserts between blocks) are not words.
+ *
+ * @since 2.6.0
+ * @param string $content Raw post content.
+ * @return int Number of words (or characters, in character-count locales).
+ */
+function ayudawp_aiss_count_summary_words( $content ) {
+	$text = ayudawp_aiss_clean_html_for_summary( (string) $content );
+	if ( '' === $text ) {
+		return 0;
+	}
+
+	// wp_get_word_count_type() exists since WordPress 6.2; the plugin still
+	// runs on 6.1, where counting by spaces is what core did too.
+	$type = function_exists( 'wp_get_word_count_type' ) ? wp_get_word_count_type() : 'words';
+
+	if ( 0 === strpos( $type, 'characters' ) ) {
+		return (int) preg_match_all( '/[\p{L}\p{N}]/u', $text );
+	}
+
+	$tokens = preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY );
+	if ( ! is_array( $tokens ) ) {
+		return 0;
+	}
+
+	return count( preg_grep( '/[\p{L}\p{N}]/u', $tokens ) );
+}
+
+/**
+ * Minimum length of a post for it to get an automatic summary (v2.6.0)
+ *
+ * Below it the AI tends to answer that there is nothing to summarize, and
+ * that answer used to be stored and shown as the summary.
+ *
+ * @since 2.6.0
+ * @return int Minimum number of words, 0 for no minimum.
+ */
+function ayudawp_aiss_get_summary_min_words() {
+	/**
+	 * Filter the minimum number of words a post needs for a summary.
+	 *
+	 * Counted on the text the summary is built from (no images, embeds,
+	 * tables or shortcodes). Return 0 to summarize posts of any length.
+	 *
+	 * @since 2.6.0
+	 * @param int $min_words Minimum number of words. Default 50.
+	 */
+	return max( 0, (int) apply_filters( 'ayudawp_aiss_summary_min_words', 50 ) );
+}
+
+/**
+ * Locale a post is written in, when a multilingual plugin knows it (v2.7.1)
+ *
+ * Polylang and WPML store the language of every post, so on a multilingual
+ * site the answer is exact. Without them there is no certain answer: plenty
+ * of sites write in a language other than their settings (many never change
+ * the default en_US), so the site locale is only a hint, given by
+ * ayudawp_aiss_summary_language_instruction().
+ *
+ * @since 2.7.1
+ * @param int $post_id Post ID.
+ * @return string Locale such as 'es_ES', or '' when it is not known for certain.
+ */
+function ayudawp_aiss_get_post_locale( $post_id ) {
+	$post_id = (int) $post_id;
+	$locale  = '';
+
+	if ( $post_id > 0 ) {
+		try {
+			if ( function_exists( 'pll_get_post_language' ) ) {
+				// Polylang: the locale string, or false when the post has none.
+				$locale = pll_get_post_language( $post_id, 'locale' );
+			} else {
+				// WPML (registered in sitepress.class.php): an array with
+				// 'locale', or a WP_Error. Null when no plugin answers.
+				$details = apply_filters( 'wpml_post_language_details', null, $post_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Consuming WPML's own documented filter, not a hook defined by this plugin.
+				if ( is_array( $details ) && isset( $details['locale'] ) ) {
+					$locale = $details['locale'];
+				}
+			}
+		} catch ( \Throwable $e ) {
+			// A multilingual plugin half set up (no languages yet) must never
+			// stop the summary: it just goes without a certain language.
+			unset( $e );
+			$locale = '';
+		}
+	}
+
+	/**
+	 * Filters the language the AI summary of a post is written in.
+	 *
+	 * Comes from Polylang or WPML when one of them is active, and is empty
+	 * otherwise. Return a locale ('es_ES', 'ca', 'pt_BR') to fix the language
+	 * of the summary, for example on a site whose settings say en_US but that
+	 * writes in another language. Return '' to let the AI follow the language
+	 * of the post.
+	 *
+	 * @since 2.7.1
+	 * @param string $locale  Locale of the post, or ''.
+	 * @param int    $post_id Post ID (0 when unknown).
+	 */
+	$locale = apply_filters( 'ayudawp_aiss_summary_locale', is_string( $locale ) ? $locale : '', $post_id );
+
+	// It goes into the instruction sent to the AI: only something shaped like a locale.
+	if ( ! is_string( $locale ) || ! preg_match( '/^[a-z]{2,3}(?:[_-][A-Za-z0-9]{2,8}){0,3}$/', $locale ) ) {
+		return '';
+	}
+
+	return $locale;
+}
+
+/**
+ * How to name a locale in the instruction sent to the AI (v2.7.1)
+ *
+ * "Spanish (Spain), locale es_ES" when PHP has the intl extension, which
+ * knows every language name in English; just "locale es_ES" otherwise, which
+ * the models understand too. WordPress variants (de_DE_formal, pt_PT_ao90)
+ * are named by their language and region.
+ *
+ * @since 2.7.1
+ * @param string $locale Locale.
+ * @return string Description of the locale, in English.
+ */
+function ayudawp_aiss_describe_locale( $locale ) {
+	$locale = (string) $locale;
+	$code   = (string) preg_replace( '/^([a-z]{2,3}(?:_[A-Z]{2})?).*$/', '$1', $locale );
+	$name   = class_exists( 'Locale' ) ? (string) Locale::getDisplayName( $code, 'en' ) : '';
+
+	if ( '' === $name || $name === $code ) {
+		return sprintf( 'locale %s', $locale );
+	}
+
+	return sprintf( '%1$s, locale %2$s', $name, $locale );
+}
+
+/**
+ * The sentence of the AI instruction that sets the language of the summary (v2.7.1)
+ *
+ * Until 2.7.0 the instruction only said "Match the language of the input",
+ * in English like the rest of it, and now and then a model answered in
+ * English for a post written in another language. Now:
+ *
+ * - When the language of the post is known (Polylang, WPML or the
+ *   ayudawp_aiss_summary_locale filter), it is named and required.
+ * - Otherwise the AI follows the language of the post's own sentences, and a
+ *   site language other than English is named as the usual answer. An
+ *   English site language is not named: en_US is the default that many sites
+ *   writing in another language never change, so naming it would push their
+ *   summaries into English.
+ *
+ * Both say that quotes, names and technical terms in another language, and
+ * the language of the instruction itself, do not count.
+ *
+ * @since 2.7.1
+ * @param int $post_id Post ID, or 0 when unknown.
+ * @return string Instruction sentence, in English like the rest of the prompt.
+ */
+function ayudawp_aiss_summary_language_instruction( $post_id = 0 ) {
+	$rule   = 'Quotes, names or technical terms in another language inside the post do not change that, and neither does the language of these instructions.';
+	$locale = ayudawp_aiss_get_post_locale( $post_id );
+
+	if ( '' !== $locale ) {
+		return sprintf( 'Write the summary in %1$s: it is the language this post is written in. %2$s', ayudawp_aiss_describe_locale( $locale ), $rule );
+	}
+
+	$base = 'Write the summary in the language the post itself is written in, judging by its own sentences. ' . $rule;
+	$site = (string) get_locale();
+
+	if ( '' === $site || preg_match( '/^en(?:_|$)/', $site ) ) {
+		return $base;
+	}
+
+	return sprintf( '%1$s This site publishes in %2$s, so it is almost always that one.', $base, ayudawp_aiss_describe_locale( $site ) );
 }
 
 /**
@@ -2072,4 +3566,54 @@ function ayudawp_aiss_get_stopwords() {
 	);
 
 	return array_fill_keys( $words, 1 );
+}
+/**
+ * Address of the plugin's screens in the admin (2.10.0, roadmap entry 66).
+ *
+ * The screens left Settings for a top-level "SummarIA" menu, so they live at
+ * admin.php?page=ai-share-summarize now. The tab keeps its slug, as before:
+ * 'analytics' (the default), 'settings' for the share buttons and
+ * 'ai-summary'. Analytics goes without `&tab=`, the same address as its
+ * submenu. The old address under Settings still works, because
+ * AyudaWP_AISS_Admin::ayudawp_redirect_old_address() sends it here.
+ *
+ * @param string $tab Optional. Tab slug, one of the three above.
+ * @return string Unescaped URL.
+ */
+function ayudawp_aiss_admin_url( $tab = '' ) {
+	$url = admin_url( 'admin.php?page=ai-share-summarize' );
+
+	if ( in_array( $tab, array( 'settings', 'ai-summary' ), true ) ) {
+		$url = add_query_arg( 'tab', $tab, $url );
+	}
+
+	return $url;
+}
+
+/**
+ * Text with its "[" made inert, ready for esc_html() or esc_attr() (2.10.1)
+ *
+ * The share buttons and the summary are added to the_content at priority 10,
+ * and do_shortcode runs at 11 (wp-includes/default-filters.php:209 in 7.2), so
+ * a "[" in what they print starts a shortcode. A post about shortcodes gets a
+ * summary that names them, and the summary box ran them; a title such as "How
+ * to use [gallery]" reached the native share button, which shared the
+ * shortcode's output instead of the title. Neither esc_html() nor esc_attr()
+ * encodes "[". "&#091;" and not
+ * "&#91;": raw inside a shortcode's output, unescape_invalid_shortcodes()
+ * turns "&#91;" back into "[" in that same pass (shortcodes.php:584-587 in
+ * 7.2); after esc_html() or esc_attr() both end up as "&#091;" anyway
+ * (wp_kses_normalize_entities2(), kses.php:3681). The browser shows, and the
+ * share API sends, "[".
+ *
+ * Only for HTML. The summary that REST, the abilities and the editor return
+ * stays as stored. Same recipe as ayudawp_euw_inert_brackets() in EU
+ * Withdrawal (mis-plugins/CLAUDE.md, rule 28).
+ *
+ * @since 2.10.1
+ * @param mixed $value Text as stored, not escaped.
+ * @return string Text to pass to esc_html() or esc_attr().
+ */
+function ayudawp_aiss_inert_brackets( $value ) {
+	return str_replace( '[', '&#091;', (string) $value );
 }

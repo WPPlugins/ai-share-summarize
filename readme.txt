@@ -1,9 +1,9 @@
-=== Share Buttons & AI-powered Summaries ===
+=== SummarIA - AI Summaries & Share Buttons ===
 Contributors: fernandot,ayudawp
 Tags: claude, chatgpt, social share, ai, perplexity
 Requires at least: 6.1
-Tested up to: 7.1
-Stable tag: 2.5.1
+Tested up to: 7.2
+Stable tag: 2.11.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ Inline AI summary on every post + one-click sharing to social networks and 11 AI
 
 == Description ==
 
-**Share Buttons & AI-powered Summaries** turns every post into an AI-aware destination. It generates an **inline AI summary** readers can expand next to the share buttons, and offers one-click sharing to every major social network and the leading AI assistants.
+**SummarIA - AI Summaries & Share Buttons** turns every post into an AI-aware destination. It generates an **inline AI summary** readers can expand next to the share buttons, and offers one-click sharing to every major social network and the leading AI assistants.
 
 Among the **first plugins to integrate the native WordPress 7.0 AI Connectors API**: configure your AI provider once in **Settings > Connectors** (OpenAI, Anthropic, Google) and the plugin reuses those credentials — no API keys to manage, no extra accounts.
 
@@ -24,6 +24,8 @@ Among the **first plugins to integrate the native WordPress 7.0 AI Connectors AP
 * **Collapsible inline block** with native `<details>`, `data-nosnippet` and Schema.org `CreativeWork` microdata, so Google leaves the summary out of its snippets and AI Overviews and it never competes with your own text.
 * **Editor controls** in the block sidebar and the classic meta box: view, edit manually, regenerate on demand, hide per post (independently from the buttons).
 * **Visitor-facing "Generate AI summary" button** for posts without a stored summary, restrictable to extractive-only or open to the AI Client.
+* **Your own content inside the box**: anything you want below the summary, as text, HTML or scripts (an ad, a newsletter form, a map, a notice), loaded when a reader opens the box, with an optional label.
+* **Only where there is something to summarize**: posts with fewer than 50 words of text get no summary, so the box never shows an AI reply saying there was nothing to summarize.
 * **Async generation via WP-Cron**. `[ayudawp_aiss_summary]` shortcode also available.
 
 = Sharing =
@@ -31,14 +33,20 @@ Among the **first plugins to integrate the native WordPress 7.0 AI Connectors AP
 * **Social networks**: X (Twitter), LinkedIn, Facebook, Telegram, WhatsApp, Email, Raindrop, Reddit, Bluesky, LINE, Mastodon, Threads, Pinterest.
 * **AI assistants**: Claude, ChatGPT, Google AI, Gemini, Grok, Perplexity, DeepSeek, Mistral, Copilot, Qwen, Meta AI — each opens with a citation-ready prompt linking back to your URL.
 * **Browser actions**: a **Copy link** button and a **native Share** button that opens the device share sheet (reaching WhatsApp, Signal, Instagram, Messages or AirDrop), shown only where the browser supports it.
+* **Google favorites**: a button that takes readers to the Google tool where they add your site to their favorites, with the clicks counted per post. It can go with the social networks, in a section of its own, or anywhere with the shortcode.
 * **Where they show**: inline before or after the content, through the `[ayudawp_share_buttons]` shortcode, or in a **floating bar** pinned to the left, the right or the bottom of the screen — on its own or alongside the inline block.
 * **Compact on phones**: optionally collapse the whole set behind a single Share button, or show a few buttons plus a More button, without touching the desktop layout.
-* 6 visual styles, 4 sizes, custom colors, brand SVG icons, dark-mode auto-adaptation, drag-and-drop ordering, optional UTM tagging. SEO-friendly (`<a rel="nofollow">` or `<button>`, auto-exclusion on noindex content for all major SEO plugins).
+* 6 visual styles, 4 sizes, custom colors, brand colors with the contrast of WCAG 2.1 AA, brand SVG icons, dark-mode auto-adaptation, drag-and-drop ordering, optional UTM tagging. SEO-friendly (`<a rel="nofollow">` or `<button>`, auto-exclusion on noindex content for all major SEO plugins).
 
 = Analytics =
 
 * Click tracking per platform and per post, timeline chart with per-platform breakdown, period comparison (previous period, same period last year, custom range), CSV export.
 * Dashboard widget with 7-day sparkline. [VigIA](https://wordpress.org/plugins/vigia/) cross-reference (clicks vs. AI crawler visits) when active. Redis/Memcached compatible.
+
+= For AI agents =
+
+* **Abilities API**: 11 abilities that AI agents and automation tools can discover and run through the REST API or an MCP server. They read a post's summary, the posts still missing one, click totals, top posts and top buttons, and they generate, write or delete summaries or hide them on a post.
+* **Same permissions as the screens**: anything about one post needs permission to edit that post, and site-wide figures need permission to manage options. The four that write can be turned off with a filter.
 
 = Why use it? =
 
@@ -50,47 +58,45 @@ Among the **first plugins to integrate the native WordPress 7.0 AI Connectors AP
 
 = Automatic installation =
 
-1. Go to Plugins > Add New in your WordPress admin
-2. Search for "Share Buttons & AI-powered Summaries"
+1. Go to Plugins > Add Plugin in your WordPress admin
+2. Search for "SummarIA"
 3. Click "Install Now" and then "Activate"
-4. Go to Settings > Share Buttons & AI-powered Summaries to configure
+4. Go to the SummarIA menu in the admin sidebar to configure
 
 = Manual installation =
 
 1. Download the plugin ZIP file
-2. Go to Plugins > Add New > Upload Plugin
+2. Go to Plugins > Add Plugin > Upload Plugin
 3. Select the ZIP file and click "Install Now"
 4. Activate the plugin
-5. Configure in Settings > Share Buttons & AI-powered Summaries
+5. Configure it in the SummarIA menu
 
 = Complete setup =
 
-1. **Go to Settings > Share Buttons & AI-powered Summaries**
-2. **Select enabled buttons**: Choose which social networks and AIs to display
-3. **Configure automatic insertion**:
-   - Choose position: Before content, after, both, or disabled (shortcode only)
-   - Select content types: Posts, pages, products, or any Custom Post Type
+1. **Go to the SummarIA menu** in the admin sidebar
+2. **Select the available buttons**: Choose which social networks and AIs your site offers
+3. **Choose where the buttons appear**:
+   - Tick the content types: posts, pages, products, or any custom post type
+   - For each one, before the content, after it, or both. With nothing ticked, the buttons only appear through the shortcode
 4. **Configure SEO integration**: Enable/disable automatic exclusion of noindex content
 5. **Customize AI prompt**: Modify the default text if desired (excellent default included)
 6. **Configure title**: Change the text before buttons and choose heading style
 7. **Set section titles**: Optionally set separate titles for AI and Social groups
 8. **Configure X mentions**: Add your X (Twitter) handle for automatic mentions
 9. **Set Mastodon instance**: Enter your Mastodon server domain if using Mastodon
-10. **Choose visual style**: Minimal, brand colors, outline, dark, custom colors, or icons-only
-11. **Set button size**: Compact, normal, large, or fluid
-12. **Pick custom colors**: Use the color picker when "Custom colors" style is selected
-13. **Configure icons**: Enable icons for text styles or use pure icons-only mode
-14. **Set icon shape**: Choose circular or square corners for icons-only buttons
-15. **Set button order**: Social first, AI first, or mixed — drag & drop to reorder within each group
-16. **Configure SEO settings**: Choose between links with nofollow or button elements
-17. **Configure data retention**: Set retention period and optionally delete all data when plugin is uninstalled
-18. **Configure the AI Summary** in its own tab:
+10. **Choose the appearance**: What each button carries (text, icon and text, or icon only), its color (minimal, brand, outline, for dark backgrounds or custom), its corners (rounded, circular or square), its size and the dark backgrounds setting
+11. **Pick custom colors**: Use the color picker when "Custom colors" is selected
+12. **Set the buttons and their order**: All the available ones or the ones you choose, AI first, social first or mixed, and drag to reorder within each group
+13. **Set the floating bar**: Where it appears, and its buttons, how many in sight and its appearance, taken from the in-content buttons or its own
+14. **Configure SEO settings**: Choose between links with nofollow or button elements
+15. **Configure data retention**: Set retention period and optionally delete all data when plugin is uninstalled
+16. **Configure the AI Summary** in its own tab:
     - Choose the generation mode (AI with extractive fallback, AI only, extractive only, or disabled) and, optionally, the AI model
-    - Choose position (before / after the buttons, before the content, or disabled)
+    - Choose position (before or after the buttons, before or after the content, or disabled)
     - Pick the post types where summaries should be generated (fully independent from the buttons' list)
     - Optionally enable the visitor-facing "Generate AI summary" button for posts without a stored summary
     - On WordPress 7.0+, configure your AI provider in **Settings > Connectors** (the plugin reuses those credentials — no API keys to manage here)
-19. **Save changes** (the Share Buttons and AI Summary tabs each save their own options)
+17. **Save changes** (the Share Buttons and AI Summary tabs each save their own options)
 
 **Manual insertion with shortcode:**
 - Share buttons: `[ayudawp_share_buttons]`
@@ -115,15 +121,36 @@ Among the **first plugins to integrate the native WordPress 7.0 AI Connectors AP
 
 = Is this plugin completely free? =
 
-Yes, Share Buttons & AI-powered Summaries is 100% free with all features included, including support for all social networks, AI platforms, and the full analytics dashboard with CSV export.
+Yes, SummarIA is 100% free with all features included, including support for all social networks, AI platforms, and the full analytics dashboard with CSV export.
 
 = How does the inline AI summary work? =
 
-When you publish or update a post, the plugin generates a short summary asynchronously (in a background WP-Cron event, to avoid blocking the editor save). The summary then appears inline next to the share buttons, inside a collapsible block. Visitors can expand it without leaving the page. You can disable the feature globally in **Settings > Share Buttons & AI-powered Summaries > AI Summary**, choose where the summary is placed (before/after the buttons, or before the content), and override or edit the text per post from the editor sidebar.
+When you publish or update a post, the plugin generates a short summary asynchronously (in a background WP-Cron event, to avoid blocking the editor save). The summary then appears inline next to the share buttons, inside a collapsible block. Visitors can expand it without leaving the page. You can disable the feature globally in **SummarIA > AI Summary**, choose where the summary is placed (before or after the buttons, or before or after the content), and override or edit the text per post from the editor sidebar.
+
+= Why does a short post have no summary? =
+
+A post needs at least 50 words of text. Images, embeds, captions and tables do not count.
+
+* Below that, the AI tends to answer that there is nothing to summarize, and that answer would end up in the box.
+* So no summary is generated and the visitor button does not appear.
+* A summary you write by hand in the editor is always shown.
+* The editor tells you when a post is below the minimum.
+* Developers can change the minimum with the `ayudawp_aiss_summary_min_words` filter (0 turns it off).
+
+= Can I add my own content or ads inside the summary box? =
+
+Yes, in **SummarIA > AI Summary**, under Custom content inside the box.
+
+* Anything fits: text, HTML or scripts, such as an ad, a newsletter form, a map or a notice.
+* It goes below the summary, on the post itself, and only loads when a reader opens the box.
+* You can also leave it empty and fill the element with id `ayudawp-aiss-custom` from an ad server or Google Tag Manager. The `ayudawp_aiss_custom_visible` event, also pushed to the dataLayer, tells a tag when the box opens.
+* Scripts that queue their work (AdSense, Google Ad Manager, Tag Manager) work. Scripts that use document.write do not.
+* An optional label goes above it: Advertisement, or your own text.
+* Only users who can publish unfiltered HTML can change it. On a network, that is the super admin.
 
 = How do I choose the AI generation mode and model? =
 
-The **AI Summary generation** setting is a single selector with four modes: *AI with extractive fallback* (recommended), *AI only*, *Extractive only* (never contacts a provider), and *Disabled*. The **AI model** selector lists the models your configured providers expose; leave it on *Automatic* to let the plugin pick a fast, cost-effective model per provider instead of the newest, most expensive flagship.
+The **How summaries are generated** setting is a single selector with four modes: *AI with extractive fallback* (recommended), *AI only*, *Extractive only* (never contacts a provider), and *Disabled*. The **AI model** selector lists the models your configured providers expose; leave it on *Automatic* to let the plugin pick a fast, cost-effective model per provider instead of the newest, most expensive flagship.
 
 = Where do I configure API keys for the AI summary? =
 
@@ -143,11 +170,15 @@ Only when the WP AI Client integration is active. In that case, the post content
 
 = AI generation worked before, now everything falls back to "Basic summary". What changed? =
 
-If you have the canonical **AI** plugin from wordpress.org installed, go to **Tools > Connector Approvals** and make sure the toggle next to "Share Buttons & AI-powered Summaries" is enabled for your provider. That plugin's approval system intercepts outbound AI requests and silently blocks any plugin it hasn't approved yet. When this is the likely cause, the plugin's settings page surfaces a direct link to the approvals screen alongside the standard error message.
+If you have the canonical **AI** plugin from wordpress.org installed, go to **Tools > Connector Approvals** and make sure the toggle next to "SummarIA - AI Summaries & Share Buttons" is enabled for your provider. That plugin's approval system intercepts outbound AI requests and silently blocks any plugin it hasn't approved yet. When this is the likely cause, the plugin's settings page surfaces a direct link to the approvals screen alongside the standard error message.
 
 = How does the analytics dashboard work? =
 
-The analytics dashboard tracks every button click on your site, showing you which platforms are most popular and which content gets the most engagement. You can filter by date range (7 to 365 days or custom dates), compare with a previous period, the same period last year, or custom dates, and view data in timeline charts, platform tables, and content performance tables. Stat cards show percentage changes when comparison is active. You can download data as CSV files from the export dropdown. A dashboard widget provides a quick 7-day summary right on your WordPress admin homepage.
+The analytics dashboard tracks every button click on your site, showing you which platforms are most popular and which content gets the most engagement. You can filter by date range (today, the last 7 days up to a year, all time, or custom dates), compare with a previous period, the same period last year, or custom dates, and view data in timeline charts, platform tables, and content performance tables. In the platforms table, the click count of each button opens the posts it was clicked from. Stat cards show percentage changes when comparison is active. You can download data as CSV files from the export dropdown. A dashboard widget provides a quick 7-day summary right on your WordPress admin homepage.
+
+= Why are no clicks counted, or why does the button to generate the summary do nothing? =
+
+Something on your site is probably closing the REST API to visitors, usually a security plugin. Look for the SummarIA test in Tools → Site Health: if it finds a problem, it tells you which addresses to allow.
 
 = How do I export analytics data? =
 
@@ -155,7 +186,7 @@ In the Analytics tab, use the date filter to select the period you want, then cl
 
 = What is VigIA and how does the integration work? =
 
-[VigIA](https://wordpress.org/plugins/vigia/) is a free WordPress plugin by AyudaWP that monitors AI crawler visits to your site — tracking bots like GPTBot (ChatGPT), ClaudeBot, PerplexityBot and 50+ more. When VigIA is active alongside Share Buttons & AI-powered Summaries, the analytics dashboard shows an additional panel where you can cross-reference your share button clicks with AI crawler activity. This lets you see, for example, whether a spike in Claude clicks correlates with increased ClaudeBot crawling of that content. You can install VigIA directly from the plugin screen.
+[VigIA](https://wordpress.org/plugins/vigia/) is a free WordPress plugin by AyudaWP that monitors AI crawler visits to your site — tracking bots like GPTBot (ChatGPT), ClaudeBot, PerplexityBot and 50+ more. When VigIA is active alongside SummarIA, the analytics dashboard shows an additional panel where you can cross-reference your share button clicks with AI crawler activity. This lets you see, for example, whether a spike in Claude clicks correlates with increased ClaudeBot crawling of that content. You can install VigIA directly from the plugin screen.
 
 = Will it slow down my website? =
 
@@ -163,11 +194,11 @@ No. The plugin is ultra-optimized with a modular structure and lightweight SVG i
 
 = How do I hide buttons on specific pages? =
 
-Edit the post or page where you want to hide buttons, find the "Share Buttons & AI-powered Summaries" meta box in the sidebar, and check "Hide share buttons on this content". The AI summary has its own independent checkbox ("Hide AI summary on this content"), so you can hide either feature — or both — on any post. This works with both the classic editor and the block editor.
+Edit the post or page where you want to hide buttons, find the "SummarIA" box in the sidebar, and check "Hide share buttons on this content". The AI summary has its own independent checkbox ("Hide AI summary on this content"), so you can hide either feature — or both — on any post. This works with both the classic editor and the block editor.
 
 = Can I automatically hide buttons on noindex content? =
 
-Yes! The plugin integrates with major SEO plugins (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework, Visibility). Enable the "Exclude noindex content" option in settings to automatically hide buttons on content marked as noindex.
+Yes! The plugin integrates with major SEO plugins (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework, Visibility, NoIndexer). Enable the "Exclude noindex content" option in settings to automatically hide buttons on content marked as noindex.
 
 = What's the difference between Google AI and Gemini buttons? =
 
@@ -191,13 +222,14 @@ Since Mastodon is a federated network, the share link needs to point to your spe
 
 = Can I customize the visual appearance? =
 
-Yes, you can choose from 6 predefined styles:
-- **Minimal (default)**: Clean transparent design with borders
-- **Brand**: Each platform's characteristic colors
-- **Outline**: Brand-colored borders with transparent background, fills on hover
-- **Dark**: Optimized for dark backgrounds
-- **Custom colors**: Pick your own background and text colors with a color picker
-- **Icons-only**: Modern style showing only platform icons
+Yes. The appearance has one row per setting, the same for the in-content buttons and the floating bar:
+- **Button**: text only (default), icon and text, or icon only
+- **Color**: minimal (default), brand colors, outline, for dark backgrounds, or custom colors with a color picker
+- **Corners**: rounded (default), circular or square, for every button
+- **Size**: normal (default), compact, large or fluid
+- **Dark backgrounds**: off, or automatic, which follows the background of your page, also when the visitor switches between light and dark
+
+The brand colors are those of each network, darker only where white text on them would not be easy to read. All of them meet the contrast of WCAG 2.1 AA: 4.5 to 1 for text and 3 to 1 for icons. With custom colors, the contrast depends on the ones you choose.
 
 = Can I change the button size? =
 
@@ -210,8 +242,8 @@ Yes, four sizes are available:
 = How do the icons work? =
 
 The icon system uses official brand SVG paths from Simple Icons where available, ensuring accurate and recognizable platform logos. Options include:
-- **Icons with text**: Add icons to the left of button text in any style
-- **Icons-only**: Show only icons in circular or square buttons
+- **Icon and text**: The icon to the left of the button text, in any color
+- **Icon only**: Square buttons with only the icon, in any color and with any corners
 - **Smart tooltips**: Platform names appear when hovering over any button
 - **Responsive**: Icons automatically adapt to screen size
 
@@ -225,13 +257,12 @@ Yes, you can:
 
 = How does automatic insertion work? =
 
-You have complete control:
-- **Before content**: Buttons appear before the post text
-- **After content**: Buttons appear after the post text  
-- **Both positions**: Buttons in both locations
-- **Disabled**: Use only shortcode `[ayudawp_share_buttons]`
+In **SummarIA > Share Buttons**, under Where they appear, tick the content types that get buttons and choose where they go on each one:
+- **Before the content**
+- **After the content**
+- **Before and after**
 
-Plus, you choose exactly which content types display buttons.
+With nothing ticked, the buttons only appear where you place the `[ayudawp_share_buttons]` shortcode.
 
 = Can I control which content types show buttons? =
 
@@ -242,11 +273,12 @@ Absolutely. You can select from all post types registered in your WordPress:
 
 = How do I customize the AI prompt? =
 
-In Settings > Share Buttons & AI-powered Summaries you'll find:
-- **Default prompt**: Pre-optimized for best results with citation
-- **Custom text field**: Add personalized text to all AI prompts
-- **X handle**: Configure automatic mentions in social shares
-- The plugin automatically adds your content URL as source
+In **SummarIA > Share Buttons**, under What is sent to the AI assistants, you'll find:
+- **Prompt**: what the AI is asked to do with your post, pre-optimized for citation
+- **Extra text**: added after the prompt in every AI button, before the link to your post
+- The plugin automatically adds your post URL as the source
+
+The X account to mention in shares to X is under Accounts and advanced.
 
 = What happens if an AI changes its URL? =
 
@@ -256,6 +288,17 @@ We continuously monitor and update all AI links to ensure they work correctly. T
 
 Yes, with the shortcode you can display only the buttons you want:
 `[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,mastodon,threads"]`
+
+= Can each content type show different buttons? =
+
+Yes. Under Available buttons, By content type, each one can show:
+
+- All the available buttons (the default)
+- Only the AI assistants, or only the social networks
+- Both groups, or only the ones you tick
+- No buttons
+
+It applies to the content and the floating bar. The box that hides the buttons on a single post or page still goes first.
 
 = Is it GDPR compliant? =
 
@@ -276,7 +319,7 @@ LINE is extremely popular in Asian markets (Japan, Taiwan, Thailand). The plugin
 
 Google AI Mode has a default behavior of responding in English regardless of browser or site language. To get responses in your preferred language, add a custom instruction in the plugin settings.
 
-Go to Settings > Share Buttons & AI-powered Summaries > "Custom text in prompts" and add:
+Go to **SummarIA > Share Buttons**, find **Extra text** under What is sent to the AI assistants, and add:
 `Deliver the response in Spanish` (or your preferred language)
 
 This instruction will be added to all AI prompts, ensuring responses match your language preference.
@@ -288,27 +331,40 @@ Gemini has a special behavior:
 - Opens Gemini in a new tab
 - User can paste the prompt directly and get the summary
 
-= How do DeepSeek, Copilot, and Qwen work? =
+= How do DeepSeek and Copilot work? =
 
-DeepSeek, Copilot, and Qwen work the same way as Gemini:
+DeepSeek and Copilot work the same way as Gemini:
 - Clicking the button automatically copies the prompt to clipboard
 - A notification appears confirming the copy
 - The platform opens in a new tab
 - User can paste the prompt with Ctrl+V and get the summary
 
-This approach is used because these platforms don't support URL parameters for prompts. Meta AI worked this way until 2.5.0; it now accepts the prompt in the address, like Claude or ChatGPT, so its button opens with the prompt already written. The list is checked on every release, because platforms add and remove this support over time.
+This approach is used because these platforms don't support URL parameters for prompts. Meta AI and Qwen used to work this way. Now they accept the prompt in the address, like Claude or ChatGPT, so their buttons open with the prompt already written. The list is checked on every release, because platforms add and remove this support over time.
 
 = What is the floating bar and how is it different from the inline buttons? =
 
-The inline block is inserted before or after the post content and scrolls away with it. The floating bar stays pinned to the viewport while the reader scrolls: on the left edge, the right edge or along the bottom, always as icons. It shows the same buttons you enabled, in the same order.
+The inline block is inserted before or after the post content and scrolls away with it. The floating bar stays pinned to the screen while the reader scrolls: on the left edge, the right edge or along the bottom, always as icons.
 
-You can use both at once, or only the bar: untick every destination under "Where the buttons appear" and turn the bar on with its own destinations. Three options control how intrusive it is: showing it only while the reader scrolls down, hiding it on phones (the default), and standing aside on pages where the inline block is already showing. On phones the side positions turn into a bottom strip, because a vertical column would eat the reading area.
+It is set up like the in-content buttons, with the same rows:
 
-Its CSS and JavaScript live in separate files that are only loaded on pages where the bar is shown, so a site with the bar off downloads nothing extra.
+* **Buttons and order**: as in the content (default), or its own buttons in its own order.
+* **In sight**: a few and a + button (four by default), a single Share button that opens them all, or all of them. The rest open in a panel beside the bar.
+* **Appearance**: as in the content (default), or its own color, corners, size and dark backgrounds setting.
+* **Preview**: a sample of the bar that follows every change before you save.
+
+You can use both at once, or only the bar. Three options control how intrusive it is: show it only while scrolling down, hide it on phones (the default), and stand aside where the inline block already shows. On phones the side positions turn into a bottom strip.
+
+Its CSS and JavaScript only load on pages where the bar is shown.
 
 = How does compact mode on phones work? =
 
-It reduces how much room the buttons take on a phone screen, and only there: the desktop layout is untouched. There are two shapes. "A single Share button" hides the whole block behind one button that opens it. "A few buttons plus a More button" keeps the first two to five visible (you choose how many) and puts the rest behind More. The visible ones are the first in the order you set by dragging the platforms in the settings, so put the ones that matter at the top of their group.
+It reduces how much room the buttons take on a phone screen, and only there: the desktop layout is untouched. It is the "In sight" row of the in-content buttons:
+
+* **A few and More** (default, with three): the first one to five stay in sight and the rest go behind More.
+* **A single Share button**: the whole block hides behind one button that opens it.
+* **All**: every button in sight.
+
+The ones in sight are the first in the order you set by dragging the platforms, so put the ones that matter at the top of their group.
 
 Everything is rendered by the server and only shown or hidden with CSS, so it works with page caching and the buttons are in the page for search engines either way.
 
@@ -317,6 +373,28 @@ Everything is rendered by the server and only shown or hidden with CSS, so it wo
 "Copy link" copies the post address to the clipboard and confirms it on screen. "Share" hands the post to your device own share sheet, which is where WhatsApp, Signal, Instagram, Messages or AirDrop appear — anything installed on the device, without a button per app.
 
 The Share button is only rendered where the browser supports it (most mobile browsers, Safari and Chrome on desktop), so visitors on a browser without it never see a button that does nothing. Both count in the analytics like any other button.
+
+= What does the Google favorites button do? =
+
+It opens the Google tool where a reader adds your site to their favorites (Google called them preferred sources until December 2026). Your stories then show up more for them:
+
+* In Top Stories.
+* In AI Mode and AI Overviews, if Search Console includes your site in Search generative AI features.
+
+* It is a plain link: nothing loads from Google until someone clicks it.
+* Analytics counts its clicks and, in the platforms table, lists the posts they came from. Google does not show you this anywhere.
+* It is off until you tick it, under Google in the button list.
+* It is not shown if your site lives in a subfolder or asks search engines not to index it, because Google cannot list those. The settings screen tells you when that happens.
+
+= Can I show the Google favorites button apart from the others? =
+
+Yes. Under the button list, choose where it goes:
+
+* **With the social networks**, like any other button.
+* **In a section of its own**, at the end of the block, with a title of your choice or a thin line above it.
+* **Outside the block**: it leaves the block and the floating bar, and shows only where you place it.
+
+To place it anywhere (a Shortcode block, a widget, a template), use `[ayudawp_share_buttons buttons="google_preferred" title_text="Follow us on Google"]`. A shortcode that names it shows it whatever you chose above.
 
 = What are the UTM options for? =
 
@@ -332,11 +410,11 @@ Yes, it's compatible with:
 
 = Can I disable automatic insertion completely? =
 
-Yes, set automatic insertion to "Disabled" in settings and use only the shortcode `[ayudawp_share_buttons]` where you want buttons to appear.
+Yes. Under Where they appear, untick every content type and place the `[ayudawp_share_buttons]` shortcode where you want buttons to appear.
 
 = What happens to my settings when I uninstall the plugin? =
 
-By default, your settings are preserved even after uninstalling. However, you can enable the "Delete all plugin data when plugin is deleted" option in the Data cleanup section if you want automatic cleanup. This will also delete all analytics data stored in the database.
+By default, your settings are preserved even after uninstalling. However, you can tick "Also delete everything when the plugin is uninstalled" under Analytics data, in **SummarIA > Share Buttons**, if you want automatic cleanup. This also deletes all analytics data stored in the database.
 
 = Which SEO plugins are compatible? =
 
@@ -347,8 +425,20 @@ The plugin detects and integrates with:
 - SEOPress
 - The SEO Framework
 - Visibility
+- NoIndexer
 
 When enabled, buttons will automatically be hidden on content marked as noindex in any of these plugins. With Visibility, both the per-post noindex and its bulk per-content-type rules (with their per-post exceptions) are respected.
+
+= Can AI agents and MCP clients use the plugin? =
+
+Yes, through the WordPress Abilities API, which WordPress includes since 6.9 (older versions simply do not list them).
+
+* The plugin adds 11 abilities in the SummarIA category, named `ayudawp-aiss/...`.
+* Seven read: a post's summary, posts without one, available buttons, click totals, top posts, top buttons and the clicks of one post.
+* Four write: generate, write or delete a summary, and hide the buttons or the summary on a post.
+* They show in the REST API under `wp-abilities/v1` and in any MCP server that reads abilities, such as the MCP Adapter.
+* Each one asks for the same permission as the screen that does the same thing.
+* To turn off the four that write: `add_filter( 'ayudawp_aiss_can_write_via_abilities', '__return_false' );`
 
 == External services ==
 
@@ -376,14 +466,14 @@ If you do not configure any Connector, or your WordPress version is below 7.0, t
 
 = How to opt out =
 
-- Set **AI Summary generation** to *Disabled* in the **AI Summary** tab of the plugin settings.
+- Set **How summaries are generated** to *Disabled* in **SummarIA > AI Summary**.
 - Or choose *Extractive only* to keep summaries fully local — zero external requests, ever.
 - Or choose *AI only* while leaving no Connector configured — no requests will be sent, and summaries simply won't be generated.
 - The visitor-facing "Generate AI summary" button is off by default; if enabled, you can additionally restrict it to the extractive PHP path so visitor clicks never reach an external provider.
 
 = Sharing buttons =
 
-The social and AI sharing buttons render as `<a>` / `<button>` elements that open the respective destination only when the **visitor** clicks them — your server does not contact those services. The plugin's analytics endpoint that records button clicks runs locally on your own site.
+The social and AI sharing buttons render as `<a>` / `<button>` elements that open the respective destination only when the **visitor** clicks them — your server does not contact those services. The same goes for the Google favorites button, a plain link to [Google's favorites tool](https://www.google.com/preferences/favorites) with your domain in it: no Google script is loaded ([Terms of service](https://policies.google.com/terms) · [Privacy policy](https://policies.google.com/privacy)). The plugin's analytics endpoint that records button clicks runs locally on your own site.
 
 == Screenshots ==
 
@@ -401,44 +491,22 @@ The social and AI sharing buttons render as `<a>` / `<button>` elements that ope
 
 == Changelog ==
 
-= 2.5.1 =
-The summary box is now actually kept out of Google snippets and AI Overviews: data-nosnippet moves from the aside, which Google ignores, to a div that wraps the whole box. Clear your page cache after updating.
+= 2.11.0 =
+Choose which share buttons each content type shows: only the AI assistants, only the social networks, both groups, a few of them or none. The floating bar and the shortcode follow the same choice.
 
-* Fix: The summary box was never actually kept out of Google snippets and AI Overviews, as the readme promised. Since 2.0.0 the `data-nosnippet` attribute sat on the `<aside>`, and Google only reads it on `div`, `span` and `section`. It now sits on a `div` that wraps everything inside the box, for both the summary and the Generate button. Classes, styles and the Schema.org microdata do not change. It takes effect the next time Google crawls each post, so if you use a page cache, clear it after updating so the new markup is the one being served.
-
-= 2.5.0 =
-New floating share bar, compact mode for phones, Copy link and native Share buttons, UTM tagging, and a reorganised settings screen where the three overlapping location settings become a single list.
-
-* New: The settings screen is reorganised. Where the buttons appear was governed by three settings that had to agree with each other (the locations, the content types and the insertion position), two of them listing overlapping things, and nothing on screen said the condition was an AND, so ticking one of them and seeing no buttons was the usual first experience. They are now a single list with one row per destination and its own position, which also makes possible something that was not before: buttons after the content on posts and before it on pages. Your current setup is migrated to the new list, keeping what visitors were actually seeing rather than the literal settings. The rest of the screen is grouped under headings, with related settings side by side, so the two halves of the same decision are no longer twelve rows apart.
-* New: The buttons you enable are shown as the real buttons, in the style you picked, and the preview repaints as you change the style, the icons or the corner shape. The AI Summary tab gets the same treatment: its thirteen settings are now four groups, and the block appearance is decided against a live sample instead of by saving and reloading.
-* New: The floating bar can have its own destinations, so the inline block and the bar no longer have to appear in the same places: the block on posts and the bar on the blog home, or the other way round.
-* New: Floating share bar. A new option pins the same enabled buttons, in icon form, to the left edge, the right edge or the bottom of the screen on single content. It can accompany the inline block or replace it entirely, it can use its own destinations so the two never have to coincide, it can be set to appear only while the reader scrolls down, and it can be told to stand aside on pages where the inline block is already showing. On phones it is hidden by default, and the side positions become a strip along the bottom when it is switched on, because a column pinned to the side of a small screen eats the reading area. Its CSS and JS are separate files, loaded only on pages where the bar is shown.
-* New: Compact mode on phones. The buttons block can now show a single Share button that opens the rest, or a few buttons plus a More button, so a long list of platforms no longer fills the screen on mobile. The desktop layout is unchanged, and which buttons stay visible follows the order you set by dragging.
-* New: Copy link button. A new platform that copies the post address to the clipboard, confirms it on screen and counts in the analytics like any other button.
-* New: Native share button. Uses the browser share sheet, which reaches WhatsApp, Signal, Instagram, Messages, AirDrop and any other app installed on the device. It is only rendered where the browser supports it, so it never shows as a dead button.
-* New: Optional UTM tagging. A checkbox adds utm_source (the platform), utm_medium (social, ai or share) and an optional campaign name to the shared link, so you can tell this traffic apart in your analytics.
-* New: The summary now has a position per content type, like the buttons: next to them on posts and before the content on pages, which a single global position could not express. "Do not display" becomes one of those positions, so a type can still generate its summary for the shortcode or the REST API without printing it.
-* Improved: The buttons you can enable are now shown in the settings as the buttons themselves, grouped into social networks, AI assistants and browser actions, each rendered with the style you picked. It replaces the row of bare icons, which said nothing about size, colour or shape.
-* Improved: The default label of the summary block is now "TL;DR (AI Generated)". It says what the block is in the words readers already use, and it states plainly that a machine wrote it, which is what the EU AI Act expects of generated content shown to the public. A label you set yourself is untouched.
-* Improved: Compact mode on phones is on by default for new installs, showing a single Share button that opens the rest. Updating sites keep whatever they had.
-* Improved: Meta AI now opens with the prompt already written, instead of copying it to the clipboard for you to paste. Checked platform by platform in September 2026: Gemini, DeepSeek, Copilot and Qwen still offer no way to pre-fill the prompt from the address, so those four keep copying it.
-* Improved: The settings screen uses the width it has. The form was capped well below what the browser offered while the promo cards ran along the bottom, where nobody scrolls; the content now sits in one column with the cards in a rail beside it that follows as you scroll, and folds underneath on narrower screens. Every field, description and heading shares one measure instead of two.
-* Improved: Less weight on pages that have nothing to show. The stylesheet and the script were loaded on every singular view, archive and blog home whenever the buttons were not placed there, in case a shortcode turned up; a site with the buttons on posts was downloading 71 KB on its home page and on every archive to render nothing at all. They now load where something is actually placed, plus singular views whose content really does carry the shortcode. The list of platform names sent with the script is trimmed to the buttons you enabled.
-* Improved: The front end no longer loads jQuery for the share buttons. The script was rewritten in plain JavaScript, so a block theme that does not use jQuery stops loading it (about 85 KB and one request) just to show the buttons. The same pass moved the hover effect and the mobile icon grid to the stylesheet, replaced a browser event removed from Chrome in 2024, reduced the tooltip to a single shared element instead of one per button, and sends click tracking with sendBeacon so it survives the page being replaced by the destination.
-* Improved: Accessibility of the buttons block. Each group of buttons is now announced with the section title you wrote, or with a description when there is none, the keyboard focus ring no longer appears on mouse clicks, and the copy confirmation is announced by screen readers.
-* Improved: Click tracking identifies the post directly from the buttons block, instead of relying on the theme marking the article in a particular way, so analytics are accurate on more themes.
-* Improved: The summary, provider and content-hash post fields are sanitized on save. They are written by the plugin itself and the output was already escaped, so nothing changes on screen; it closes the gap on the way in as well.
-* Fix: The Minimal and Outline styles of the summary block were indistinguishable, both drawing the same thin grey box. Minimal is now genuinely minimal, a rule above the block and nothing else, and Outline draws a real box in the accent colour with its heading to match.
-* Fix: With a filled style (Brand, Dark or Custom colours), the "Generate AI summary" button that visitors see was painted as a full-width slab of colour with a small outlined button floating inside it. The colour now belongs to the button itself.
-* Fix: The "fluid" button size behaved exactly like "normal" on phones. Both ended up as one full-width button per row, so choosing fluid changed nothing below 480 pixels; it now fills the row two buttons at a time, which is what it does on wider screens.
-* Fix: The visitor generation limit could be bypassed on sites that trust a proxy header. Since 2.4.4 those headers are only read when the site opts in, but the address was taken from the start of the forwarding chain, which is the part the visitor writes. It now reads the end of the chain, and only when the request actually arrives from the proxy: an address declared with the new ayudawp_aiss_trusted_proxies filter, or the site own network when no list is declared.
+* New: Under Available buttons, the new By content type row sets what each content type shows: all the available buttons (as until now), only the AI assistants, only the social networks (with the browser actions and Google favorites), both groups, or no buttons. With Choose which ones, it shows only the ones you tick in that group. It applies to the buttons in the content and in the floating bar, which still pick their own among them. The box that hides the buttons on a single post or page still goes first.
+* New: On the blog home and the archives, the buttons of each post follow the choice of its content type. The floating bar of those pages shares the page, so it keeps showing the available buttons.
+* New: The `[ayudawp_share_buttons]` shortcode without a `buttons` list follows the choice of the content type of the post it is in, so a template made with a page builder follows it too. With No buttons it prints nothing. With `buttons`, it shows those, and with a `url` of its own, all the available buttons, as before. The box that hides the buttons on a post still does not apply to the shortcode.
+* New: With No buttons, a summary set to go right before or after the buttons shows at the start of the content, as on a post with its buttons hidden.
+* New: For developers, the `ayudawp_aiss_buttons_for_post` filter receives the buttons a post can show after these rules.
+* Fix: With no button ticked under Available buttons, a summary set to go right before or after the buttons was not shown. It now shows at the start of the content.
 
 For older changelog entries, please check the [changelog.txt](https://plugins.svn.wordpress.org/ai-share-summarize/trunk/changelog.txt) file
 
 == Upgrade Notice ==
 
-= 2.5.1 =
-The summary box is now actually kept out of Google snippets and AI Overviews: data-nosnippet moves from the aside, which Google ignores, to a div that wraps the whole box. Clear your page cache after updating.
+= 2.11.0 =
+Choose which share buttons each content type shows: only the AI assistants, only the social networks, both groups, a few of them or none. The floating bar and the shortcode follow the same choice.
 
 == Advanced Usage ==
 
@@ -448,7 +516,7 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **buttons**: Comma-separated list of buttons to display
 - Example: `[ayudawp_share_buttons buttons="claude,chatgpt,deepseek,twitter,mastodon"]`
-- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, reddit, bluesky, line, mastodon, threads, pinterest, copy_link, web_share, claude, chatgpt, google_ai, gemini, grok, perplexity, deepseek, mistral, copilot, qwen, meta_ai
+- Available: twitter, linkedin, facebook, telegram, whatsapp, email, raindrop, reddit, bluesky, line, mastodon, threads, pinterest, copy_link, web_share, google_preferred, claude, chatgpt, google_ai, gemini, grok, perplexity, deepseek, mistral, copilot, qwen, meta_ai
 
 **style**: Visual style to use
 - Example: `[ayudawp_share_buttons style="outline"]`
@@ -466,9 +534,9 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 - Example: `[ayudawp_share_buttons style="icons-only" icon_style="circular"]`
 - Options: circular, square
 
-**alignment**: Button alignment
-- Example: `[ayudawp_share_buttons alignment="center"]`
-- Options: left, center
+**url** and **title**: What the buttons share, when it is not the current post
+- Example: `[ayudawp_share_buttons url="https://example.com/offer/" title="Our offer"]`
+- The address has to be complete, with https://. Clicks are still counted on the post where the buttons are.
 
 **show_title**: Show or hide the section title
 - Example: `[ayudawp_share_buttons show_title="false"]`
@@ -486,6 +554,9 @@ The `[ayudawp_share_buttons]` shortcode accepts several parameters:
 
 **social_title**: Section title for social buttons group
 - Example: `[ayudawp_share_buttons social_title="Share on social media"]`
+
+**google_title**: Title of the Google favorites section, when it has a section of its own
+- Example: `[ayudawp_share_buttons google_title="Follow us on Google"]`
 
 **Combined examples:**
 
@@ -512,6 +583,20 @@ The `[ayudawp_aiss_summary]` shortcode renders the AI-generated summary as a sta
 - Defaults to the current post in the loop when omitted
 
 The shortcode outputs nothing when the post has no stored summary, so it is safe to drop into templates without conditional wrappers.
+
+= Printing the blocks in theme hooks =
+
+Some themes rewrite the post content after WordPress filters it, for example to place ads, and end up duplicating whatever plugins added to it. For those, the `ayudawp_aiss_content_anchors` filter prints what goes before the content, what goes after it, or both, in an action of the theme instead:
+
+`add_filter( 'ayudawp_aiss_content_anchors', function ( $anchors ) {
+	$anchors['before'] = array( 'hook' => 'mytheme_before_content', 'priority' => 20 );
+	$anchors['after']  = array( 'hook' => 'mytheme_after_content', 'priority' => 1 );
+	return $anchors;
+} );`
+
+* The settings still decide whether the buttons and the summary show and where (before, after or both).
+* The stylesheet still loads in the head, exclusions and the floating bar keep working, and each block is printed once per page.
+* Leave an anchor as `the_content` to keep it inside the content.
 
 = CSS Customization Guide =
 
@@ -619,7 +704,7 @@ The main container has top and bottom border lines. You can hide either of them 
 * SEO-friendly markup options
 * Post meta for individual exclusions
 * Centralized platform color definitions
-* Filters to extend the 2.5.0 features: `ayudawp_aiss_floating_bar_buttons` (which buttons the bar shows), `ayudawp_aiss_show_floating_bar` (whether it renders on a given request), `ayudawp_aiss_utm_args` (the campaign parameters added to a shared link) and `ayudawp_aiss_trusted_proxies` (which addresses may set the forwarding header behind a CDN or load balancer)
+* Filters: `ayudawp_aiss_floating_bar_buttons` (which buttons the bar shows), `ayudawp_aiss_show_floating_bar` (whether it renders on a given request), `ayudawp_aiss_utm_args` (the campaign parameters added to a shared link), `ayudawp_aiss_trusted_proxies` (which addresses may set the forwarding header behind a CDN or load balancer), `ayudawp_aiss_content_anchors` (print the blocks in theme actions), `ayudawp_aiss_summary_min_words` (minimum length for a summary), `ayudawp_aiss_summary_custom_html` (the custom content inside the summary box, per post) `ayudawp_aiss_google_preferred_domain` (the domain sent to Google) and `ayudawp_aiss_can_write_via_abilities` (return false to turn off the four abilities that write)
 
 
 == Support ==

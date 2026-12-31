@@ -1,6 +1,6 @@
 <?php
 /**
- * AI Summary class for Share Buttons & AI-powered Summaries plugin
+ * AI Summary class for SummarIA plugin
  *
  * Generates an inline summary of post content using the WordPress 7.0
  * AI Client (wp_ai_client_prompt()) when available, with a PHP extractive
@@ -60,7 +60,11 @@ class AyudaWP_AISS_AI_Summary {
 	 * Constructor: register hooks
 	 */
 	public function __construct() {
-		add_action( 'init', array( $this, 'register_meta' ) );
+		// The last thing on `init` (v2.10.2), like the exclusion metas in
+		// class-meta-box.php: ayudawp_aiss_get_summary_post_types() drops the
+		// types that do not exist yet, so one registered by the theme had no
+		// summary fields in the REST API although it was ticked in the settings.
+		add_action( 'init', array( $this, 'register_meta' ), PHP_INT_MAX );
 		add_action( 'wp_after_insert_post', array( $this, 'on_save_post' ), 20, 4 );
 
 		// Scheduled posts publish through wp_publish_post() inside WP-Cron,
@@ -85,9 +89,9 @@ class AyudaWP_AISS_AI_Summary {
 	/**
 	 * Register the three summary meta keys for REST exposure
 	 *
-	 * Only registers on the post types selected in auto_insert_content_types
-	 * so the block editor sidebar gets the meta in its data store for those
-	 * types only.
+	 * Only registers on the post types where the summary applies
+	 * (ayudawp_aiss_get_summary_post_types()), so the block editor sidebar
+	 * gets the meta in its data store for those types only.
 	 */
 	public function register_meta() {
 		$post_types = ayudawp_aiss_get_summary_post_types();
@@ -243,6 +247,13 @@ class AyudaWP_AISS_AI_Summary {
 
 		// Respect manual edits — user override always wins.
 		if ( 'manual' === get_post_meta( $post_id, self::META_PROVIDER, true ) ) {
+			return false;
+		}
+
+		// Too short to summarize (v2.6.0). Checked here and not only in run():
+		// otherwise the frontend self-heal would schedule a generation on every
+		// visit for two weeks, each one ending in the same refusal.
+		if ( self::is_below_minimum( $post ) ) {
 			return false;
 		}
 
@@ -452,6 +463,38 @@ class AyudaWP_AISS_AI_Summary {
 	}
 
 	/**
+	 * Whether a post is too short to get an automatic summary (v2.6.0)
+	 *
+	 * Below the minimum the AI answers that there is nothing to summarize,
+	 * and run() used to store that answer and show it as the summary. The
+	 * count is kept per request, since the box and the self-heal ask for the
+	 * same post on the same page.
+	 *
+	 * @since 2.6.0
+	 * @param WP_Post|int|null $post Post object or ID.
+	 * @return bool True when the post has fewer words than the minimum.
+	 */
+	public static function is_below_minimum( $post ) {
+		$post = get_post( $post );
+		if ( ! ( $post instanceof WP_Post ) ) {
+			return false;
+		}
+
+		$min = ayudawp_aiss_get_summary_min_words();
+		if ( $min < 1 ) {
+			return false;
+		}
+
+		static $counts = array();
+		$key = $post->ID . ':' . md5( (string) $post->post_content );
+		if ( ! isset( $counts[ $key ] ) ) {
+			$counts[ $key ] = ayudawp_aiss_count_summary_words( $post->post_content );
+		}
+
+		return $counts[ $key ] < $min;
+	}
+
+	/**
 	 * Check whether the stored summary is still valid for the current content
 	 *
 	 * Compares the current content+title hash against the stored hash.
@@ -510,11 +553,34 @@ class AyudaWP_AISS_AI_Summary {
 				return new WP_Error( 'no_post', __( 'Post not found.', 'ai-share-summarize' ) );
 			}
 
+			// Before any provider call and before anything is stored (v2.6.0).
+			if ( self::is_below_minimum( $post ) ) {
+				return new WP_Error(
+					'too_short',
+					sprintf(
+						/* translators: %d is the minimum number of words. */
+						__( 'This content is too short to summarize. It needs at least %d words of text, not counting images, embeds or tables.', 'ai-share-summarize' ),
+						ayudawp_aiss_get_summary_min_words()
+					)
+				);
+			}
+
 			$content = $post->post_content;
 			$title   = $post->post_title;
 			$hash    = self::compute_hash( $content, $title );
 
 			if ( ! $force ) {
+				/*
+				 * Asked again here, not only when the event was queued
+				 * (v2.10.2). Between both, somebody may write the summary by
+				 * hand or hide it, and the classic box inside the block editor
+				 * always saves after the post, so the generated text replaced
+				 * the one just written.
+				 */
+				if ( 'manual' === get_post_meta( $post_id, self::META_PROVIDER, true ) || ayudawp_aiss_is_summary_excluded( $post_id ) ) {
+					return get_post_meta( $post_id, self::META_SUMMARY, true );
+				}
+
 				$stored_hash = get_post_meta( $post_id, self::META_HASH, true );
 				if ( $hash === $stored_hash ) {
 					return get_post_meta( $post_id, self::META_SUMMARY, true );
@@ -538,7 +604,7 @@ class AyudaWP_AISS_AI_Summary {
 				$provider = '';
 			} else {
 				// Level A — WP AI Client (WordPress 7.0+).
-				$summary  = self::generate_with_wp_ai_client( $content, $title );
+				$summary  = self::generate_with_wp_ai_client( $content, $title, $post_id );
 				$provider = 'wp_ai_client';
 			}
 
@@ -605,8 +671,13 @@ class AyudaWP_AISS_AI_Summary {
 			 * summary shows without waiting for the cache to expire on its own.
 			 *
 			 * @since 2.2.2
+			 * @since 2.9.0 Also fires when the summary is written ('manual') or
+			 *              deleted ('') through the abilities, which save no
+			 *              post (AyudaWP_AISS_Abilities::touch_post()).
 			 * @param int    $post_id  Post the summary was generated for.
-			 * @param string $provider Provider that produced it ('wp_ai_client' or 'extractive').
+			 * @param string $provider Provider that produced it ('wp_ai_client', 'extractive'
+			 *                         or, from the abilities, 'manual' when written
+			 *                         by hand and '' when deleted).
 			 */
 			do_action( 'ayudawp_aiss_summary_generated', $post_id, $provider );
 
@@ -648,11 +719,14 @@ class AyudaWP_AISS_AI_Summary {
 	 * text capability, etc.).
 	 *
 	 * @since 2.2.1 Ordered candidate chain with degradation + model-cache self-heal.
+	 * @since 2.7.1 The `$post_id` parameter, for the language of the summary
+	 *              (ayudawp_aiss_summary_language_instruction()).
 	 * @param string $content Post content.
 	 * @param string $title   Post title.
+	 * @param int    $post_id Post the summary is for, 0 when unknown.
 	 * @return string|WP_Error Summary text on success.
 	 */
-	public static function generate_with_wp_ai_client( $content, $title ) {
+	public static function generate_with_wp_ai_client( $content, $title, $post_id = 0 ) {
 		if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
 			return new WP_Error( 'no_wp_ai_client', __( 'WP AI Client is not available (requires WordPress 7.0+).', 'ai-share-summarize' ) );
 		}
@@ -661,9 +735,22 @@ class AyudaWP_AISS_AI_Summary {
 		$n_sentences = isset( $options['ai_summary_sentences'] ) ? max( 1, min( 5, (int) $options['ai_summary_sentences'] ) ) : 3;
 		$bullets     = ! empty( $options['ai_summary_bullets'] );
 
-		$system  = 'You are a content summarizer. Return ONLY the summary in plain text, no markdown, no quotes, no preamble. Match the language of the input.';
-		$clean   = ayudawp_aiss_clean_html_for_summary( (string) $content );
-		$excerpt = function_exists( 'mb_substr' )
+		/*
+		 * The language goes in the system instruction and again in the request
+		 * itself (v2.7.1). Measured on 30 Oct 2026 with a post in Spanish whose
+		 * summary had come out in English on a live site: sending the request
+		 * without the system instruction, the old "Match the language of the
+		 * input" gave English 5 times out of 40 with Haiku 5.5 and Gemini 3.5
+		 * Flash-Lite, because the request itself is in English; with the
+		 * language sentence in the request, 0 out of 43. With the system
+		 * instruction in place the old wording gave no English in 105 tries
+		 * across seven models, so the copy in the request is what covers a model
+		 * that gives the system instruction little weight, or does not get it.
+		 */
+		$language = ayudawp_aiss_summary_language_instruction( $post_id );
+		$system   = 'You are a content summarizer. Return ONLY the summary in plain text, no markdown, no quotes, no preamble. ' . $language;
+		$clean    = ayudawp_aiss_clean_html_for_summary( (string) $content );
+		$excerpt  = function_exists( 'mb_substr' )
 			? mb_substr( $clean, 0, 3000 )
 			: substr( $clean, 0, 3000 );
 
@@ -672,15 +759,17 @@ class AyudaWP_AISS_AI_Summary {
 			// on newlines and prints one <li> per point.
 			$system .= ' Write each point on its own line, with no list markers or numbering.';
 			$prompt  = sprintf(
-				"Summarize the following content in exactly %d concise key points, one per line:\n\n%s\n\n%s",
+				"Summarize the following content in exactly %d concise key points, one per line. %s\n\n%s\n\n%s",
 				$n_sentences,
+				$language,
 				$title,
 				$excerpt
 			);
 		} else {
 			$prompt = sprintf(
-				"Summarize the following content in exactly %d sentences:\n\n%s\n\n%s",
+				"Summarize the following content in exactly %d sentences. %s\n\n%s\n\n%s",
 				$n_sentences,
+				$language,
 				$title,
 				$excerpt
 			);
@@ -1028,6 +1117,38 @@ class AyudaWP_AISS_AI_Summary {
 	}
 
 	/**
+	 * The items a stored summary is shown as (v2.9.0)
+	 *
+	 * One item per line in bullet-list mode, one per sentence otherwise, and
+	 * the whole text as a single item when neither split finds anything. Pulled
+	 * out of get_summary_html() so the abilities hand an agent exactly the
+	 * items a reader sees, instead of a second copy of the rule.
+	 *
+	 * @since 2.9.0
+	 * @param string    $summary      Stored summary text.
+	 * @param bool|null $bullets_mode Whether the site shows the summary as a
+	 *                                list. Null reads it from the options.
+	 * @return array<int,string> Items, never empty for a non-empty summary.
+	 */
+	public static function get_summary_items( $summary, $bullets_mode = null ) {
+		$summary = (string) $summary;
+		if ( '' === $summary ) {
+			return array();
+		}
+
+		if ( null === $bullets_mode ) {
+			$options      = ayudawp_aiss_get_summary_options();
+			$bullets_mode = ! empty( $options['ai_summary_bullets'] );
+		}
+
+		$items = $bullets_mode
+			? self::split_summary_lines( $summary )
+			: ayudawp_aiss_split_sentences( $summary );
+
+		return empty( $items ) ? array( $summary ) : array_values( $items );
+	}
+
+	/**
 	 * Split a stored summary into bullet-list items (v2.4.0)
 	 *
 	 * Bullet-mode summaries are stored one point per line, so newlines are
@@ -1121,16 +1242,32 @@ class AyudaWP_AISS_AI_Summary {
 	 * Returns an empty string when there is no stored summary so callers
 	 * can simply concatenate without checking.
 	 *
-	 * @param int $post_id Post ID.
+	 * @since 2.7.0 The custom content, and the `$with_custom` parameter.
+	 * @param int       $post_id Post ID.
+	 * @param bool|null $with_custom Whether to include the custom content. null decides it
+	 *                           from the request: only on the singular view of
+	 *                           this same post, never in listings.
 	 * @return string HTML for the collapsible summary block, or ''.
 	 */
-	public static function get_summary_html( $post_id ) {
+	public static function get_summary_html( $post_id, $with_custom = null ) {
 		$post_id = (int) $post_id;
 		if ( ! $post_id ) {
 			return '';
 		}
 
-		$summary = get_post_meta( $post_id, self::META_SUMMARY, true );
+		$summary  = get_post_meta( $post_id, self::META_SUMMARY, true );
+		$provider = get_post_meta( $post_id, self::META_PROVIDER, true );
+
+		/*
+		 * Too short for a summary (v2.6.0): no box, no visitor button and no
+		 * self-heal. A summary stored before this check existed is kept in the
+		 * database but not shown, because for these posts it is often the AI
+		 * saying there was nothing to summarize. Lowering the minimum with the
+		 * filter brings it back. One written by hand is always shown.
+		 */
+		if ( 'manual' !== $provider && self::is_below_minimum( $post_id ) ) {
+			return '';
+		}
 
 		if ( '' === $summary ) {
 			// Self-heal (v2.2.2): if this post should have an automatic
@@ -1143,7 +1280,6 @@ class AyudaWP_AISS_AI_Summary {
 			return self::get_generate_button_html( $post_id );
 		}
 
-		$provider = get_post_meta( $post_id, self::META_PROVIDER, true );
 		$options  = ayudawp_aiss_get_summary_options();
 		$open     = empty( $options['ai_summary_collapsed_default'] ) ? ' open' : '';
 		$is_basic = 'extractive' === $provider;
@@ -1173,12 +1309,7 @@ class AyudaWP_AISS_AI_Summary {
 		// the split prefers the stored newlines, falling back to sentence
 		// segmentation for summaries generated in paragraph mode.
 		$bullets_mode = ! empty( $options['ai_summary_bullets'] );
-		$items        = $bullets_mode
-			? self::split_summary_lines( $summary )
-			: ayudawp_aiss_split_sentences( $summary );
-		if ( empty( $items ) ) {
-			$items = array( $summary );
-		}
+		$items        = self::get_summary_items( $summary, $bullets_mode );
 
 		/*
 		 * data-nosnippet sits on a <div> that wraps everything inside the box,
@@ -1209,12 +1340,12 @@ class AyudaWP_AISS_AI_Summary {
 							<?php if ( $bullets_mode ) : ?>
 								<ul class="ayudawp-aiss-summary-list">
 									<?php foreach ( $items as $item ) : ?>
-										<li><?php echo esc_html( $item ); ?></li>
+										<li><?php echo esc_html( ayudawp_aiss_inert_brackets( $item ) ); ?></li>
 									<?php endforeach; ?>
 								</ul>
 							<?php else : ?>
 								<?php foreach ( $items as $item ) : ?>
-									<p><?php echo esc_html( $item ); ?></p>
+									<p><?php echo esc_html( ayudawp_aiss_inert_brackets( $item ) ); ?></p>
 								<?php endforeach; ?>
 							<?php endif; ?>
 						</div>
@@ -1222,11 +1353,182 @@ class AyudaWP_AISS_AI_Summary {
 							<small class="ayudawp-aiss-summary-attribution"><?php esc_html_e( 'Basic summary', 'ai-share-summarize' ); ?></small>
 						<?php endif; ?>
 					</div>
-				</details>
-			</div>
-		</aside>
 		<?php
-		return (string) ob_get_clean();
+		$html = (string) ob_get_clean();
+
+		if ( null === $with_custom ) {
+			$with_custom = ! is_feed() && is_singular() && (int) get_queried_object_id() === $post_id;
+		}
+
+		/*
+		 * The custom content (v2.7.0) is the last child of the <details>:
+		 * folded with the box, below the summary and its attribution, under the
+		 * data-nosnippet wrapper and outside itemprop="abstract". It is a
+		 * sibling of .ayudawp-aiss-summary-content, not a child, because the
+		 * critical CSS styles the p, ul and li inside that div and would reach
+		 * into it. Concatenated rather than echoed in the template above: the
+		 * content is raw by design (see get_custom_slot_html()).
+		 */
+		if ( $with_custom ) {
+			$html .= self::get_custom_slot_html( $post_id );
+		}
+
+		return $html . "\n\t\t\t\t</details>\n\t\t\t</div>\n\t\t</aside>\n";
+	}
+
+	/**
+	 * The custom content that goes inside the summary box (v2.7.0)
+	 *
+	 * Anything the site wants there: text, HTML or scripts, such as an ad, a
+	 * newsletter form, a map or a notice. Two elements, so whatever an ad
+	 * server or Tag Manager does to the space never touches the label:
+	 * `.ayudawp-aiss-custom` holds the optional label and `#ayudawp-aiss-custom`,
+	 * the space itself, with the optional heights. The pasted content goes
+	 * inside it as a JSON string (see custom_code_json()), inert until
+	 * ai-share-summarize.js turns it into markup the first time the box is
+	 * open. That way nothing is ever requested into a hidden container (an ad
+	 * would get no size), and a box that arrives later through the visitor
+	 * button behaves the same.
+	 *
+	 * Running its scripts is the feature, so the content is not filtered, and
+	 * only a user with `unfiltered_html` can store it
+	 * (ayudawp_aiss_validate_summary_custom_code(), functions-helpers.php). The
+	 * label and the heights are escaped here.
+	 *
+	 * Built once per post, site and settings in a request, so the
+	 * theme-anchor printer can find the exact same string inside the block
+	 * and print it outside wp_kses() (AyudaWP_AISS_Frontend::ayudawp_print_anchor()),
+	 * even when a filter below returns something different on every call.
+	 *
+	 * @since 2.7.0
+	 * @param int $post_id Post ID.
+	 * @return string Custom content HTML, or '' when it is off.
+	 */
+	public static function get_custom_slot_html( $post_id ) {
+		static $built = array();
+
+		$post_id = (int) $post_id;
+		$options = ayudawp_aiss_get_summary_options();
+		$enabled = ! empty( $options['ai_summary_custom_content_enabled'] );
+		$label   = ! empty( $options['ai_summary_custom_content_label'] );
+		$code    = isset( $options['ai_summary_custom_content_code'] ) && is_string( $options['ai_summary_custom_content_code'] ) ? $options['ai_summary_custom_content_code'] : '';
+		$min     = isset( $options['ai_summary_custom_content_min_height'] ) ? absint( $options['ai_summary_custom_content_min_height'] ) : 0;
+		$max     = isset( $options['ai_summary_custom_content_max_height'] ) ? absint( $options['ai_summary_custom_content_max_height'] ) : 0;
+
+		// The label text is resolved on every request, never stored as the
+		// default, so a multilingual site shows it in each reader's language.
+		$text = isset( $options['ai_summary_custom_content_label_text'] ) && is_string( $options['ai_summary_custom_content_label_text'] ) && '' !== $options['ai_summary_custom_content_label_text']
+			? $options['ai_summary_custom_content_label_text']
+			: __( 'Advertisement', 'ai-share-summarize' );
+
+		// Keyed by site and settings as well as post: after switch_to_blog() the
+		// same post ID is another post with other settings.
+		$key = get_current_blog_id() . ':' . $post_id . ':' . md5( (string) wp_json_encode( array( $enabled, $label, $text, $code, $min, $max ) ) );
+		if ( isset( $built[ $key ] ) ) {
+			return $built[ $key ];
+		}
+
+		$html = '';
+
+		if ( $enabled ) {
+			$style = '';
+			if ( $min > 0 ) {
+				$style .= 'min-height:' . $min . 'px;';
+			}
+			if ( $max > 0 ) {
+				$style .= 'max-height:' . $max . 'px;overflow:hidden;';
+			}
+
+			$html = '<div class="ayudawp-aiss-custom">'
+				. ( $label
+					? '<span class="ayudawp-aiss-custom-label">' . esc_html( $text ) . '</span>'
+					: '' )
+				. '<div class="ayudawp-aiss-custom-slot" id="ayudawp-aiss-custom"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>'
+				. ( '' !== $code ? self::custom_code_json( $code ) : '' )
+				. '</div>'
+				. '</div>';
+		}
+
+		/**
+		 * Filters the custom content printed inside the summary box.
+		 *
+		 * Return '' to leave a post without it. Whatever is returned is
+		 * printed as is, below the summary and inside the box, and only when
+		 * the box is shown on the post's own page. It runs once per post in a
+		 * request: hook it before the content is rendered.
+		 *
+		 * @since 2.7.0
+		 * @param string $html    Custom content HTML, or '' when it is off.
+		 * @param int    $post_id Post ID.
+		 */
+		$html = (string) apply_filters( 'ayudawp_aiss_summary_custom_html', $html, $post_id );
+
+		$built[ $key ] = $html;
+
+		return $html;
+	}
+
+	/**
+	 * The pasted custom content as an inert JSON string (v2.8.1)
+	 *
+	 * Until 2.8.0 the content went into the page as markup inside a <template>,
+	 * and markup is what everything after this plugin works on. An opening it
+	 * left unclosed (a comment, a <script>, a <style>) swallowed the rest of
+	 * the page; the_content filters that run later (do_shortcode at 11 with the
+	 * box next to the buttons, at 10) rewrote it; and whoever read the post's
+	 * text from the_content, like an SEO plugin building articleBody, got the
+	 * text of the ad too.
+	 *
+	 * As a JSON string inside a non-executable script element there is no
+	 * markup left to touch: `<` and `&` go as \u escapes, so the content can
+	 * neither close the element nor open anything, and the square brackets as
+	 * well, so no shortcode parser finds a tag in it. Anything beyond ASCII
+	 * goes as an escape too, so a filter that reserializes the page with the
+	 * wrong charset cannot change it either. So does the W of "Wordpress"
+	 * (v2.9.0): next to the buttons the box goes through the_content before
+	 * capital_P_dangit() (priority 11, wp-includes/default-filters.php:171),
+	 * which would turn " Wordpress" into " WordPress" inside the code, in a
+	 * class name or a URL. wp_strip_all_tags()
+	 * drops the element whole. The front-end script parses it into the space
+	 * when the box opens, where an unclosed opening only reaches the space.
+	 *
+	 * @since 2.8.1
+	 * @param string $code Stored custom content.
+	 * @return string The script element, or '' when the content cannot be encoded.
+	 */
+	private static function custom_code_json( $code ) {
+		$json = wp_json_encode( $code, JSON_HEX_TAG | JSON_HEX_AMP );
+		if ( ! is_string( $json ) ) {
+			return '';
+		}
+
+		$json = str_replace( array( '[', ']', 'Wordpress' ), array( '\u005B', '\u005D', '\u0057ordpress' ), $json );
+
+		return '<script type="application/json" class="ayudawp-aiss-custom-code">' . $json . '</script>';
+	}
+
+	/**
+	 * Whether the stored custom content reaches the page as it was saved (v2.9.0)
+	 *
+	 * custom_code_json() goes through wp_json_encode(), which turns bytes that
+	 * are not valid UTF-8 into "?" and, when even that fails, leaves the space
+	 * empty. Neither says anything on the front end, and the settings screen
+	 * shows such content as an empty field (esc_textarea() returns '' for it),
+	 * so saving the screen would erase it. The settings screen asks this to
+	 * warn the administrator instead.
+	 *
+	 * @since 2.9.0
+	 * @param string $code Stored custom content.
+	 * @return bool False when the content would reach the page altered or not at all.
+	 */
+	public static function custom_code_is_intact( $code ) {
+		if ( ! is_string( $code ) || '' === $code ) {
+			return true;
+		}
+
+		$json = wp_json_encode( $code, JSON_HEX_TAG | JSON_HEX_AMP );
+
+		return is_string( $json ) && json_decode( $json ) === $code;
 	}
 
 	/**

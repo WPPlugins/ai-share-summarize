@@ -1,5 +1,5 @@
 /**
- * Share Buttons & AI-powered Summaries - Admin Scripts
+ * SummarIA - Admin Scripts
  *
  * Reusable paginator class, analytics dashboard with period comparison,
  * chart rendering (per-platform + comparison modes), export dropdown.
@@ -68,7 +68,8 @@ window.AissPaginator = (function($) {
 	 * Get data rows (excluding loading/empty placeholders)
 	 */
 	Paginator.prototype._getRows = function() {
-		return this.$table.find('tbody tr').not('.aiss-no-data');
+		// The breakdown rows opened under a platform (v2.6.0) are not data rows.
+		return this.$table.find('tbody tr').not('.aiss-no-data').not('.aiss-platforms-drawer');
 	};
 
 	/**
@@ -85,6 +86,11 @@ window.AissPaginator = (function($) {
 	Paginator.prototype.goToPage = function(n) {
 		n = Math.max(1, Math.min(n, this.totalPages()));
 		this.currentPage = n;
+		// Told to the table (v2.6.0), so rows opened under a data row can
+		// close. A click handler on the pager buttons would miss the last
+		// page: the button is disabled within the same click, and jQuery does
+		// not pass clicks on disabled elements to delegated handlers.
+		this.$table.trigger('aiss:pagechange');
 		this._render();
 	};
 
@@ -183,92 +189,26 @@ window.AissPaginator = (function($) {
 	var customCompareDateFrom  = null;
 	var customCompareDateTo    = null;
 	var currentTimelineData    = null;
-	var currentTimelineMode    = 'platform'; // 'platform' or 'total'
+	var currentTimelineMode    = 'platform'; // Mode of currentTimelineData: 'platform' or 'total'.
 	var compareTimelineData    = null;
 
-	// Platform brand colors.
-	var platformColors = {
-		'twitter':    '#000000',
-		'linkedin':   '#0077b5',
-		'facebook':   '#1877f2',
-		'telegram':   '#26A5E4',
-		'whatsapp':   '#25d366',
-		'email':      '#6c757d',
-		'raindrop':   '#0F66E3',
-		'reddit':     '#FF4500',
-		'bluesky':    '#0085FF',
-		'line':       '#00C300',
-		'mastodon':   '#6364FF',
-		'threads':    '#000000',
-		'pinterest':  '#BD081C',
-		'claude':     '#D97757',
-		'chatgpt':    '#10a37f',
-		'google_ai':  '#E84430',
-		'gemini':     '#8E75B2',
-		'grok':       '#000000',
-		'perplexity': '#20808D',
-		'deepseek':   '#4D6BFE',
-		'mistral':    '#F7D046',
-		'copilot':    '#6264A7',
-		'qwen':       '#615CED',
-		'meta_ai':    '#0081FB'
-	};
+	// Number of the latest request of each loader (2.10.0). See newRequest().
+	var latestRequest = {};
 
-	// Platform type classification.
-	var platformTypes = {
-		'twitter':    'social',
-		'linkedin':   'social',
-		'facebook':   'social',
-		'telegram':   'social',
-		'whatsapp':   'social',
-		'email':      'social',
-		'raindrop':   'social',
-		'reddit':     'social',
-		'bluesky':    'social',
-		'line':       'social',
-		'mastodon':   'social',
-		'threads':    'social',
-		'pinterest':  'social',
-		'claude':     'ai',
-		'chatgpt':    'ai',
-		'google_ai':  'ai',
-		'gemini':     'ai',
-		'grok':       'ai',
-		'perplexity': 'ai',
-		'deepseek':   'ai',
-		'mistral':    'ai',
-		'copilot':    'ai',
-		'qwen':       'ai',
-		'meta_ai':    'ai'
-	};
-
-	// Platform display names.
-	var platformLabels = {
-		'twitter':    'X (Twitter)',
-		'linkedin':   'LinkedIn',
-		'facebook':   'Facebook',
-		'telegram':   'Telegram',
-		'whatsapp':   'WhatsApp',
-		'email':      'Email',
-		'raindrop':   'Raindrop',
-		'reddit':     'Reddit',
-		'bluesky':    'Bluesky',
-		'line':       'LINE',
-		'mastodon':   'Mastodon',
-		'threads':    'Threads',
-		'pinterest':  'Pinterest',
-		'claude':     'Claude',
-		'chatgpt':    'ChatGPT',
-		'google_ai':  'Google AI',
-		'gemini':     'Gemini',
-		'grok':       'Grok',
-		'perplexity': 'Perplexity',
-		'deepseek':   'DeepSeek',
-		'mistral':    'Mistral',
-		'copilot':    'Copilot',
-		'qwen':       'Qwen',
-		'meta_ai':    'Meta AI'
-	};
+	/*
+	 * Colour, type and display name of every platform (v2.6.0). They come from
+	 * PHP, from the same list the settings screen uses, instead of three maps
+	 * written by hand here: those missed the buttons added after them, so Copy
+	 * link and Native share showed up as raw keys, in grey, since 2.5.0.
+	 */
+	var platformColors = {};
+	var platformTypes  = {};
+	var platformLabels = {};
+	$.each(aissAdminData.platforms || {}, function(key, data) {
+		platformColors[key] = data.color;
+		platformTypes[key]  = data.type;
+		platformLabels[key] = data.name;
+	});
 
 	/**
 	 * Initialize on document ready
@@ -295,15 +235,6 @@ window.AissPaginator = (function($) {
 			});
 		}
 
-		// Toggle custom colors visibility when style changes (v1.6.0).
-		$('input[name="ayudawp_aiss_options[button_colors]"]').on('change', function() {
-			if ($(this).val() === 'custom') {
-				$('#ayudawp-custom-colors').show();
-			} else {
-				$('#ayudawp-custom-colors').hide();
-			}
-		});
-
 		// Toggle the AI summary custom colors when its style changes (v2.1.0).
 		$('input[name="ayudawp_aiss_summary_options[ai_summary_style]"]').on('change', function() {
 			if ($(this).val() === 'custom') {
@@ -313,14 +244,26 @@ window.AissPaginator = (function($) {
 			}
 		});
 
-		// Init jQuery UI Sortable for both group lists (v1.6.0).
+		/*
+		 * Init jQuery UI Sortable for the order lists (v1.6.0). Since 2.8.0
+		 * they are rows of chips, one list per group and section, so the
+		 * drag is free in both axes and stays inside its list. A new order
+		 * is announced as a change of the form, which is what the previews
+		 * listen to.
+		 */
 		if ($.fn.sortable) {
 			$('.ayudawp-sortable-list').sortable({
-				axis: 'y',
 				cursor: 'grabbing',
-				handle: '.dashicons-menu',
+				items: '> li',
+				tolerance: 'pointer',
 				placeholder: 'ayudawp-sortable-placeholder',
-				opacity: 0.7
+				opacity: 0.7,
+				update: function () {
+					var form = this.closest('form');
+					if (form) {
+						form.dispatchEvent(new Event('change', { bubbles: true }));
+					}
+				}
 			});
 		}
 
@@ -536,7 +479,7 @@ window.AissPaginator = (function($) {
 	/**
 	 * Make REST API request
 	 */
-	function apiRequest(endpoint, params, callback) {
+	function apiRequest(endpoint, params, callback, onError) {
 		var data = params || {};
 
 		if (currentDays === 'custom' && customDateFrom && customDateTo) {
@@ -557,15 +500,43 @@ window.AissPaginator = (function($) {
 			error: function() {
 				/* eslint-disable-next-line no-console */
 				console.error('AISS API request failed:', endpoint);
+				if (onError) {
+					onError();
+				}
 			}
 		});
+	}
+
+	/**
+	 * Start a request of one loader and say later whether it is still the latest (2.10.0)
+	 *
+	 * Answers arrive in any order. Changing the period and ticking "Compare to"
+	 * before the first answer came back let the older one win: the comparison
+	 * chart got the per-platform rows, the same day several times, and the
+	 * cards and tables could show the previous period. Each loader now keeps
+	 * only the answer to its latest request, and clearing a loader also drops
+	 * the answer still on its way.
+	 *
+	 * @param {string} key Loader name.
+	 * @return {Function} Returns true while no newer request of that loader started.
+	 */
+	function newRequest(key) {
+		latestRequest[key] = (latestRequest[key] || 0) + 1;
+		var ticket = latestRequest[key];
+		return function() {
+			return latestRequest[key] === ticket;
+		};
 	}
 
 	/**
 	 * Load statistics cards
 	 */
 	function loadStats() {
+		var isLatest = newRequest('stats');
 		apiRequest('stats', {}, function(data) {
+			if (!isLatest()) {
+				return;
+			}
 			$('#aiss-total-clicks').text(formatNumber(data.total_clicks));
 			$('#aiss-unique-platforms').text(formatNumber(data.unique_platforms));
 			$('#aiss-unique-posts').text(formatNumber(data.unique_posts));
@@ -590,7 +561,11 @@ window.AissPaginator = (function($) {
 	 * Load comparison stats for stat cards
 	 */
 	function loadCompareStats() {
+		var isLatest = newRequest('compareStats');
 		apiRequest('stats/compare', getCompareParams(), function(data) {
+			if (!isLatest()) {
+				return;
+			}
 			updateCompareDisplay('aiss-total-clicks-compare',
 				data.total_clicks_change, data.total_clicks_previous);
 			updateCompareDisplay('aiss-unique-platforms-compare',
@@ -604,7 +579,11 @@ window.AissPaginator = (function($) {
 	 * Load comparison timeline for chart overlay
 	 */
 	function loadCompareTimeline() {
+		var isLatest = newRequest('compareTimeline');
 		apiRequest('timeline/compare', getCompareParams(), function(data) {
+			if (!isLatest()) {
+				return;
+			}
 			compareTimelineData = data;
 			renderChart();
 		});
@@ -614,6 +593,7 @@ window.AissPaginator = (function($) {
 	 * Clear comparison stats from stat cards
 	 */
 	function clearCompareStats() {
+		newRequest('compareStats'); // Drops an answer still on its way.
 		$('.aiss-stat-compare').text('').removeClass('positive negative neutral');
 	}
 
@@ -621,6 +601,7 @@ window.AissPaginator = (function($) {
 	 * Clear comparison timeline data and re-render chart
 	 */
 	function clearCompareTimeline() {
+		newRequest('compareTimeline'); // Drops an answer still on its way.
 		compareTimelineData = null;
 	}
 
@@ -653,32 +634,41 @@ window.AissPaginator = (function($) {
 	 * Load timeline data (switches between per-platform and total modes)
 	 */
 	function loadTimeline() {
-		if (compareEnabled) {
+		var isLatest = newRequest('timeline');
+		var mode     = compareEnabled ? 'total' : 'platform';
+		var onData   = function(data) {
+			if (!isLatest()) {
+				return;
+			}
+			currentTimelineData = data;
+			currentTimelineMode = mode;
+			renderChart();
+		};
+
+		if ('total' === mode) {
 			// Total clicks for comparison mode (zero-filled for alignment).
-			currentTimelineMode = 'total';
-			apiRequest('timeline', { filled: 1 }, function(data) {
-				currentTimelineData = data;
-				renderChart();
-			});
+			apiRequest('timeline', { filled: 1 }, onData);
 		} else {
 			// Per-platform breakdown for normal mode.
-			currentTimelineMode = 'platform';
-			apiRequest('timeline-by-platform', {}, function(data) {
-				currentTimelineData = data;
-				renderChart();
-			});
+			apiRequest('timeline-by-platform', {}, onData);
 		}
 	}
 
 	/**
 	 * Render chart based on current mode and data
+	 *
+	 * Only with data of the mode the chart is in (2.10.0): right after ticking
+	 * or unticking "Compare to", the data held is still that of the other mode
+	 * until its own answer arrives, and the chart keeps what it shows.
 	 */
 	function renderChart() {
-		if (!currentTimelineData) {
+		var mode = compareEnabled ? 'total' : 'platform';
+
+		if (!currentTimelineData || currentTimelineMode !== mode) {
 			return;
 		}
 
-		if (compareEnabled && currentTimelineMode === 'total') {
+		if ('total' === mode) {
 			renderTimelineChartComparison(currentTimelineData, compareTimelineData);
 		} else {
 			renderTimelineChartByPlatform(currentTimelineData);
@@ -860,14 +850,19 @@ window.AissPaginator = (function($) {
 		var labels = data.map(function(item) { return item.date; });
 		var values = data.map(function(item) { return parseInt(item.click_count, 10); });
 
-		var brandColor = getComputedStyle(document.documentElement)
-			.getPropertyValue('--aiss-brand').trim() || '#7224D1';
+		// Brand colours (2.10.0): ink line over a yellow area, as yellow on
+		// white is too faint for a line. Both come from admin-styles.css.
+		var rootStyle  = getComputedStyle(document.documentElement);
+		var brandColor = rootStyle.getPropertyValue('--aiss-brand').trim() || '#FFD93B';
+		var brandInk   = rootStyle.getPropertyValue('--aiss-brand-ink').trim() || '#111216';
 
 		var datasets = [{
 			label:           aissAdminData.strings.currentPeriod || 'Current period',
 			data:            values,
-			borderColor:     brandColor,
-			backgroundColor: brandColor + '1A', // ~10% opacity
+			borderColor:     brandInk,
+			backgroundColor: brandColor + '8C', // ~55% opacity
+			pointBackgroundColor: brandColor,
+			pointBorderColor:     brandInk,
 			borderWidth:     2,
 			fill:            true,
 			tension:         0.3,
@@ -1059,7 +1054,11 @@ window.AissPaginator = (function($) {
 		var $tbody = $('#aiss-platforms-table tbody');
 		$tbody.html('<tr class="aiss-no-data"><td colspan="3" class="aiss-loading">' + (aissAdminData.strings.loading || 'Loading...') + '</td></tr>');
 
+		var isLatest = newRequest('platforms');
 		apiRequest('platforms', { limit: 500, offset: 0 }, function(response) {
+			if (!isLatest()) {
+				return;
+			}
 			var data = response.items || [];
 
 			if (data.length === 0) {
@@ -1114,11 +1113,99 @@ window.AissPaginator = (function($) {
 		html += '<span class="dashicons ' + typeIcon + '"></span>';
 		html += escHtml(typeLabel);
 		html += '</span></td>';
-		html += '<td class="num">' + formatNumber(row.click_count) + '</td>';
+		// The count opens the posts this button was clicked from (v2.6.0).
+		html += '<td class="num">';
+		html += '<button type="button" class="aiss-expand-platforms" data-platform="' + escAttr(platform) + '" aria-expanded="false" aria-label="' + escAttr(aissAdminData.strings.showPosts || 'Show the posts it was clicked from') + '">';
+		html += '<span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>';
+		html += '<span class="aiss-expand-count">' + formatNumber(row.click_count) + '</span>';
+		html += '</button></td>';
 		html += '</tr>';
 
 		return html;
 	}
+
+	/**
+	 * Close every open breakdown under the platforms table (v2.6.0)
+	 *
+	 * Called when the table paginates, so a breakdown never stays under a row
+	 * of another page.
+	 */
+	function collapsePlatformDrawers() {
+		$('#aiss-platforms-table .aiss-platforms-drawer').remove();
+		$('#aiss-platforms-table .aiss-expand-platforms[aria-expanded="true"]').each(function() {
+			$(this).attr('aria-expanded', 'false')
+				.find('.dashicons').removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+		});
+	}
+
+	/**
+	 * Breakdown of one platform: the posts it was clicked from (v2.6.0)
+	 *
+	 * @param {Array}   items Rows with title, url and clicks.
+	 * @param {boolean} more  Whether the list was cut.
+	 * @return {string} HTML.
+	 */
+	function renderPlatformPosts(items, more) {
+		var strings = aissAdminData.strings;
+		var inner   = '<div class="aiss-platforms-breakdown">';
+		inner += '<span class="aiss-platforms-breakdown-label">' + escHtml(strings.postsForButton || 'Posts it was clicked from') + '</span>';
+
+		if (!items.length) {
+			inner += '<p>' + escHtml(strings.noData || 'No data yet.') + '</p>';
+		} else {
+			inner += '<ol class="aiss-platforms-posts">';
+			items.forEach(function(item) {
+				var title = String(item.title || '');
+				var url   = String(item.url || '');
+				inner += '<li>';
+				// Only http(s) reaches the href; escaping the quotes would not
+				// stop a javascript: address.
+				if (/^https?:\/\//i.test(url)) {
+					inner += '<a href="' + escAttr(url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(title) + '</a>';
+				} else {
+					inner += '<span>' + escHtml(title) + '</span>';
+				}
+				inner += ' <strong>' + formatNumber(item.clicks) + '</strong></li>';
+			});
+			inner += '</ol>';
+			if (more) {
+				inner += '<p class="description">' + escHtml(strings.topPostsOnly || 'Only the 20 posts with the most clicks are listed. The CSV export has all of them.') + '</p>';
+			}
+		}
+
+		return inner + '</div>';
+	}
+
+	// Open or close the breakdown of a platform, loaded on demand (v2.6.0).
+	$(document).on('click', '#aiss-platforms-table .aiss-expand-platforms', function() {
+		var $btn     = $(this);
+		var $row     = $btn.closest('tr');
+		var $icon    = $btn.find('.dashicons');
+		var platform = String($btn.data('platform') || '');
+
+		if ('true' === $btn.attr('aria-expanded')) {
+			$btn.attr('aria-expanded', 'false');
+			$icon.removeClass('dashicons-arrow-down-alt2').addClass('dashicons-arrow-right-alt2');
+			$row.next('.aiss-platforms-drawer').remove();
+			return;
+		}
+
+		$btn.attr('aria-expanded', 'true');
+		$icon.removeClass('dashicons-arrow-right-alt2').addClass('dashicons-arrow-down-alt2');
+
+		var colspan = $row.children('td').length;
+		var $drawer = $('<tr class="aiss-platforms-drawer"><td colspan="' + colspan + '"><div class="aiss-platforms-breakdown">' + escHtml(aissAdminData.strings.loading || 'Loading...') + '</div></td></tr>');
+		$row.after($drawer);
+
+		apiRequest('platforms/posts', { platform: platform }, function(response) {
+			$drawer.find('td').html(renderPlatformPosts((response && response.items) || [], !!(response && response.more)));
+		}, function() {
+			$drawer.find('td').html('<div class="aiss-platforms-breakdown">' + escHtml(aissAdminData.strings.loadError || 'Could not load the data. Please try again.') + '</div>');
+		});
+	});
+
+	// Close the breakdowns when the platforms table changes page.
+	$(document).on('aiss:pagechange', '#aiss-platforms-table', collapsePlatformDrawers);
 
 	/* ===== Top content table ===== */
 
@@ -1130,7 +1217,11 @@ window.AissPaginator = (function($) {
 		var $tbody = $('#aiss-content-table tbody');
 		$tbody.html('<tr class="aiss-no-data"><td colspan="' + colCount + '" class="aiss-loading">' + (aissAdminData.strings.loading || 'Loading...') + '</td></tr>');
 
+		var isLatest = newRequest('content');
 		apiRequest('content', { limit: 500, offset: 0 }, function(response) {
+			if (!isLatest()) {
+				return;
+			}
 			var data = response.items || [];
 			vigiaActive = response.vigia_active || false;
 			var crawlData = response.crawl_data || {};
@@ -1175,7 +1266,7 @@ window.AissPaginator = (function($) {
 		var hasAiCol = $thead.find('th').length > 3;
 
 		if (vigiaActive && !hasAiCol) {
-			$thead.append('<th class="num">' + (aissAdminData.strings.aiCrawls || 'AI Crawls') + '</th>');
+			$thead.append('<th class="num aiss-col-count">' + (aissAdminData.strings.aiCrawls || 'AI Crawls') + '</th>');
 		} else if (!vigiaActive && hasAiCol) {
 			$thead.find('th:last').remove();
 		}
@@ -1259,7 +1350,7 @@ window.AissPaginator = (function($) {
 				var endDate   = response.end_date || '';
 
 				var siteName = aissAdminData.siteName || '';
-				var csvTitle = siteName + ' - Share Buttons & AI-powered Summaries Analytics - ' + startDate + ' to ' + endDate;
+				var csvTitle = siteName + ' - SummarIA Analytics - ' + startDate + ' to ' + endDate;
 				var csvLines = [];
 				csvLines.push(csvEscapeField(csvTitle));
 				csvLines.push('');
@@ -1384,116 +1475,948 @@ window.AissPaginator = (function($) {
 /**
  * Settings screen interactions (v2.5.0)
  *
- * Three small things, all optional: the form works with this file blocked.
+ * Small things, all optional: the form works with this file blocked.
  *
- *   1. The button picker repaints as the style, the icons or the corner shape
- *      change, so you see the result before saving instead of saving to see it.
- *   2. The floating bar's own destinations fold away until you ask for them.
- *   3. A position whose destination is unticked is dimmed.
+ *   1. The buttons tab (v2.8.0): the catalog reaches the order lists of both
+ *      sections at once, what depends on a choice is hidden until it applies,
+ *      the floating bar section folds away while the bar is off, and a sample
+ *      of the bar follows every change before saving.
+ *   6. The buttons block preview (v2.8.0): the last row of "In-content
+ *      buttons", where the server draws the real block from the unsaved form,
+ *      laid out at a real width and scaled to fit.
+ *   3. The summary block sample repaints as its style changes.
+ *   4. A position whose destination is unticked is dimmed.
  */
 (function () {
 	'use strict';
 
-	function init() {
-		var preview = document.querySelector('.aiss-picker-preview');
+	/** The + of the "More" button, same path as the front end. Constant. */
+	var BAR_PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
 
-		// --- 1. Live preview -------------------------------------------------
-		// Both places that show sample buttons: the picker and the order lists.
-		var orderPreview = document.getElementById('ayudawp-sortable-wrapper');
-		if (preview || orderPreview) {
-			var styleInputs = document.querySelectorAll('.aiss-style-input');
-			var iconsInput = document.querySelector('.aiss-icons-input');
-			var cornerInput = document.querySelector('.aiss-icon-style-input');
+	/** A page of grey blocks for the sample bar to sit on. Constant. */
+	var BAR_PAGE = '<div class="aiss-bar-page"><div class="aiss-bar-page-top"><span></span><span></span></div>'
+		+ '<div class="aiss-bar-page-body"><div class="aiss-bar-page-main"><i class="is-title"></i><i></i><i></i><i></i><i></i><i class="is-img"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+		+ '<div class="aiss-bar-page-side"><b></b><b></b><b></b></div></div></div>';
 
-			var repaint = function () {
-				var style = 'brand';
-				for (var i = 0; i < styleInputs.length; i++) {
-					if (styleInputs[i].checked) {
-						style = styleInputs[i].value;
-					}
-				}
+	/**
+	 * Replace %s, %1$s and %2$s in a translated string.
+	 *
+	 * @param {string} text Template.
+	 * @param {Array}  args Values, in order.
+	 * @return {string}
+	 */
+	function fill(text, args) {
+		var n = 0;
+		return String(text || '').replace(/%(\d+)\$s|%s/g, function (m, pos) {
+			var i = pos ? parseInt(pos, 10) - 1 : n++;
+			return undefined !== args[i] ? String(args[i]) : '';
+		});
+	}
 
-				var extra = [];
-				if ('icons-only' === style) {
-					extra.push('icons-only');
-					extra.push(cornerInput ? cornerInput.value : 'circular');
-				} else if ('minimal' !== style) {
-					extra.push(style);
-				}
+	/**
+	 * The buttons tab (v2.8.0).
+	 *
+	 * "In-content buttons" and "Floating bar" are set up the same way, and
+	 * everything here keeps them in step with the form as it is now, before
+	 * saving: what is ticked in the catalog shows up at once in the order lists
+	 * of both sections, a setting that depends on another is hidden (not
+	 * dimmed) until it applies, the bar's own lists and look start as the
+	 * content's the first time they are chosen, the bar section folds away
+	 * while the bar is off, and the bar preview is drawn the way the front end
+	 * draws the bar (ayudawp_aiss_get_floating_bar_buttons(),
+	 * ayudawp_aiss_split_floating_bar_buttons() and
+	 * ayudawp_aiss_get_look_classes()).
+	 *
+	 * @param {Element} form The settings form.
+	 */
+	function initButtonsTab(form) {
+		var catalog = form.querySelectorAll('input[name="ayudawp_aiss_options[enabled_buttons][]"]');
+		var contentBoard = form.querySelector('.aiss-order-board[data-section="content"]');
+		var barBoard = form.querySelector('.aiss-order-board[data-section="bar"]');
+		var barOwn = form.querySelector('.aiss-bar-own');
+		var barOwnLook = form.querySelector('.aiss-bar-own-look');
+		var section = form.querySelector('.aiss-bar-section');
+		var dock = form.querySelector('.aiss-bar-dock');
+		var stage = dock ? dock.querySelector('.aiss-bar-stage') : null;
+		var readout = dock ? dock.querySelector('.aiss-bar-readout') : null;
+		var tpl = dock ? dock.querySelector('.aiss-bar-tpl') : null;
+		var googleSelect = form.querySelector('#aiss-google-placement');
+		var googleOff = !!dock && '1' === dock.getAttribute('data-google-off');
+		var strings = (window.aissAdminData && window.aissAdminData.strings) || {};
+		var expanded = false;
+		var viewPicked = false;
 
-				// The "add icons" checkbox does not apply to icons-only, which
-				// is all icon by definition.
-				var hideIcons = iconsInput && !iconsInput.checked && 'icons-only' !== style;
-
-				if (preview) {
-					preview.className = ['ayudawp-share-buttons', 'aiss-picker-preview', 'with-icons'].concat(extra).join(' ');
-					preview.classList.toggle('aiss-hide-icons', !!hideIcons);
-				}
-
-				if (orderPreview) {
-					orderPreview.className = ['ayudawp-share-buttons', 'aiss-order-preview', 'with-icons'].concat(extra).join(' ');
-					orderPreview.classList.toggle('aiss-hide-icons', !!hideIcons);
-				}
-			};
-
-			for (var i = 0; i < styleInputs.length; i++) {
-				styleInputs[i].addEventListener('change', repaint);
-			}
-			if (iconsInput) { iconsInput.addEventListener('change', repaint); }
-			if (cornerInput) { cornerInput.addEventListener('change', repaint); }
-
-			// Custom colours: the WP colour picker is a jQuery widget, so its
-			// updates arrive as jQuery change events.
-			var applyCustomColours = function () {
-				var bg = document.getElementById('ayudawp_custom_bg');
-				var fg = document.getElementById('ayudawp_custom_text');
-				[preview, orderPreview].forEach(function (node) {
-					if (!node) { return; }
-					if (bg && bg.value) { node.style.setProperty('--ayudawp-custom-bg', bg.value); }
-					if (fg && fg.value) { node.style.setProperty('--ayudawp-custom-text', fg.value); }
-				});
-			};
-			if (window.jQuery) {
-				window.jQuery('#ayudawp_custom_bg, #ayudawp_custom_text').on('change keyup aiss:colorchange', applyCustomColours);
-			}
-
-			repaint();
+		if (!catalog.length) {
+			return;
 		}
 
-		// --- 2. The bar's own destinations -----------------------------------
-		var ownToggle = document.getElementById('aiss-bar-own-placements');
-		var ownBlock = document.getElementById('aiss-bar-placements');
-		if (ownToggle && ownBlock) {
-			ownToggle.addEventListener('change', function () {
-				ownBlock.hidden = !ownToggle.checked;
+		// One sample per button key, cloned into the bar preview.
+		var samples = {};
+		if (tpl && tpl.content) {
+			var tplNodes = tpl.content.querySelectorAll('[data-key]');
+			for (var t = 0; t < tplNodes.length; t++) {
+				samples[tplNodes[t].getAttribute('data-key')] = tplNodes[t];
+			}
+		}
+
+		function each(list, fn) {
+			Array.prototype.forEach.call(list || [], fn);
+		}
+
+		function radio(name, fallback) {
+			var input = form.querySelector('input[name="ayudawp_aiss_options[' + name + ']"]:checked');
+			return input ? input.value : fallback;
+		}
+
+		function setRadio(name, value) {
+			var input = form.querySelector('input[name="ayudawp_aiss_options[' + name + ']"][value="' + value + '"]');
+			if (input) {
+				input.checked = true;
+			}
+		}
+
+		function enabledKeys() {
+			var out = [];
+			each(catalog, function (box) {
+				if (box.checked) {
+					out.push(box.value);
+				}
+			});
+			return out;
+		}
+
+		function chips(board, group) {
+			return board ? board.querySelectorAll('ul[data-group="' + group + '"] > .aiss-order-chip') : [];
+		}
+
+		function pickBox(chip) {
+			return chip.querySelector('.aiss-order-pick');
+		}
+
+		function picking(board) {
+			return !!board && board.classList.contains('is-picking');
+		}
+
+		/*
+		 * A section's list, in its order: the chips of each group as they are
+		 * now, available and (while choosing) ticked, then the groups in the
+		 * order chosen. "ai", "social" and "mixed" are the bar's words; the
+		 * content's button_order is turned into them first.
+		 */
+		function sectionList(board, groups) {
+			var enabled = enabledKeys();
+			var choose = picking(board);
+			var take = function (group) {
+				var out = [];
+				each(chips(board, group), function (chip) {
+					var key = chip.getAttribute('data-key');
+					var box = pickBox(chip);
+					if (enabled.indexOf(key) !== -1 && (!choose || (box && box.checked))) {
+						out.push(key);
+					}
+				});
+				return out;
+			};
+			var ai = take('ai');
+			var social = take('social');
+			var list = [];
+
+			if ('social' === groups) {
+				list = social.concat(ai);
+			} else if ('mixed' === groups) {
+				for (var m = 0; m < Math.max(ai.length, social.length); m++) {
+					if (social[m]) { list.push(social[m]); }
+					if (ai[m]) { list.push(ai[m]); }
+				}
+			} else {
+				list = ai.concat(social);
+			}
+
+			if (googleOff || (googleSelect && 'outside' === googleSelect.value)) {
+				list = list.filter(function (k) { return 'google_preferred' !== k; });
+			}
+			return list;
+		}
+
+		function contentGroups() {
+			var order = radio('button_order', 'ayudawp_ai_first');
+			if ('ayudawp_social_first' === order) {
+				return 'social';
+			}
+			return 'ayudawp_mixed' === order ? 'mixed' : 'ai';
+		}
+
+		function contentList() {
+			return sectionList(contentBoard, contentGroups());
+		}
+
+		function barList() {
+			if ('pick' !== radio('floating_bar_buttons', 'inherit') || !barBoard) {
+				return contentList();
+			}
+			var list = sectionList(barBoard, radio('floating_bar_groups', 'ai'));
+			return list.length ? list : contentList();
+		}
+
+		// --- Show what applies, hide what does not ----------------------------
+
+		function syncCatalog() {
+			var enabled = enabledKeys();
+			each([contentBoard, barBoard], function (board) {
+				each(board ? board.querySelectorAll('.aiss-order-chip') : [], function (chip) {
+					chip.hidden = enabled.indexOf(chip.getAttribute('data-key')) === -1;
+				});
 			});
 		}
 
-		// The bar's other settings are noise while the bar is off.
-		var barInputs = document.querySelectorAll('input[name="ayudawp_aiss_options[floating_bar]"]');
-		if (barInputs.length && ownToggle) {
-			var barExtras = [];
-			var row = ownToggle.closest('td') || ownToggle.parentNode;
-			if (row) {
-				barExtras = [].slice.call(row.querySelectorAll('.aiss-stacked, .aiss-bar-placements'));
+		function syncGoogle() {
+			var place = googleSelect ? googleSelect.value : 'social';
+			var googleOn = enabledKeys().indexOf('google_preferred') !== -1;
+			var title = form.querySelector('.aiss-google-title-field');
+			if (title) {
+				title.hidden = 'section' !== place;
+			}
+			each(form.querySelectorAll('.aiss-google-order-note'), function (note) {
+				note.hidden = !googleOn || note.getAttribute('data-placement') !== place;
+			});
+		}
+
+		function syncModes() {
+			if (contentBoard) {
+				contentBoard.classList.toggle('is-picking', 'pick' === radio('content_buttons_mode', 'all'));
+			}
+			if (barOwn) {
+				barOwn.hidden = 'pick' !== radio('floating_bar_buttons', 'inherit');
+			}
+			var own = 'own' === radio('floating_bar_look', 'inherit');
+			if (barOwnLook) {
+				barOwnLook.hidden = !own;
+			}
+			var pickers = form.querySelector('#ayudawp-custom-colors');
+			if (pickers) {
+				pickers.hidden = !('custom' === radio('button_colors', 'minimal') || (own && 'custom' === radio('floating_bar_color', 'minimal')));
+			}
+		}
+
+		function barOn() {
+			var on = false;
+			each(section ? section.querySelectorAll('.aiss-placement-toggle') : [], function (box) {
+				if (box.checked) {
+					on = true;
+				}
+			});
+			return on;
+		}
+
+		function syncBarSection() {
+			var on = barOn();
+			each(section ? section.querySelectorAll('tr.aiss-bar-extra') : [], function (row) {
+				row.hidden = !on;
+			});
+		}
+
+		// --- Starting points ------------------------------------------------
+
+		/*
+		 * The bar's own list, the first time "Choose and order its own" is
+		 * picked: the content's groups, order and buttons, as the form has
+		 * them now.
+		 */
+		function seedBarButtons() {
+			if (!barOwn || !barBoard || '1' !== barOwn.getAttribute('data-fresh')) {
+				return;
+			}
+			barOwn.removeAttribute('data-fresh');
+			setRadio('floating_bar_groups', contentGroups());
+
+			var list = contentList();
+			['ai', 'social'].forEach(function (group) {
+				var ul = barBoard.querySelector('ul[data-group="' + group + '"]');
+				if (!ul) {
+					return;
+				}
+				each(chips(contentBoard, group), function (source) {
+					var chip = ul.querySelector('.aiss-order-chip[data-key="' + source.getAttribute('data-key') + '"]');
+					if (chip) {
+						ul.appendChild(chip);
+					}
+				});
+			});
+			each(barBoard.querySelectorAll('.aiss-order-chip'), function (chip) {
+				var box = pickBox(chip);
+				if (box) {
+					box.checked = list.indexOf(chip.getAttribute('data-key')) !== -1;
+				}
+			});
+		}
+
+		// The bar's own look, the first time "Its own" is picked: the content's.
+		function seedBarLook() {
+			if (!barOwnLook || '1' !== barOwnLook.getAttribute('data-fresh')) {
+				return;
+			}
+			barOwnLook.removeAttribute('data-fresh');
+			var size = radio('button_size', 'normal');
+			setRadio('floating_bar_color', radio('button_colors', 'minimal'));
+			setRadio('floating_bar_corners', radio('button_corners', 'rounded'));
+			setRadio('floating_bar_size', 'fluid' === size ? 'normal' : size);
+			setRadio('floating_bar_dark', radio('dark_mode_adaptation', 'disabled'));
+		}
+
+		// "Choose" with none left: tick the ones the section shows now.
+		function seedPicks(board) {
+			if (!picking(board)) {
+				return;
+			}
+			var any = false;
+			each(board.querySelectorAll('.aiss-order-chip:not([hidden]) .aiss-order-pick'), function (box) {
+				if (box.checked) {
+					any = true;
+				}
+			});
+			if (!any) {
+				each(board.querySelectorAll('.aiss-order-chip:not([hidden]) .aiss-order-pick'), function (box) {
+					box.checked = true;
+				});
+			}
+		}
+
+		// --- The bar preview -------------------------------------------------
+
+		function sample(key) {
+			return samples[key] ? samples[key].cloneNode(true) : document.createElement('span');
+		}
+
+		function barLook() {
+			if ('own' === radio('floating_bar_look', 'inherit')) {
+				return {
+					colors: radio('floating_bar_color', 'minimal'),
+					corners: radio('floating_bar_corners', 'rounded'),
+					size: radio('floating_bar_size', 'normal'),
+					dark: radio('floating_bar_dark', 'disabled')
+				};
+			}
+			var size = radio('button_size', 'normal');
+			return {
+				colors: radio('button_colors', 'minimal'),
+				corners: radio('button_corners', 'rounded'),
+				size: 'fluid' === size ? 'normal' : size,
+				dark: radio('dark_mode_adaptation', 'disabled')
+			};
+		}
+
+		function currentView() {
+			var picked = dock ? dock.querySelector('input[name="aiss_bar_view"]:checked') : null;
+			if (viewPicked && picked) {
+				return picked.value;
+			}
+			// Until one is picked, the position of the first destination ticked.
+			var view = 'right';
+			var boxes = section ? section.querySelectorAll('.aiss-placement-toggle') : [];
+			for (var i = 0; i < boxes.length; i++) {
+				if (boxes[i].checked) {
+					var row = boxes[i].closest('.aiss-placement-row');
+					var select = row ? row.querySelector('select') : null;
+					if (select && ['left', 'right', 'bottom'].indexOf(select.value) !== -1) {
+						view = select.value;
+					}
+					break;
+				}
+			}
+			var input = dock ? dock.querySelector('input[name="aiss_bar_view"][value="' + view + '"]') : null;
+			if (input) {
+				input.checked = true;
+			}
+			return view;
+		}
+
+		function buttonSize(view, size) {
+			if ('compact' === size) { return 36; }
+			if ('large' === size) { return 54; }
+			return 'phone' === view ? 40 : 44;
+		}
+
+		function panelColumns(view, count) {
+			if ('bottom' === view) { return Math.min(count, 6); }
+			if ('phone' === view) { return Math.min(count, 5); }
+			if (count <= 4) { return 1; }
+			return count <= 10 ? 2 : 3;
+		}
+
+		function drawBar() {
+			if (!stage) {
+				return;
+			}
+			var list = barList();
+			var view = currentView();
+			var look = barLook();
+			var mode = radio('floating_bar_compact', 'partial');
+			var countInput = form.querySelector('input[name="ayudawp_aiss_options[floating_bar_compact_visible]"]');
+			var visible = Math.max(1, Math.min(5, parseInt(countInput ? countInput.value : '4', 10) || 4));
+			var shown = list;
+			var rest = [];
+			if ('single' === mode && list.length > 1) {
+				shown = [];
+				rest = list;
+			} else if ('partial' === mode && list.length > visible + 1) {
+				shown = list.slice(0, visible);
+				rest = list.slice(visible);
+			}
+			if (!rest.length) {
+				expanded = false;
 			}
 
-			var syncBar = function () {
-				var off = true;
-				for (var b = 0; b < barInputs.length; b++) {
-					if (barInputs[b].checked && 'disabled' !== barInputs[b].value) {
-						off = false;
-					}
+			var darkBox = dock.querySelector('input[name="aiss_bar_dark"]');
+			var darkPage = !!(darkBox && darkBox.checked);
+
+			// The classes of ayudawp_aiss_get_look_classes(), always icons.
+			var cls = ['ayudawp-share-buttons'];
+			if ('normal' !== look.size) { cls.push('size-' + look.size); }
+			cls.push('icons-only');
+			if ('minimal' !== look.colors) { cls.push(look.colors); }
+			if ('rounded' !== look.corners) { cls.push('corners-' + look.corners); }
+			cls.push('ayudawp-aiss-bar', 'aiss-bar-mock', 'aiss-bar-mock--' + view);
+			if (rest.length) { cls.push('ayudawp-aiss-has-more'); }
+			if (!shown.length) { cls.push('ayudawp-aiss-is-single'); }
+			if (darkPage && 'auto' === look.dark && 'dark' !== look.colors && 'custom' !== look.colors) { cls.push('is-on-dark'); }
+
+			stage.className = 'aiss-bar-stage' + ('phone' === view ? ' is-phone' : '') + (darkPage ? ' is-dark' : '');
+			stage.innerHTML = BAR_PAGE;
+
+			if (list.length) {
+				var bar = document.createElement('div');
+				bar.className = cls.join(' ');
+				if ('custom' === look.colors) {
+					var bg = document.getElementById('ayudawp_custom_bg');
+					var fg = document.getElementById('ayudawp_custom_text');
+					if (bg && bg.value) { bar.style.setProperty('--ayudawp-custom-bg', bg.value); }
+					bar.style.setProperty('--ayudawp-custom-text', fg && fg.value ? fg.value : '#ffffff');
 				}
-				for (var e = 0; e < barExtras.length; e++) {
-					barExtras[e].style.opacity = off ? '.45' : '';
+				var box = document.createElement('div');
+				box.className = 'ayudawp-buttons-container';
+				shown.forEach(function (k) { box.appendChild(sample(k)); });
+
+				if (rest.length) {
+					var single = !shown.length;
+					var wrap = document.createElement('span');
+					wrap.className = 'ayudawp-aiss-bar-more' + (single ? ' ayudawp-aiss-is-single' : '') + (expanded ? ' is-open' : '');
+					var more = single ? sample('__share') : document.createElement('span');
+					more.className = 'ayudawp-share-btn ayudawp-aiss-bar-more-btn';
+					more.removeAttribute('data-key');
+					more.title = String(single ? (strings.barShareLabel || 'Share (%d)') : (strings.barMoreLabel || 'More (%d)')).replace('%d', String(rest.length));
+					if (!single) {
+						more.innerHTML = BAR_PLUS;
+					}
+					more.addEventListener('click', function () {
+						expanded = !expanded;
+						drawBar();
+					});
+					wrap.appendChild(more);
+
+					if (expanded) {
+						var panel = document.createElement('div');
+						panel.className = 'ayudawp-aiss-bar-panel';
+						panel.style.setProperty('--aiss-cols', String(panelColumns(view, rest.length)));
+						rest.forEach(function (k) { panel.appendChild(sample(k)); });
+						wrap.appendChild(panel);
+					}
+					box.appendChild(wrap);
+				}
+
+				bar.appendChild(box);
+				stage.appendChild(bar);
+			}
+
+			if (!readout) {
+				return;
+			}
+			if (!list.length) {
+				readout.textContent = strings.barNone || '';
+				return;
+			}
+			var text = fill(strings.barVisible || '%1$s / %2$s', [shown.length, list.length]);
+			if (rest.length) {
+				text += ' · ' + fill(strings.barMore || '+ %s', [rest.length]);
+			}
+			if ('phone' !== view) {
+				var count = shown.length + (rest.length ? 1 : 0);
+				var length = count * buttonSize(view, look.size) + (count - 1) * 8 + 16;
+				text += ' · ' + fill('bottom' === view ? strings.barWide : strings.barTall, [length]);
+			}
+			readout.textContent = text;
+		}
+
+		function repaint() {
+			syncCatalog();
+			syncGoogle();
+			syncModes();
+			syncBarSection();
+			if (barOn()) {
+				drawBar();
+			}
+		}
+
+		// --- Events ------------------------------------------------------------
+
+		form.addEventListener('change', function (e) {
+			var target = e.target;
+			var name = target && target.name ? target.name : '';
+
+			// Ticked in the catalog: chosen too wherever the section shows all
+			// of them, or takes them from the content, so switching to "Choose"
+			// later starts from what is seen.
+			if ('ayudawp_aiss_options[enabled_buttons][]' === name && target.checked) {
+				each([contentBoard, 'pick' === radio('floating_bar_buttons', 'inherit') ? null : barBoard], function (board) {
+					var chip = board ? board.querySelector('.aiss-order-chip[data-key="' + target.value + '"]') : null;
+					var box = chip ? pickBox(chip) : null;
+					if (box && (board !== contentBoard || !picking(board))) {
+						box.checked = true;
+					}
+				});
+			}
+
+			// "Choose" keeps at least one ticked: a section with nothing in it
+			// is the section turned off, and that is what "Where" is for.
+			if (target && target.classList && target.classList.contains('aiss-order-pick') && !target.checked) {
+				var board = target.closest('.aiss-order-board');
+				if (board && !board.querySelector('.aiss-order-chip:not([hidden]) .aiss-order-pick:checked')) {
+					target.checked = true;
+				}
+			}
+
+			if ('ayudawp_aiss_options[content_buttons_mode]' === name) {
+				syncModes();
+				seedPicks(contentBoard);
+			}
+			if ('ayudawp_aiss_options[floating_bar_buttons]' === name && 'pick' === target.value) {
+				seedBarButtons();
+				syncModes();
+				seedPicks(barBoard);
+			}
+			if ('ayudawp_aiss_options[floating_bar_look]' === name && 'own' === target.value) {
+				seedBarLook();
+			}
+			if ('aiss_bar_view' === name) {
+				viewPicked = true;
+				expanded = false;
+			}
+			if ('ayudawp_aiss_options[floating_bar_compact]' === name || 'ayudawp_aiss_options[floating_bar_buttons]' === name) {
+				expanded = false;
+			}
+
+			repaint();
+		});
+
+		// Typing a number of buttons in sight picks "A few and More".
+		each(form.querySelectorAll('.aiss-compact-count'), function (input) {
+			var pick = function () {
+				var partial = input.closest('fieldset') ? input.closest('fieldset').querySelector('input[type="radio"][value="partial"]') : null;
+				if (partial && !partial.checked) {
+					partial.checked = true;
+					partial.dispatchEvent(new Event('change', { bubbles: true }));
 				}
 			};
+			input.addEventListener('focus', pick);
+			input.addEventListener('input', function () {
+				pick();
+				drawBar();
+			});
+		});
 
-			for (var b = 0; b < barInputs.length; b++) {
-				barInputs[b].addEventListener('change', syncBar);
+		if (window.jQuery) {
+			window.jQuery('#ayudawp_custom_bg, #ayudawp_custom_text').on('change keyup aiss:colorchange', drawBar);
+		}
+
+		if (dock) {
+			dock.hidden = false;
+		}
+		repaint();
+	}
+
+	/**
+	 * Encode a value for an HTML attribute (quotes included).
+	 *
+	 * @param {string} text Value.
+	 * @return {string}
+	 */
+	function escAttr(text) {
+		return String(null === text || undefined === text ? '' : text)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#039;');
+	}
+
+	/** The page the block sits on inside the frame. Constant. */
+	var BLOCK_PAGE_CSS = 'html,body{margin:0}'
+		+ 'body{padding:10px 18px;background:#fff;color:#1d2327;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}'
+		+ 'body.is-dark{background:#1e1e1e;color:#e6e6e6}'
+		+ '.aiss-pg>i{display:block;width:60%;height:8px;border-radius:3px;background:#eef0f3}'
+		+ 'body.is-dark .aiss-pg>i{background:#3a3a3a}'
+		// Less air around the block than a theme usually gives it, so the
+		// sample is the block and not the gap above it.
+		+ '.aiss-pg .ayudawp-share-buttons{margin:14px 0}'
+		+ '.aiss-pg-empty{margin:14px 0;color:#646970;font-size:14px}';
+
+	/** Width the block is laid out at: a content column, and a phone. */
+	var BLOCK_WIDTH = { desktop: 720, phone: 375 };
+
+	/** Largest width the desktop sample is shown at, and the phone scale. */
+	var BLOCK_SHOWN_MAX = 600;
+	var BLOCK_PHONE_SCALE = 0.8;
+
+	/**
+	 * The buttons block preview (v2.8.0).
+	 *
+	 * A row at the end of "The buttons", aligned with the table. It sends the
+	 * form as it is now to the server, which runs it through the same sanitizer
+	 * as Save and the same renderer as the site, and draws the answer in an
+	 * iframe laid out at a real width (a content column, or a phone) and
+	 * scaled to fit: the site stylesheet applies its own phone rules to it, so
+	 * the compact mode is the real one.
+	 *
+	 * @param {Element} dock The preview row.
+	 */
+	function initBlockPreview(dock) {
+		var frame = dock.querySelector('.aiss-block-iframe');
+		var box = dock.querySelector('.aiss-block-frame');
+		var body = dock;
+		var data = window.aissAdminData || {};
+		var strings = data.strings || {};
+		var form = dock.closest('form');
+		if (!frame || !box || !form || !data.ajaxUrl || !data.blockPreviewNonce) {
+			return;
+		}
+
+		var status = dock.querySelector('.aiss-block-status');
+		var darkBox = dock.querySelector('input[name="aiss_block_dark"]');
+		var lastHtml = null;
+		var seq = 0;
+		var timer = null;
+
+		function view() {
+			var radio = dock.querySelector('input[name="aiss_block_view"]:checked');
+			return radio ? radio.value : 'desktop';
+		}
+
+		function scale() {
+			if ('phone' === view()) {
+				return BLOCK_PHONE_SCALE;
 			}
-			syncBar();
+			var room = body ? body.clientWidth : BLOCK_SHOWN_MAX;
+			return Math.min(1, Math.min(room, BLOCK_SHOWN_MAX) / BLOCK_WIDTH.desktop);
+		}
+
+		function setStatus(text) {
+			if (status) {
+				status.textContent = text || '';
+			}
+		}
+
+		// Lay the frame out at its real width and scale it down to fit. The
+		// height is measured on the body: inside an iframe the document is
+		// never shorter than the frame, so measuring it could only grow.
+		function fit() {
+			var width = BLOCK_WIDTH[view()];
+			var k = scale();
+			var doc = frame.contentDocument;
+			var height = (doc && doc.body) ? Math.ceil(doc.body.getBoundingClientRect().height) : 120;
+
+			frame.style.width = width + 'px';
+			frame.style.height = height + 'px';
+			frame.style.transform = 'scale(' + k + ')';
+			box.style.width = Math.ceil(width * k) + 'px';
+			box.style.height = Math.ceil(height * k) + 'px';
+		}
+
+		// What the front-end script does to a block, minus the tracking: open
+		// and close the compact mode, and keep links from leaving the frame.
+		function wireFrame() {
+			var doc = frame.contentDocument;
+			if (!doc) {
+				return;
+			}
+
+			var block = doc.querySelector('.ayudawp-share-buttons');
+			var darkRadio = form.querySelector('input[name="ayudawp_aiss_options[dark_mode_adaptation]"]:checked');
+			if (block && darkBox && darkBox.checked && darkRadio && 'auto' === darkRadio.value) {
+				block.classList.add('is-on-dark');
+			}
+
+			if (navigator.share) {
+				var hidden = doc.querySelectorAll('.ayudawp-aiss-needs-share-api[hidden]');
+				for (var h = 0; h < hidden.length; h++) {
+					hidden[h].removeAttribute('hidden');
+				}
+			}
+
+			doc.addEventListener('click', function (e) {
+				var target = e.target && e.target.closest ? e.target.closest('.ayudawp-aiss-more-btn, a, button') : null;
+				if (!target) {
+					return;
+				}
+				e.preventDefault();
+				if (!target.classList.contains('ayudawp-aiss-more-btn')) {
+					return;
+				}
+				var owner = target.closest('.ayudawp-share-buttons');
+				if (!owner) {
+					return;
+				}
+				var open = owner.classList.toggle('is-expanded');
+				target.setAttribute('aria-expanded', open ? 'true' : 'false');
+				var label = target.querySelector('.ayudawp-button-text');
+				if (label) {
+					if (!target.hasAttribute('data-collapsed-label')) {
+						target.setAttribute('data-collapsed-label', label.textContent);
+					}
+					label.textContent = open
+						? (owner.classList.contains('compact-single') ? strings.compactClose || 'Close' : strings.compactLess || 'Less')
+						: target.getAttribute('data-collapsed-label');
+				}
+				fit();
+			});
+
+			fit();
+		}
+
+		function draw() {
+			if (null === lastHtml) {
+				return;
+			}
+			var dark = !!(darkBox && darkBox.checked);
+			var content = lastHtml
+				? lastHtml
+				: '<p class="aiss-pg-empty">' + escAttr(strings.blockEmpty || '') + '</p>';
+
+			box.classList.toggle('is-phone', 'phone' === view());
+			frame.onload = wireFrame;
+			frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8">'
+				+ '<meta name="viewport" content="width=device-width, initial-scale=1">'
+				+ '<link rel="stylesheet" href="' + escAttr(data.frontCss || '') + '">'
+				+ '<style>' + BLOCK_PAGE_CSS + '</style></head>'
+				+ '<body' + (dark ? ' class="is-dark"' : '') + '><div class="aiss-pg"><i></i>'
+				+ content
+				+ '<i></i></div></body></html>';
+			fit();
+		}
+
+		function request() {
+			var mine = ++seq;
+			var payload = new FormData();
+			payload.append('action', 'ayudawp_aiss_block_preview');
+			payload.append('nonce', data.blockPreviewNonce);
+
+			// The form as it is now; the server keeps only what shapes the block.
+			var fields = new FormData(form);
+			fields.forEach(function (value, name) {
+				if (0 === name.indexOf('ayudawp_aiss_options[')) {
+					payload.append('options' + name.slice('ayudawp_aiss_options'.length), value);
+				}
+			});
+
+			setStatus(strings.blockUpdating || '');
+			fetch(data.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: payload })
+				.then(function (response) {
+					return response.text().then(function (body) {
+						var text = String(body || '').trim();
+						// -1: the nonce has expired (check_ajax_referer). 0: the
+						// session is gone, and admin-ajax.php has no such action
+						// for visitors. Both are fixed by reloading, so say that.
+						if ('-1' === text || '0' === text) {
+							var expired = new Error('expired');
+							expired.expired = true;
+							throw expired;
+						}
+						return JSON.parse(text);
+					});
+				})
+				.then(function (json) {
+					if (mine !== seq) {
+						return;
+					}
+					if (!json || !json.success || !json.data || 'string' !== typeof json.data.html) {
+						throw new Error('bad response');
+					}
+					lastHtml = json.data.html;
+					setStatus('');
+					draw();
+				})
+				.catch(function (err) {
+					if (mine === seq) {
+						setStatus(err && err.expired ? (strings.blockExpired || '') : (strings.blockError || ''));
+					}
+				});
+		}
+
+		function schedule() {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(request, 300);
+		}
+
+		dock.addEventListener('change', function (e) {
+			var name = e.target && e.target.name;
+			if ('aiss_block_view' === name || 'aiss_block_dark' === name) {
+				e.stopPropagation();
+				draw();
+			}
+		});
+
+		form.addEventListener('change', schedule);
+		form.addEventListener('input', function (e) {
+			if (e.target && 'text' === e.target.type) {
+				schedule();
+			}
+		});
+		if (window.jQuery) {
+			window.jQuery('#ayudawp_custom_bg, #ayudawp_custom_text').on('change keyup aiss:colorchange', schedule);
+		}
+
+		var resizing = null;
+		window.addEventListener('resize', function () {
+			window.clearTimeout(resizing);
+			resizing = window.setTimeout(fit, 150);
+		});
+
+		dock.hidden = false;
+		request();
+	}
+
+	/**
+	 * Available buttons by content type (v2.11.0).
+	 *
+	 * Keeps each row in step with the form as it is now: the chips of a row
+	 * are the buttons ticked in the catalog that belong to the group of its
+	 * mode, "Choose which ones" only shows where there is something to
+	 * choose, and the note says when a group has no available button. The
+	 * same rules as ayudawp_post_type_rules_callback(), which paints the first
+	 * state, and as ayudawp_aiss_apply_post_type_rule(), which applies them.
+	 *
+	 * @param {Element} form The settings form.
+	 */
+	function initTypeRules(form) {
+		var box = form.querySelector('.aiss-type-rules');
+		if (!box) {
+			return;
+		}
+
+		var catalog = form.querySelectorAll('input[name="ayudawp_aiss_options[enabled_buttons][]"]');
+
+		function loop(list, fn) {
+			Array.prototype.forEach.call(list || [], fn);
+		}
+
+		function onInCatalog() {
+			var on = {};
+			loop(catalog, function (input) {
+				if (input.checked) {
+					on[input.value] = true;
+				}
+			});
+			return on;
+		}
+
+		function visibleBoxes(row) {
+			return row.querySelectorAll('.aiss-type-rule-chips .aiss-chip:not([hidden]) input');
+		}
+
+		function sync(row, on) {
+			var select = row.querySelector('.aiss-type-rule-mode');
+			var pick = row.querySelector('.aiss-type-rule-pick');
+			var pickBox = row.querySelector('.aiss-type-rule-pick-box');
+			var chips = row.querySelector('.aiss-type-rule-chips');
+			var empty = row.querySelector('.aiss-type-rule-empty');
+			var mode = select ? select.value : 'inherit';
+			var canPick = 'ai' === mode || 'social' === mode || 'both' === mode;
+			var visible = 0;
+
+			loop(row.querySelectorAll('.aiss-type-rule-chips .aiss-chip'), function (chip) {
+				var group = chip.getAttribute('data-group');
+				var show = canPick && !!on[chip.getAttribute('data-key')] && ('both' === mode || group === mode);
+				chip.hidden = !show;
+				if (show) {
+					visible++;
+				}
+			});
+
+			if (pick) {
+				pick.hidden = !canPick || 0 === visible;
+			}
+			if (chips) {
+				chips.hidden = !pick || pick.hidden || !pickBox || !pickBox.checked;
+			}
+			if (empty) {
+				empty.hidden = !(('ai' === mode || 'social' === mode) && 0 === visible);
+			}
+		}
+
+		function syncAll() {
+			var on = onInCatalog();
+			loop(box.querySelectorAll('.aiss-type-rule'), function (row) {
+				sync(row, on);
+			});
+		}
+
+		form.addEventListener('change', function (e) {
+			var target = e.target;
+			if (!target || !target.name) {
+				return;
+			}
+
+			if ('ayudawp_aiss_options[enabled_buttons][]' === target.name) {
+				syncAll();
+				return;
+			}
+
+			var row = target.closest ? target.closest('.aiss-type-rule') : null;
+			if (!row || !box.contains(row)) {
+				return;
+			}
+
+			sync(row, onInCatalog());
+
+			// Turning the choice on starts from what is seen: every button of
+			// the group, when none of them is ticked yet.
+			if (target.classList.contains('aiss-type-rule-pick-box') && target.checked) {
+				var boxes = visibleBoxes(row);
+				var any = Array.prototype.some.call(boxes, function (input) {
+					return input.checked;
+				});
+				if (!any) {
+					loop(boxes, function (input) {
+						input.checked = true;
+					});
+				}
+			}
+
+			// A choice keeps at least one: with none, the sanitizer would turn
+			// it back into the whole group anyway.
+			if (target.closest('.aiss-type-rule-chips') && !target.checked) {
+				var left = Array.prototype.some.call(visibleBoxes(row), function (input) {
+					return input.checked;
+				});
+				if (!left) {
+					target.checked = true;
+				}
+			}
+		});
+
+		syncAll();
+	}
+
+	function init() {
+		// --- 1. The buttons tab (v2.8.0) ---------------------------------------
+		var tabForm = document.querySelector('.aiss-order-board') ? document.querySelector('.aiss-order-board').closest('form') : null;
+		if (tabForm) {
+			initButtonsTab(tabForm);
+			initTypeRules(tabForm);
+		}
+
+		// --- 6. Buttons block preview (v2.8.0) --------------------------------
+		var blockDock = document.querySelector('.aiss-block-dock');
+		if (blockDock) {
+			initBlockPreview(blockDock);
 		}
 
 		// --- 3. Live preview of the summary block ----------------------------

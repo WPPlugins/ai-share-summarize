@@ -1,6 +1,6 @@
 <?php
 /**
- * Shortcode functionality for Share Buttons & AI-powered Summaries plugin
+ * Shortcode functionality for SummarIA plugin
  *
  * @package AiShareSummarize
  * @since 1.2.0
@@ -30,6 +30,8 @@ class AyudaWP_AISS_Shortcode {
 	 * Usage: [ayudawp_share_buttons]
 	 * or:    [ayudawp_share_buttons buttons="twitter,claude,google_ai"]
 	 * or:    [ayudawp_share_buttons ai_title="Summarize with AI" social_title="Share"]
+	 * or:    [ayudawp_share_buttons buttons="google_preferred" title_text="Follow us on Google"]
+	 * or:    [ayudawp_share_buttons url="https://example.com/offer/" title="The offer"]
 	 *
 	 * @param array $atts Shortcode attributes.
 	 * @return string Shortcode output.
@@ -51,6 +53,9 @@ class AyudaWP_AISS_Shortcode {
 				'icon_style'   => '',
 				'ai_title'     => '',
 				'social_title' => '',
+				'google_title' => '',
+				'url'          => '',
+				'title'        => '',
 			),
 			$atts,
 			'ayudawp_share_buttons'
@@ -59,22 +64,61 @@ class AyudaWP_AISS_Shortcode {
 		$options = get_option( 'ayudawp_aiss_options' );
 
 		// Override options with shortcode attributes.
-		$shortcode_options = $options;
+		$shortcode_options = is_array( $options ) ? $options : array();
 
-		// Handle buttons parameter.
+		// Handle buttons parameter. A list given here is the one wanted, so a
+		// button set to go outside the block still shows when named (v2.6.0).
 		if ( ! empty( $atts['buttons'] ) ) {
-			$enabled_buttons = array_map( 'trim', explode( ',', $atts['buttons'] ) );
+			$enabled_buttons                           = array_map( 'trim', explode( ',', $atts['buttons'] ) );
+			$shortcode_options['_sc_explicit_buttons'] = true;
 		} else {
-			$enabled_buttons = isset( $options['enabled_buttons'] ) ? $options['enabled_buttons'] : array();
+			/*
+			 * Without a list, the rule of the content type of the post it is
+			 * in (v2.11.0), so a template of a builder follows it too; "No
+			 * buttons" prints nothing. The post's own "Hide" box and the
+			 * noindex rule still do not apply, as before: hiding the automatic
+			 * block to place this shortcode by hand is a common setup. With a
+			 * url of its own it is not sharing this post, and outside any post
+			 * there is no type: the catalog as it is.
+			 */
+			$rule_post       = ( '' === self::ayudawp_shared_url( $atts['url'] ) && ( is_singular() || in_the_loop() ) ) ? (int) get_the_ID() : 0;
+			$enabled_buttons = ayudawp_aiss_resolve_buttons_for_post( $rule_post, $shortcode_options, false );
 		}
 
 		if ( empty( $enabled_buttons ) || ! is_array( $enabled_buttons ) ) {
 			return '';
 		}
 
-		// Handle style parameter.
+		/*
+		 * Handle style parameter. Since 2.8.0 "icons-only" is not a colour but
+		 * what the buttons carry; it still means icons in brand colours, with
+		 * the corners of the old icon_style when there is one.
+		 */
 		if ( ! empty( $atts['style'] ) ) {
-			$shortcode_options['button_colors'] = sanitize_text_field( $atts['style'] );
+			$style = sanitize_key( $atts['style'] );
+			if ( 'icons-only' === $style ) {
+				// A site whose buttons already are icons keeps its corners;
+				// one with text buttons gets the icon corners it had.
+				$stored_look = ayudawp_aiss_get_button_look( $shortcode_options );
+				if ( 'icon' !== $stored_look['content'] ) {
+					unset( $shortcode_options['button_corners'] );
+				}
+				$shortcode_options['button_content'] = 'icon';
+				$shortcode_options['button_colors']  = 'brand';
+			} else {
+				/*
+				 * Until 2.7.x "Icons only" was a style too, so naming any other
+				 * style on a site with icon buttons gave buttons with text: with
+				 * the icon if show_icons said so, and the corners of text
+				 * buttons. Found by the cross review of 14 Nov 2026 (H1).
+				 */
+				$stored_look = ayudawp_aiss_get_button_look( $shortcode_options );
+				if ( 'icon' === $stored_look['content'] ) {
+					$shortcode_options['button_content'] = ! empty( $shortcode_options['show_icons'] ) ? 'both' : 'text';
+					$shortcode_options['button_corners'] = 'rounded';
+				}
+				$shortcode_options['button_colors'] = $style;
+			}
 		}
 
 		// Handle size parameter (v1.6.0).
@@ -96,13 +140,20 @@ class AyudaWP_AISS_Shortcode {
 			$shortcode_options['title_text'] = '';
 		}
 
-		// Handle icons parameters.
-		if ( ! empty( $atts['show_icons'] ) ) {
-			$shortcode_options['show_icons'] = ( 'true' === $atts['show_icons'] );
+		/*
+		 * Handle icons parameters, kept from before 2.8.0. show_icons adds or
+		 * takes away the icon next to the text, never the text of a button that
+		 * is only an icon. icon_style keeps its meaning too: the corners of
+		 * buttons that are only an icon, leaving text buttons as they are.
+		 */
+		$sc_look = ayudawp_aiss_get_button_look( $shortcode_options );
+
+		if ( ! empty( $atts['show_icons'] ) && 'icon' !== $sc_look['content'] ) {
+			$shortcode_options['button_content'] = ( 'true' === $atts['show_icons'] ) ? 'both' : 'text';
 		}
 
-		if ( ! empty( $atts['icon_style'] ) ) {
-			$shortcode_options['icon_style'] = $atts['icon_style'];
+		if ( ! empty( $atts['icon_style'] ) && 'icon' === $sc_look['content'] ) {
+			$shortcode_options['button_corners'] = ayudawp_aiss_corners_from_icon_style( sanitize_key( $atts['icon_style'] ) );
 		}
 
 		// Handle section titles (v1.6.0).
@@ -112,9 +163,29 @@ class AyudaWP_AISS_Shortcode {
 		if ( ! empty( $atts['social_title'] ) ) {
 			$shortcode_options['_sc_social_title'] = sanitize_text_field( $atts['social_title'] );
 		}
+		if ( ! empty( $atts['google_title'] ) ) {
+			$shortcode_options['_sc_google_title'] = sanitize_text_field( $atts['google_title'] );
+		}
 
 		$current_url   = get_permalink();
 		$current_title = get_the_title();
+
+		// What to share, when it is not the current post (v2.10.2). The title
+		// becomes plain text where the buttons are built, like any other.
+		$own_url = self::ayudawp_shared_url( $atts['url'] );
+		if ( '' !== $own_url ) {
+			// The campaign parameters are for this site's analytics, so they
+			// stay off the address of another one.
+			$own_host = strtolower( (string) wp_parse_url( $own_url, PHP_URL_HOST ) );
+			$hosts    = array_map( 'strtolower', array( (string) wp_parse_url( home_url(), PHP_URL_HOST ), (string) wp_parse_url( (string) $current_url, PHP_URL_HOST ) ) );
+			if ( ! in_array( $own_host, $hosts, true ) ) {
+				$shortcode_options['utm_enabled'] = false;
+			}
+			$current_url = $own_url;
+		}
+		if ( '' !== trim( (string) $atts['title'] ) ) {
+			$current_title = $atts['title'];
+		}
 
 		$html = AyudaWP_AISS_Buttons::ayudawp_generate_buttons_html(
 			$enabled_buttons,
@@ -127,6 +198,22 @@ class AyudaWP_AISS_Shortcode {
 		$html = str_replace( 'class="ayudawp-share-buttons', 'class="ayudawp-share-buttons shortcode-buttons', $html );
 
 		return $html;
+	}
+
+	/**
+	 * The address given in the url attribute, or '' when it cannot be shared
+	 *
+	 * Only a full http or https address: it ends up in the links of the other
+	 * sites and, with the "button" type, in window.open().
+	 *
+	 * @since 2.10.2
+	 * @param mixed $url Attribute as written. The editor may have saved "&" as
+	 *                   "&amp;".
+	 * @return string
+	 */
+	private static function ayudawp_shared_url( $url ) {
+		$url = wp_specialchars_decode( trim( (string) $url ) );
+		return preg_match( '~^https?://[^/?#\s]~i', $url ) ? esc_url_raw( $url, array( 'http', 'https' ) ) : '';
 	}
 
 	/**

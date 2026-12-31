@@ -1,5 +1,5 @@
 /**
- * Share Buttons & AI-powered Summaries Plugin - JavaScript
+ * SummarIA Plugin - JavaScript
  * Advanced functionality for tooltips, hover effects, responsive behavior, click tracking
  * and the visitor-facing AI summary generation button (v2.0.0).
  * Version: 2.5.0
@@ -9,62 +9,154 @@
  * Optional dark-background detection.
  *
  * Active only when the admin selects the "auto" dark-mode adaptation mode.
- * Walks up from each share-buttons container looking for the first opaque
- * background, computes its WCAG relative luminance, and toggles the
- * .is-on-dark class accordingly. Runs once on DOMContentLoaded and again
- * when the OS-level prefers-color-scheme flips (themes that wire dark mode
- * to that media query change their background at that moment, so we need
- * to re-measure). No MutationObserver is installed to keep runtime cost
- * negligible.
+ * Works out the background really painted behind each block and toggles the
+ * .is-on-dark class accordingly.
+ *
+ * It measures on load and, since 2.10.2, every time that background may have
+ * changed: the system switches between light and dark, an attribute changes in
+ * any of the elements around a block (html and body included, which is how
+ * themes switch), or a block arrives later. Until then only the system was
+ * watched, so with the switch of the theme the buttons kept the colours of the
+ * previous mode, all but invisible, until the page was reloaded.
  */
 (function() {
-    if ( ! window.ayudawpAissL10n || 'auto' !== window.ayudawpAissL10n.darkAdaptMode ) {
+    var l10n = window.ayudawpAissL10n;
+    if ( ! l10n ) {
         return;
     }
 
-    function detect() {
-        var nodes = document.querySelectorAll(
-            '.ayudawp-share-buttons:not(.dark):not(.custom), .ayudawp-aiss-summary'
-        );
-        for ( var i = 0; i < nodes.length; i++ ) {
-            var node = nodes[ i ].parentElement;
-            var bg   = '';
-            while ( node && node !== document.documentElement ) {
-                var computed = window.getComputedStyle( node ).backgroundColor;
-                if ( computed && 'rgba(0, 0, 0, 0)' !== computed && 'transparent' !== computed ) {
-                    bg = computed;
-                    break;
-                }
-                node = node.parentElement;
-            }
-            if ( ! bg ) {
-                continue;
-            }
-            var match = bg.match( /\d+(\.\d+)?/g );
-            if ( ! match || match.length < 3 ) {
-                continue;
-            }
-            var r = parseFloat( match[ 0 ] ) / 255;
-            var g = parseFloat( match[ 1 ] ) / 255;
-            var b = parseFloat( match[ 2 ] ) / 255;
-            var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            nodes[ i ].classList.toggle( 'is-on-dark', lum < 0.5 );
+    /*
+     * The content (with the summary) and the floating bar each have their own
+     * setting since 2.8.0; the bar follows the content's unless it has its
+     * own look, so both are usually the same.
+     */
+    var selectors = [];
+    if ( 'auto' === l10n.darkAdaptMode ) {
+        selectors.push( '.ayudawp-share-buttons:not(.ayudawp-aiss-floating):not(.dark)', '.ayudawp-aiss-summary' );
+    }
+    if ( 'auto' === l10n.darkAdaptBar ) {
+        selectors.push( '.ayudawp-aiss-floating:not(.dark):not(.custom)' );
+    }
+    if ( ! selectors.length ) {
+        return;
+    }
+
+    var selector = selectors.join( ', ' );
+    var scheme   = window.matchMedia ? window.matchMedia( '(prefers-color-scheme: dark)' ) : null;
+    var watcher  = window.MutationObserver ? new MutationObserver( schedule ) : null;
+    var pending  = false;
+    var pixel    = null;
+
+    /*
+     * A computed colour as red, green, blue (0-255) and alpha (0-1). oklch(),
+     * color-mix() and the like are not given back as rgb(), so a canvas of one
+     * pixel translates them.
+     */
+    function toRgba( color ) {
+        var parts;
+        if ( 0 === color.indexOf( 'rgb' ) ) {
+            parts = color.match( /[\d.]+/g ).map( Number );
+            return [ parts[ 0 ], parts[ 1 ], parts[ 2 ], parts.length > 3 ? parts[ 3 ] : 1 ];
         }
+        pixel = pixel || document.createElement( 'canvas' ).getContext( '2d', { willReadFrequently: true } );
+        if ( ! pixel ) {
+            return [ 0, 0, 0, 0 ];
+        }
+        pixel.clearRect( 0, 0, 1, 1 );
+        pixel.fillStyle = 'transparent';
+        pixel.fillStyle = color;
+        pixel.fillRect( 0, 0, 1, 1 );
+        parts = pixel.getImageData( 0, 0, 1, 1 ).data;
+        return [ parts[ 0 ], parts[ 1 ], parts[ 2 ], parts[ 3 ] / 255 ];
+    }
+
+    // The background colour of an element or, while it fades, the one it is going to.
+    function backgroundOf( el ) {
+        var color = window.getComputedStyle( el ).backgroundColor;
+        if ( el.getAnimations ) {
+            el.getAnimations().forEach( function ( animation ) {
+                if ( 'background-color' === animation.transitionProperty ) {
+                    var frames = animation.effect.getKeyframes();
+                    color = frames[ frames.length - 1 ].backgroundColor;
+                }
+            } );
+        }
+        return toRgba( color );
+    }
+
+    // What the browser paints when nobody sets a background: white, unless the page asks for dark.
+    function emptyPageIsDark() {
+        var asked = window.getComputedStyle( document.documentElement ).colorScheme || '';
+        return -1 !== asked.indexOf( 'dark' ) && ( -1 === asked.indexOf( 'light' ) || !! ( scheme && scheme.matches ) );
+    }
+
+    // Adds up the layers behind the block, from front to back, until nothing shows through.
+    function isOnDark( block ) {
+        var el          = block.parentElement;
+        var transparent = 1;
+        var luminance   = 0;
+        while ( el && transparent > 0.01 ) {
+            var bg = backgroundOf( el );
+            luminance   += transparent * bg[ 3 ] * ( 0.2126 * bg[ 0 ] + 0.7152 * bg[ 1 ] + 0.0722 * bg[ 2 ] ) / 255;
+            transparent *= 1 - bg[ 3 ];
+            el = el.parentElement;
+        }
+        if ( transparent > 0.01 && ! emptyPageIsDark() ) {
+            luminance += transparent;
+        }
+        return luminance < 0.5;
+    }
+
+    function detect() {
+        pending = false;
+        var blocks = document.querySelectorAll( selector );
+        for ( var i = 0; i < blocks.length; i++ ) {
+            blocks[ i ].classList.toggle( 'is-on-dark', isOnDark( blocks[ i ] ) );
+        }
+    }
+
+    // Once per frame at most, however many attributes change in it.
+    function schedule() {
+        if ( ! pending ) {
+            pending = true;
+            window.requestAnimationFrame( detect );
+        }
+    }
+
+    // Only the elements around the blocks and only their attributes, never the whole page.
+    function watch() {
+        if ( ! watcher ) {
+            return;
+        }
+        var blocks = document.querySelectorAll( selector );
+        for ( var i = 0; i < blocks.length; i++ ) {
+            for ( var el = blocks[ i ].parentElement; el; el = el.parentElement ) {
+                watcher.observe( el, { attributes: true } );
+            }
+        }
+    }
+
+    function start() {
+        detect();
+        watch();
     }
 
     if ( 'loading' === document.readyState ) {
-        document.addEventListener( 'DOMContentLoaded', detect );
+        document.addEventListener( 'DOMContentLoaded', start );
     } else {
-        detect();
+        start();
     }
 
-    if ( window.matchMedia ) {
-        var mq = window.matchMedia( '(prefers-color-scheme: dark)' );
-        if ( mq.addEventListener ) {
-            mq.addEventListener( 'change', detect );
-        } else if ( mq.addListener ) {
-            mq.addListener( detect );
-        }
+    // Sent below when a block arrives after the page.
+    document.addEventListener( 'ayudawp_aiss_block_added', function () {
+        schedule();
+        watch();
+    } );
+
+    if ( scheme && scheme.addEventListener ) {
+        scheme.addEventListener( 'change', schedule );
+    } else if ( scheme && scheme.addListener ) {
+        scheme.addListener( schedule );
     }
 })();
 
@@ -96,10 +188,12 @@
      *
      * Checked again on 12 Sep 2026 against each platform, with Perplexity's
      * working ?q= as the positive control: Meta AI does pre-fill from
-     * ?prompt= and left this list in 2.5.0; Gemini, DeepSeek, Copilot and
-     * Qwen still do not.
+     * ?prompt= and left this list in 2.5.0. On 23 Oct 2026 Qwen pre-filled
+     * from ?text= (not ?prompt= or ?q=) and left it in 2.7.0. Gemini ignored
+     * ?q= and ?prompt=, and DeepSeek and Copilot, tried signed in, pre-filled
+     * nothing either, so the three stay here.
      */
-    var copyPromptPlatforms = ['gemini', 'deepseek', 'copilot', 'qwen'];
+    var copyPromptPlatforms = ['gemini', 'deepseek', 'copilot'];
 
     /**
      * Landing pages for the copy-prompt platforms.
@@ -107,8 +201,7 @@
     var platformBaseUrls = {
         'gemini':   'https://gemini.google.com/app',
         'deepseek': 'https://chat.deepseek.com/',
-        'copilot':  'https://copilot.microsoft.com/',
-        'qwen':     'https://chat.qwen.ai/'
+        'copilot':  'https://copilot.microsoft.com/'
     };
 
     /** Platforms that open in a sized popup window instead of a tab. */
@@ -318,11 +411,11 @@
         document.body.appendChild(note);
 
         window.setTimeout(function () {
-            note.classList.add('is-visible');
+            note.classList.add('ayudawp-aiss-is-visible');
         }, 20);
 
         window.setTimeout(function () {
-            note.classList.remove('is-visible');
+            note.classList.remove('ayudawp-aiss-is-visible');
             window.setTimeout(function () {
                 if (note.parentNode) {
                     note.parentNode.removeChild(note);
@@ -510,8 +603,127 @@
      * Rendered hidden by PHP so the markup is the same for every visitor (and
      * therefore cacheable), and only shown here when navigator.share exists.
      */
+    /*
+     * Without the API the native share button stays hidden, but PHP counted it
+     * among the ones in sight, so "a few and More" showed one fewer (v2.8.0).
+     * These two put the next one in its place, with the same rules PHP uses,
+     * and only run where a hidden button was in the way.
+     */
+    function isShareButton(el) {
+        return el.classList && el.classList.contains('ayudawp-share-btn') && !el.classList.contains('ayudawp-aiss-more-btn');
+    }
+
+    // The block on phones: walk it in order, as AyudaWP_AISS_Buttons does.
+    function rebalanceBlock(block) {
+        if (!block.classList.contains('compact-partial') || block.hasAttribute('data-aiss-balanced')) {
+            return;
+        }
+        block.setAttribute('data-aiss-balanced', '1');
+
+        var buttons = block.querySelectorAll('.ayudawp-buttons-container .ayudawp-share-btn');
+        var inSight = 0;
+        var hidden = 0;
+        for (var i = 0; i < buttons.length; i++) {
+            if (!buttons[i].classList.contains('aiss-overflow')) {
+                inSight++;
+            }
+            if (buttons[i].hidden) {
+                hidden++;
+            }
+        }
+        if (!hidden) {
+            return;
+        }
+
+        var count = 0;
+        var children = block.children;
+        for (var c = 0; c < children.length; c++) {
+            var child = children[c];
+            if (child.classList.contains('ayudawp-buttons-container')) {
+                var own = child.querySelectorAll('.ayudawp-share-btn');
+                for (var b = 0; b < own.length; b++) {
+                    if (own[b].hidden) {
+                        continue;
+                    }
+                    own[b].classList.toggle('aiss-overflow', count >= inSight);
+                    count++;
+                }
+            } else if (child.classList.contains('ayudawp-section-title') || child.classList.contains('ayudawp-section-separator')) {
+                // A section heading hides with its section, as in PHP.
+                child.classList.toggle('aiss-overflow', count >= inSight);
+            }
+        }
+
+        // Nothing left behind "More": no toggle.
+        var toggle = block.querySelector('.ayudawp-aiss-compact-toggle');
+        if (toggle && count <= inSight) {
+            toggle.parentNode.removeChild(toggle);
+        }
+    }
+
+    // The floating bar: split again, as ayudawp_aiss_split_floating_bar_buttons().
+    function rebalanceBar(bar) {
+        var box = bar.querySelector('.ayudawp-buttons-container');
+        var more = box ? box.querySelector('.ayudawp-aiss-bar-more') : null;
+        if (!more || bar.hasAttribute('data-aiss-balanced')) {
+            return;
+        }
+        bar.setAttribute('data-aiss-balanced', '1');
+
+        var panel = more.querySelector('.ayudawp-aiss-bar-panel');
+        var single = more.classList.contains('ayudawp-aiss-is-single');
+        var inSight = Array.prototype.filter.call(box.children, isShareButton);
+        var all = inSight.concat(Array.prototype.filter.call(panel ? panel.children : [], isShareButton));
+        var visible = all.filter(function (el) { return !el.hidden; });
+        if (!panel || visible.length === all.length) {
+            return;
+        }
+
+        var n = inSight.length;
+        var shown = visible;
+        var rest = [];
+        if (single && visible.length > 1) {
+            shown = [];
+            rest = visible;
+        } else if (!single && visible.length > n + 1) {
+            shown = visible.slice(0, n);
+            rest = visible.slice(n);
+        }
+
+        shown.forEach(function (el) { box.insertBefore(el, more); });
+        rest.forEach(function (el) { panel.appendChild(el); });
+
+        if (!rest.length) {
+            box.removeChild(more);
+            bar.classList.remove('ayudawp-aiss-has-more', 'ayudawp-aiss-is-single');
+            return;
+        }
+
+        var summary = more.querySelector('summary');
+        if (summary) {
+            summary.setAttribute('aria-label', String(summary.getAttribute('aria-label') || '').replace(/\d+/, String(rest.length)));
+        }
+        var columns = bar.classList.contains('ayudawp-aiss-floating--bottom')
+            ? Math.min(rest.length, 6)
+            : (rest.length <= 4 ? 1 : (rest.length <= 10 ? 2 : 3));
+        panel.style.setProperty('--aiss-cols', String(columns));
+        panel.style.setProperty('--aiss-cols-phone', String(Math.min(rest.length, 5)));
+    }
+
+    function rebalanceWithoutShare() {
+        var blocks = document.querySelectorAll('.ayudawp-share-buttons.compact-partial');
+        for (var i = 0; i < blocks.length; i++) {
+            rebalanceBlock(blocks[i]);
+        }
+        var bars = document.querySelectorAll('.ayudawp-aiss-floating');
+        for (var j = 0; j < bars.length; j++) {
+            rebalanceBar(bars[j]);
+        }
+    }
+
     function revealNativeShare() {
         if (!navigator.share) {
+            rebalanceWithoutShare();
             return;
         }
         var buttons = document.querySelectorAll('.ayudawp-aiss-needs-share-api[hidden]');
@@ -546,9 +758,11 @@
 
         revealNativeShare();
 
-        // Share blocks injected later (AJAX pagination, page builders, infinite
-        // scroll) only need the native-share buttons revealing: clicks and
-        // tooltips are delegated on document and work without re-binding.
+        // Blocks injected later (AJAX pagination, page builders, infinite
+        // scroll, the summary a visitor generates) only need the native-share
+        // buttons revealing and the background measuring: clicks and tooltips
+        // are delegated on document and work without re-binding.
+        var BLOCKS = '.ayudawp-share-buttons, .ayudawp-aiss-summary';
         if (window.MutationObserver && document.body) {
             var observer = new MutationObserver(function (mutations) {
                 for (var i = 0; i < mutations.length; i++) {
@@ -557,12 +771,9 @@
                         if (node.nodeType !== 1) {
                             continue;
                         }
-                        if (node.classList && node.classList.contains('ayudawp-share-buttons')) {
+                        if (node.matches(BLOCKS) || node.querySelector(BLOCKS)) {
                             revealNativeShare();
-                            return;
-                        }
-                        if (node.querySelector && node.querySelector('.ayudawp-share-buttons')) {
-                            revealNativeShare();
+                            document.dispatchEvent(new Event('ayudawp_aiss_block_added'));
                             return;
                         }
                     }
@@ -633,7 +844,8 @@
                 method:      'POST',
                 credentials: 'same-origin',
                 headers:     { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                body:        JSON.stringify({ post_id: postId })
+                // The custom content only on the post's own page (v2.7.0).
+                body:        JSON.stringify({ post_id: postId, with_custom: postId === parseInt(L.singularPostId, 10) })
             }).then(function (response) {
                 return response.json().then(function (data) {
                     return { ok: response.ok, data: data };
@@ -685,5 +897,217 @@
         document.addEventListener('DOMContentLoaded', ayudawpAissInitSummaryButton);
     } else {
         ayudawpAissInitSummaryButton();
+    }
+})();
+
+/**
+ * Custom content inside the summary box (v2.7.0).
+ *
+ * Text, HTML or scripts (an ad, a form, a map...). It arrives inert in
+ * #ayudawp-aiss-custom, as a JSON string since 2.8.1 (a <template> until
+ * then), and is put in place the first time its box is open: on load when the
+ * box starts open, on the first click otherwise, and also for a box that
+ * arrives later through the visitor button. Nothing is requested into a
+ * folded box, where an ad would have no size.
+ *
+ * Only one box on the page gets it (v2.8.1): the shortcode plus the automatic
+ * box, or a box printed twice by a theme, used to load it twice, with two
+ * spaces under the same id. The first box opened keeps it, and the others
+ * lose their space and label at that moment.
+ *
+ * Each <script> is created anew rather than taken from the template. One
+ * that came in through innerHTML (the visitor button) is marked as already
+ * run, the copy keeps that mark and would never execute; one parsed with the
+ * page would run on insertion. So scripts are pulled out before the rest goes
+ * in, then recreated one by one, an external one without async waiting for
+ * its load before the next, which keeps the order the code was written in.
+ *
+ * Opening the box also fires an ayudawp_aiss_custom_visible event on the slot and
+ * pushes the same event to the dataLayer when there is one, so an ad server
+ * or a Tag Manager tag that fills the slot itself can wait for it.
+ *
+ * @since 2.7.0
+ */
+(function () {
+    'use strict';
+
+    var EVENT = 'ayudawp_aiss_custom_visible';
+
+    function freshScript(old) {
+        var script = document.createElement('script');
+        for (var i = 0; i < old.attributes.length; i++) {
+            script.setAttribute(old.attributes[i].name, old.attributes[i].value);
+        }
+        if (script.src && !old.hasAttribute('async')) {
+            script.async = false;
+        }
+        script.text = old.textContent;
+        return script;
+    }
+
+    function runScripts(pairs, index) {
+        if (index >= pairs.length) {
+            return;
+        }
+        var stub   = pairs[index].stub;
+        var script = freshScript(pairs[index].old);
+        var next   = function () { runScripts(pairs, index + 1); };
+
+        if (!stub.parentNode) {
+            next();
+            return;
+        }
+        if (script.src && !script.async) {
+            script.onload  = next;
+            script.onerror = next;
+            stub.parentNode.replaceChild(script, stub);
+            return;
+        }
+        stub.parentNode.replaceChild(script, stub);
+        next();
+    }
+
+    function inject(template) {
+        if (!template.content || !template.parentNode) {
+            return;
+        }
+        var fragment = document.importNode(template.content, true);
+        var olds     = fragment.querySelectorAll('script');
+        var pairs    = [];
+
+        for (var i = 0; i < olds.length; i++) {
+            var stub = document.createComment('');
+            olds[i].parentNode.replaceChild(stub, olds[i]);
+            pairs.push({ old: olds[i], stub: stub });
+        }
+
+        template.parentNode.replaceChild(fragment, template);
+        runScripts(pairs, 0);
+    }
+
+    /**
+     * The content of a space as a <template> ready for inject() (v2.8.1).
+     *
+     * The JSON is parsed into a template made here, so whatever the pasted
+     * markup leaves open (a comment, a script) closes at the end of its own
+     * string instead of running into the rest of the page. A page cached
+     * before 2.8.1 still carries the old <template>, taken as it is.
+     *
+     * @param {Element} slot The space.
+     * @return {HTMLTemplateElement|null}
+     */
+    function payload(slot) {
+        var json = slot.querySelector('script.ayudawp-aiss-custom-code');
+        if (!json) {
+            return slot.querySelector('template.ayudawp-aiss-custom-code');
+        }
+
+        var code = '';
+        try {
+            code = JSON.parse(json.textContent);
+        } catch (e) {
+            code = '';
+        }
+
+        if ('string' !== typeof code || '' === code) {
+            json.parentNode.removeChild(json);
+            return null;
+        }
+
+        var template = document.createElement('template');
+        template.innerHTML = code;
+        json.parentNode.replaceChild(template, json);
+        return template;
+    }
+
+    /** The space that took the content, once a box has been opened. */
+    var taken = null;
+
+    /**
+     * Remove a space and its label (v2.8.1).
+     *
+     * @param {Element} slot The space.
+     */
+    function drop(slot) {
+        var box = slot.closest ? slot.closest('.ayudawp-aiss-custom') : null;
+        var el  = box || slot;
+        if (el.parentNode) {
+            el.parentNode.removeChild(el);
+        }
+    }
+
+    function announce(slot) {
+        try {
+            slot.dispatchEvent(new CustomEvent(EVENT, { bubbles: true }));
+        } catch (e) {}
+        if (window.dataLayer && typeof window.dataLayer.push === 'function') {
+            window.dataLayer.push({ event: EVENT });
+        }
+    }
+
+    function show(details) {
+        if (!details.open) {
+            return;
+        }
+        var slots = details.querySelectorAll('.ayudawp-aiss-custom-slot');
+        for (var i = 0; i < slots.length; i++) {
+            var slot = slots[i];
+            if (slot.__aissCustomShown) {
+                continue;
+            }
+
+            // A space with no content to load (left empty for an ad server
+            // or Tag Manager) only announces itself. Only one that carries
+            // the content can take it from the others: post content can hold
+            // a look-alike space, but kses never lets it carry the content.
+            if (!slot.querySelector('script.ayudawp-aiss-custom-code, template.ayudawp-aiss-custom-code')) {
+                slot.__aissCustomShown = true;
+                announce(slot);
+                continue;
+            }
+
+            // Another box already has it: this one goes without.
+            if (taken && taken !== slot && document.documentElement.contains(taken)) {
+                drop(slot);
+                continue;
+            }
+
+            slot.__aissCustomShown = true;
+            taken = slot;
+
+            var others = document.querySelectorAll('.ayudawp-aiss-custom-slot');
+            for (var j = 0; j < others.length; j++) {
+                if (others[j] !== slot) {
+                    drop(others[j]);
+                }
+            }
+
+            var template = payload(slot);
+            if (template) {
+                inject(template);
+            }
+            announce(slot);
+        }
+    }
+
+    // toggle does not bubble: listen in the capture phase.
+    document.addEventListener('toggle', function (e) {
+        var target = e.target;
+        if (target && target.matches && target.matches('details.ayudawp-aiss-summary-details')) {
+            show(target);
+        }
+    }, true);
+
+    function showOpenBoxes() {
+        var open = document.querySelectorAll('details.ayudawp-aiss-summary-details[open]');
+        for (var i = 0; i < open.length; i++) {
+            show(open[i]);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showOpenBoxes);
+    } else {
+        showOpenBoxes();
     }
 })();

@@ -40,7 +40,7 @@ class AyudaWP_AISS_Dashboard_Widget {
 
 		wp_add_dashboard_widget(
 			'aiss_dashboard_widget',
-			__( 'Share Buttons & AI-powered Summaries - Click Analytics', 'ai-share-summarize' ),
+			__( 'SummarIA - Click Analytics', 'ai-share-summarize' ),
 			array( __CLASS__, 'ayudawp_render_widget' )
 		);
 	}
@@ -135,7 +135,7 @@ class AyudaWP_AISS_Dashboard_Widget {
 
 			<p class="aiss-widget-footer">
 				<?php // Bug #1 fix: correct menu slug for the analytics page. ?>
-				<a href="<?php echo esc_url( admin_url( 'options-general.php?page=ai-share-summarize&tab=analytics' ) ); ?>">
+				<a href="<?php echo esc_url( ayudawp_aiss_admin_url( 'analytics' ) ); ?>">
 					<?php echo esc_html__( 'View full analytics', 'ai-share-summarize' ); ?> &rarr;
 				</a>
 			</p>
@@ -149,27 +149,10 @@ class AyudaWP_AISS_Dashboard_Widget {
 	 * @return array
 	 */
 	private static function ayudawp_get_platform_labels() {
-		return array(
-			'twitter'    => 'X (Twitter)',
-			'linkedin'   => 'LinkedIn',
-			'facebook'   => 'Facebook',
-			'telegram'   => 'Telegram',
-			'whatsapp'   => 'WhatsApp',
-			'email'      => 'Email',
-			'raindrop'   => 'Raindrop',
-			'reddit'     => 'Reddit',
-			'bluesky'    => 'Bluesky',
-			'line'       => 'LINE',
-			'claude'     => 'Claude',
-			'chatgpt'    => 'ChatGPT',
-			'google_ai'  => 'Google AI',
-			'gemini'     => 'Gemini',
-			'grok'       => 'Grok',
-			'perplexity' => 'Perplexity',
-			'deepseek'   => 'DeepSeek',
-			'mistral'    => 'Mistral',
-			'copilot'    => 'Copilot',
-		);
+		// Same list as the settings screen (v2.6.0). The map written here by
+		// hand had stopped at Copilot, and the ucfirst() fallback turned three
+		// of the later keys into Meta_ai, Copy_link and Web_share.
+		return ayudawp_aiss_get_available_buttons();
 	}
 
 	/**

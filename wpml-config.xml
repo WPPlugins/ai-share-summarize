@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-	Multilingual configuration for Share Buttons & AI-powered Summaries.
+	Multilingual configuration for SummarIA.
 
 	Read automatically by WPML (and by Polylang, which supports the same file),
 	so nothing has to be configured by hand on a multilingual site.
@@ -25,9 +25,11 @@
 			<key name="title_text" />
 			<key name="ai_section_title" />
 			<key name="social_section_title" />
+			<key name="google_section_title" />
 		</key>
 		<key name="ayudawp_aiss_summary_options">
 			<key name="ai_summary_label" />
+			<key name="ai_summary_custom_content_label_text" />
 			<key name="ai_summary_generate_button_label" />
 		</key>
 	</admin-texts>
